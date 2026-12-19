@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -16,6 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent
 STAGING_PATH = ROOT / "data" / "staging_courses.json"
 CURRENT_PATH = ROOT / "data" / "auto_courses.json"
 TZ_TW = timezone(timedelta(hours=8))
+
+DEFAULT_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
 
 PROMPT_TEMPLATE = """你是台灣長照教育資料工程師。請根據今天日期（{today}），利用搜尋工具蒐集未來 6 個月內台灣最新、真實且附帶可驗證官方網址的長照課程與考試資訊，涵蓋：
 1. 照服員資格訓練（公費補助／自費／隨班附讀，特別是六都與台灣就業通）
@@ -52,18 +55,20 @@ def recover_json_array(raw_text: str):
     raise ValueError("無法解析 Gemini 回傳之 JSON 陣列")
 
 
-def fetch_via_gemini(api_key: str, model: str = "gemini-2.5-flash"):
-    today = datetime.now(TZ_TW).strftime("%Y-%m-%d")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+def call_gemini_model(api_key: str, model: str, today: str):
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     payload = {
         "contents": [{"parts": [{"text": PROMPT_TEMPLATE.format(today=today)}]}],
         "tools": [{"google_search": {}}],
-        "generationConfig": {"temperature": 0.1, "maxOutputTokens": 16384},
+        "generationConfig": {"maxOutputTokens": 16384},
     }
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key,
+        },
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=120) as resp:
@@ -71,6 +76,30 @@ def fetch_via_gemini(api_key: str, model: str = "gemini-2.5-flash"):
     parts = body.get("candidates", [{}])[0].get("content", {}).get("parts", [])
     full_text = "".join(p.get("text", "") for p in parts if "text" in p)
     return recover_json_array(full_text)
+
+
+def fetch_via_gemini(api_key: str):
+    today = datetime.now(TZ_TW).strftime("%Y-%m-%d")
+    override = os.environ.get("GEMINI_MODEL", "").strip()
+    models = (override,) + DEFAULT_MODELS if override else DEFAULT_MODELS
+
+    last_err = None
+    for model in dict.fromkeys(models):
+        try:
+            print(f"[fetch_sources] 嘗試呼叫模型：{model}")
+            return call_gemini_model(api_key, model, today)
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")[:500]
+            print(f"[fetch_sources] 模型 {model} 失敗 (HTTP {exc.code}): {err_body}", file=sys.stderr)
+            last_err = exc
+            if exc.code in (404, 429, 503):
+                continue
+            raise
+        except Exception as exc:
+            print(f"[fetch_sources] 模型 {model} 例外：{exc}", file=sys.stderr)
+            last_err = exc
+            continue
+    raise RuntimeError(f"所有候選模型皆呼叫失敗，最後錯誤：{last_err}")
 
 
 def main():
