@@ -1,0 +1,16 @@
+{
+  "site": "銀家長照課程",
+  "domain": "https://course.enjoycare.tw/",
+  "updated_at": "2026-12-20T04:58:36+08:00",
+  "training_count": 18,
+  "academic_count": 10,
+  "manual_count": 0,
+  "qa_status": "PASS",
+  "sources": [
+    "台灣就業通／縣市職訓核定專班",
+    "衛福部長照專業人員數位學習平台",
+    "勞動部勞動力發展署技能檢定中心",
+    "BeClass／EventGo 公開長照積分與特殊訓練",
+    "台灣各大專校院五專／二技／碩專／推廣學分班簡章"
+  ]
+}

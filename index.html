@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>銀家長照課程｜台灣長照訓練、120點積分、技能檢定與正規學歷看板</title>
+  <meta name="description" content="銀家長照課程看板一站彙整全台照服員公費／自費訓練、長照小卡6年120點繼續教育積分、失智與身障特殊訓練、單一級技術士技能檢定與各級正規長照學歷學分班。" />
+  <link rel="canonical" href="https://course.enjoycare.tw/" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="銀家長照課程｜台灣長照訓練、120點積分、技能檢定與正規學歷看板" />
+  <meta property="og:description" content="依月份、縣市、公自費與類型快速搜尋全台長照課程、換證積分、技能檢定與大專碩專班招生資訊。" />
+  <meta property="og:url" content="https://course.enjoycare.tw/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "銀家長照課程",
+    "url": "https://course.enjoycare.tw/",
+    "inLanguage": "zh-Hant-TW",
+    "publisher": {
+      "@type": "Organization",
+      "name": "銀家 EnJoy"
+    }
+  }
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --text-main: #1F2937;
+      --text-muted: #4B5563;
+      --accent: #EA580C;
+      --accent-dark: #C2410C;
+      --gold: #D97706;
+    }
+    body {
+      font-family: "Inter", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: font-size 0.2s ease;
+    }
+    body.senior-mode {
+      font-size: 18px;
+      background-color: #FFFFFF;
+      color: #000000;
+    }
+    body.senior-mode .course-card {
+      border-width: 2px;
+      border-color: #374151;
+    }
+    body.senior-mode .text-xs { font-size: 0.95rem !important; line-height: 1.45 !important; }
+    body.senior-mode .text-sm { font-size: 1.08rem !important; line-height: 1.55 !important; }
+    .enjoy-badge {
+      background: linear-gradient(135deg, #F97316 0%, #D97706 100%);
+      border: 2px solid #FDE68A;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 跨站導流列 -->
+  <div class="bg-stone-900 text-stone-200 text-xs py-2 px-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="font-semibold text-amber-300">銀家 EnJoy 長照生態系</span>
+        <span class="text-stone-600">|</span>
+        <a href="https://news.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition flex items-center gap-1">
+          <span>銀家長照日報</span>
+          <i data-lucide="external-link" class="w-3 h-3"></i>
+        </a>
+        <a href="https://map.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition flex items-center gap-1">
+          <span>銀家長照地圖</span>
+          <i data-lucide="external-link" class="w-3 h-3"></i>
+        </a>
+        <span class="text-amber-400 font-semibold">銀家長照課程</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-stone-400 hidden sm:inline"><span id="lastUpdatedBadge">資料更新：2026-12-20</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主標頭 -->
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="enjoy-badge w-10 h-10 rounded-xl flex items-center justify-center text-white font-black text-lg shadow-sm shrink-0">
+          銀
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-stone-900">銀家長照課程看板</h1>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">course.enjoycare.tw</span>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-500">職訓積分檢定 × 正規長照學歷進修，一站掌握全台長照學習資源</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnSeniorMode" type="button" class="px-3 py-2 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+          <i data-lucide="eye" class="w-4 h-4 text-orange-600"></i>
+          <span id="seniorModeLabel">大字高對比</span>
+        </button>
+        <button id="btnOpenAdmin" type="button" class="px-3.5 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>手動補登課程</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 兩大主分區切換列 -->
+    <div class="border-t border-stone-100 bg-stone-50/80">
+      <div class="max-w-7xl mx-auto px-4 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button id="btnPortalTraining" type="button" class="px-4 py-3 text-sm font-extrabold border-b-2 border-orange-600 text-orange-700 flex items-center gap-2 shrink-0 transition">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>職訓・120點積分・技能檢定</span>
+          <span id="badgeTrainingCount" class="px-2 py-0.5 rounded-full text-xs bg-orange-100 text-orange-800">18</span>
+        </button>
+        <button id="btnPortalAcademic" type="button" class="px-4 py-3 text-sm font-bold border-b-2 border-transparent text-stone-600 hover:text-stone-900 flex items-center gap-2 shrink-0 transition">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          <span>正規長照學歷／學分班</span>
+          <span id="badgeAcademicCount" class="px-2 py-0.5 rounded-full text-xs bg-stone-200 text-stone-700">10</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 space-y-5">
+
+    <!-- ==================== 分區一：職訓・120點積分・檢定 ==================== -->
+    <div id="trainingSection" class="space-y-5">
+      <!-- KPI 統計摘要列 -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
+            <span>符合條件課程／梯次</span>
+            <i data-lucide="layers" class="w-4 h-4 text-orange-500"></i>
+          </div>
+          <div id="kpiTotal" class="text-2xl font-extrabold text-stone-900 mt-1">0</div>
+          <div class="text-xs text-stone-400 mt-0.5">含自動蒐集與手動維護</div>
+        </div>
+        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
+            <span>公費補助／免費資源</span>
+            <i data-lucide="badge-check" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div id="kpiSubsidy" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+          <div class="text-xs text-stone-400 mt-0.5">最高補助 80%–100%</div>
+        </div>
+        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
+            <span>2027 年 1 月近期檔期</span>
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-600"></i>
+          </div>
+          <div id="kpiUpcoming" class="text-2xl font-extrabold text-amber-700 mt-1">0</div>
+          <div class="text-xs text-stone-400 mt-0.5">把握報名截止期限</div>
+        </div>
+        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
+            <span>我的收藏清單</span>
+            <i data-lucide="bookmark" class="w-4 h-4 text-rose-500"></i>
+          </div>
+          <div id="kpiSaved" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
+          <div class="text-xs text-stone-400 mt-0.5">跨分區同步收藏</div>
+        </div>
+      </section>
+
+      <!-- 120點換證結構速查折疊面板 -->
+      <section class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl overflow-hidden">
+        <button id="btnToggleGuide" type="button" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-amber-100/50 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500 text-white shrink-0">
+              <i data-lucide="info" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <span class="font-bold text-stone-900 text-sm">長照小卡 6 年 120 點換證速查 ＆ 衛福部積分查詢入口</span>
+              <span class="hidden md:inline text-xs text-stone-600 ml-2">（含 115/7/1 起網路積分上限 80 點新制）</span>
+            </div>
+          </div>
+          <i id="guideChevron" data-lucide="chevron-down" class="w-5 h-5 text-amber-800 transition-transform"></i>
+        </button>
+        <div id="guidePanel" class="hidden px-4 pb-4 pt-1 border-t border-amber-200/70">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-2 text-xs sm:text-sm">
+            <div class="bg-white/90 rounded-lg p-3 border border-amber-200/70">
+              <div class="font-bold text-orange-700 mb-1">1. 四大類別配分（總計 120 點）</div>
+              <p class="text-stone-700 leading-relaxed">專業課程佔 <strong>84–96 點</strong>；專業品質、專業倫理、專業法規三類合計需 <strong>24–36 點</strong>（每類至少 1 堂，逾 36 點不計）。</p>
+            </div>
+            <div class="bg-white/90 rounded-lg p-3 border border-amber-200/70">
+              <div class="font-bold text-orange-700 mb-1">2. 必修特定主題（內含於 120 點）</div>
+              <p class="text-stone-700 leading-relaxed"><strong>四項必修合計 10 點</strong>（消防安全、緊急應變、感染管制、性別敏感度各至少 1 堂）；<strong>原民文化安全 6 點＋多元族群敏感度 6 點</strong>（共 12 點）。</p>
+            </div>
+            <div class="bg-white/90 rounded-lg p-3 border border-amber-200/70 flex flex-col justify-between gap-2">
+              <div>
+                <div class="font-bold text-orange-700 mb-1">3. 線上採認上限與官方查詢</div>
+                <p class="text-stone-700 leading-relaxed">預錄網路課上限已提高至 <strong>80 點</strong>；即時視訊直播（有簽到退與評量）比照實體，不占網路上限。</p>
+              </div>
+              <a href="https://ltcpap.mohw.gov.tw/molc/eg999/index" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">
+                <span>前往衛福部查詢個人積分</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 篩選與控制看板區 -->
+      <section class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="categoryTabs"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-4 relative">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="searchInput" type="text" placeholder="搜尋課名、辦訓單位、原民、失智、即測即評..." class="w-full pl-9 pr-8 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500" />
+            <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700" aria-label="清除搜尋">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="lg:col-span-2">
+            <select id="monthSelect" aria-label="按月份篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+              <option value="ALL">全部月份</option>
+              <option value="2027-01">2027 年 1 月</option>
+              <option value="2027-02">2027 年 2 月</option>
+              <option value="2027-03">2027 年 3 月</option>
+              <option value="2027-04">2027 年 4 月</option>
+              <option value="2027-08">2027 年 8 月</option>
+              <option value="YEAR_ROUND">全年度隨到隨上</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <select id="citySelect" aria-label="按縣市篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+              <option value="ALL">全部縣市／線上</option>
+              <option value="線上／不限">線上／不限地區</option>
+              <option value="全台各考區">全台各考區</option>
+              <option value="台北市">台北市</option>
+              <option value="新北市">新北市</option>
+              <option value="台中市">台中市</option>
+              <option value="高雄市">高雄市</option>
+              <option value="嘉義市">嘉義市</option>
+              <option value="屏東縣">屏東縣</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <select id="sortSelect" aria-label="排序方式" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+              <option value="date_asc">開課日：由近到遠</option>
+              <option value="date_desc">開課日：由遠到近</option>
+              <option value="fee_asc">費用：由低到高</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2 flex rounded-xl border border-stone-300 p-1 bg-stone-100">
+            <button id="btnViewCard" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-orange-700 shadow-sm flex items-center justify-center gap-1 transition">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+              <span>卡片</span>
+            </button>
+            <button id="btnViewTimeline" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition">
+              <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+              <span>月曆軸</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100">
+          <div class="flex flex-wrap items-center gap-1.5" id="fundingPills"></div>
+          <div class="flex items-center gap-2">
+            <button id="btnSavedOnly" type="button" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 flex items-center gap-1.5 transition">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+              <span>只看收藏</span>
+            </button>
+            <button id="btnResetFilters" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition">
+              重設篩選
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex items-center justify-between text-xs sm:text-sm text-stone-600 px-1">
+        <div id="resultSummary">載入中...</div>
+        <div class="hidden sm:flex items-center gap-3 text-xs text-stone-500">
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span>自動蒐集</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-600"></span>手動維護</span>
+        </div>
+      </div>
+
+      <section id="courseContainer" class="min-h-[320px]"></section>
+    </div>
+
+    <!-- ==================== 分區二：正規長照學歷／學分班 ==================== -->
+    <div id="academicSection" class="hidden space-y-5">
+      <!-- 正規教育 KPI 列 -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
+            <span>符合條件校系／班別</span>
+            <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-600"></i>
+          </div>
+          <div id="acadKpiTotal" class="text-2xl font-extrabold text-stone-900 mt-1">0</div>
+          <div class="text-xs text-stone-400 mt-0.5">涵蓋專科至碩專與學分班</div>
+        </div>
+        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
+            <span>碩士班／碩士在職專班</span>
+            <i data-lucide="award" class="w-4 h-4 text-violet-600"></i>
+          </div>
+          <div id="acadKpiMaster" class="text-2xl font-extrabold text-violet-700 mt-1">0</div>
+          <div class="text-xs text-stone-400 mt-0.5">116 學年度招生檔期</div>
+        </div>
+        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
+            <span>在職友善（學分／進修）</span>
+            <i data-lucide="briefcase" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div id="acadKpiWorking" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+          <div class="text-xs text-stone-400 mt-0.5">推廣學分班、二技進修與碩專</div>
+        </div>
+        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
+            <span>我的收藏清單</span>
+            <i data-lucide="bookmark" class="w-4 h-4 text-rose-500"></i>
+          </div>
+          <div id="acadKpiSaved" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
+          <div class="text-xs text-stone-400 mt-0.5">跨分區同步收藏</div>
+        </div>
+      </section>
+
+      <!-- 長照學歷進路與職涯資格對照折疊面板 -->
+      <section class="bg-gradient-to-r from-indigo-50 to-sky-50 border border-indigo-200 rounded-xl overflow-hidden">
+        <button id="btnToggleAcadGuide" type="button" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-indigo-100/50 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-600 text-white shrink-0">
+              <i data-lucide="compass" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <span class="font-bold text-stone-900 text-sm">台灣正規長照學歷進路速查：五專／二技／碩專／學分班與職涯門檻對應</span>
+            </div>
+          </div>
+          <i id="acadGuideChevron" data-lucide="chevron-down" class="w-5 h-5 text-indigo-800 transition-transform"></i>
+        </button>
+        <div id="acadGuidePanel" class="hidden px-4 pb-4 pt-1 border-t border-indigo-200/70">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-2 text-xs sm:text-sm">
+            <div class="bg-white/90 rounded-lg p-3 border border-indigo-200/70">
+              <div class="font-bold text-indigo-700 mb-1">1. 五專／專科（長照與老服科）</div>
+              <p class="text-stone-700 leading-relaxed">在學年滿 16 歲修完核心學分與 40h 實習即可報考<strong>單一級照服員</strong>；畢業即符合<strong>居家服務督導員</strong>資格（免 5 年實務年資門檻）。</p>
+            </div>
+            <div class="bg-white/90 rounded-lg p-3 border border-indigo-200/70">
+              <div class="font-bold text-indigo-700 mb-1">2. 大學／二技進修部</div>
+              <p class="text-stone-700 leading-relaxed">專科畢業生可透過二技單招（常見週五六或週一二白天上課）取得學士學位，有助於縮短 <strong>A 個管與照管專員</strong>之相關工作年資門檻。</p>
+            </div>
+            <div class="bg-white/90 rounded-lg p-3 border border-indigo-200/70">
+              <div class="font-bold text-indigo-700 mb-1">3. 研究所碩專班 ＆ 推廣學分班</div>
+              <p class="text-stone-700 leading-relaxed">機構主管與跨專業人士可先修讀各校<strong>推廣教育碩士學分班</strong>（考上後可申請抵免），再銜接碩士在職專班深化長照管理與政策研究。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 正規學歷篩選列 -->
+      <section class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="acadLevelTabs"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-4 relative">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="acadSearchInput" type="text" placeholder="搜尋校名、陽明交大、國北護、北醫、學分班、二技..." class="w-full pl-9 pr-8 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            <button id="btnClearAcadSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700" aria-label="清除搜尋">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="lg:col-span-3">
+            <select id="acadMonthSelect" aria-label="按招生時程篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">全部招生／開課時程</option>
+              <option value="2026-12">2026 年 12 月 – 2027 年 1 月（冬季報名）</option>
+              <option value="2027-04">2027 年 4 月 – 6 月（春季／免試簡章）</option>
+              <option value="SEMESTER">每學期／常態招生（學分班與學程）</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-3">
+            <select id="acadCitySelect" aria-label="按學校所在縣市篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">全部縣市</option>
+              <option value="台北市">台北市</option>
+              <option value="新北市">新北市</option>
+              <option value="桃園市">桃園市</option>
+              <option value="台中市">台中市</option>
+              <option value="南投縣">南投縣</option>
+              <option value="台南市">台南市</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2 flex rounded-xl border border-stone-300 p-1 bg-stone-100">
+            <button id="btnAcadViewCard" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1 transition">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+              <span>卡片</span>
+            </button>
+            <button id="btnAcadViewTimeline" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition">
+              <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+              <span>日程軸</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100">
+          <div class="flex flex-wrap items-center gap-1.5" id="acadTrackPills"></div>
+          <div class="flex items-center gap-2">
+            <button id="btnAcadSavedOnly" type="button" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 flex items-center gap-1.5 transition">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+              <span>只看收藏</span>
+            </button>
+            <button id="btnAcadReset" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition">
+              重設篩選
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex items-center justify-between text-xs sm:text-sm text-stone-600 px-1">
+        <div id="acadResultSummary">載入中...</div>
+        <div class="hidden sm:flex items-center gap-3 text-xs text-stone-500">
+          <span>更新節奏：每學期／每年度定期巡檢＋手動維護</span>
+        </div>
+      </div>
+
+      <section id="academicContainer" class="min-h-[320px]"></section>
+    </div>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-white border-t border-stone-200 mt-10 py-5 px-4 text-xs text-stone-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>銀家 EnJoy 長照課程看板｜課程費用、補助資格、招生簡章與名額請以各官方／學校最新公告為準。</div>
+      <div class="flex items-center gap-3">
+        <span>資料管線：自動排程 ＋ 手動後台雙軌維護</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 課程／學歷詳情 Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200">
+      <div class="p-5 border-b border-stone-100 flex items-start justify-between gap-3 sticky top-0 bg-white z-10">
+        <div id="modalHeaderBadges" class="flex flex-wrap gap-1.5"></div>
+        <button id="btnCloseDetail" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500 shrink-0" aria-label="關閉">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 space-y-4"></div>
+      <div class="p-4 border-t border-stone-100 bg-stone-50 flex flex-wrap items-center justify-between gap-2 rounded-b-2xl">
+        <div class="flex items-center gap-2">
+          <button id="btnModalBookmark" type="button" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-rose-50 text-stone-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="bookmark" class="w-4 h-4"></i>
+            <span id="modalBookmarkText">收藏項目</span>
+          </button>
+          <button id="btnModalCopy" type="button" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>複製資訊</span>
+          </button>
+        </div>
+        <a id="btnModalExternal" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+          <span>前往官方報名／簡章</span>
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手動補登課程 Modal（支援職訓與正規學歷兩大分區） -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200">
+      <div class="p-5 border-b border-stone-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-stone-900">手動補登課程／學歷資訊</h2>
+          <p class="text-xs text-stone-500 mt-0.5">新增後將標註「手動維護」，不會被自動爬蟲覆蓋</p>
+        </div>
+        <button id="btnCloseAdmin" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500" aria-label="關閉">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="adminForm" class="p-5 space-y-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1" for="fSection">上架目標分區 *</label>
+          <select id="fSection" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white font-semibold">
+            <option value="training">職訓・120點積分・技能檢定</option>
+            <option value="academic">正規長照學歷／學分班</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1" for="fTitle">課程／校系班別名稱 *</label>
+          <input id="fTitle" required type="text" placeholder="例如：116學年度某某大學長照碩士學分班（春季）" class="w-full px-3 py-2 rounded-lg border border-stone-300 focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1" for="fCategory">分類／學制 *</label>
+            <select id="fCategory" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="照服員資格訓練">照服員資格訓練</option>
+              <option value="長照小卡120點積分">長照小卡120點積分</option>
+              <option value="特殊訓練加給">特殊訓練加給</option>
+              <option value="技能檢定與衝刺班">技能檢定與衝刺班</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1" for="fFunding">費用別／招生管道 *</label>
+            <select id="fFunding" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="公費補助">公費補助</option>
+              <option value="自費">自費</option>
+              <option value="隨班附讀">隨班附讀</option>
+              <option value="免費">免費</option>
+              <option value="官方檢定">官方檢定</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1" for="fCity">縣市／上課型態 *</label>
+            <select id="fCity" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="台北市">台北市</option>
+              <option value="新北市">新北市</option>
+              <option value="桃園市">桃園市</option>
+              <option value="台中市">台中市</option>
+              <option value="南投縣">南投縣</option>
+              <option value="台南市">台南市</option>
+              <option value="高雄市">高雄市</option>
+              <option value="嘉義市">嘉義市</option>
+              <option value="屏東縣">屏東縣</option>
+              <option value="線上／不限">線上／不限</option>
+              <option value="全台各考區">全台各考區</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1" for="fMonth">歸屬月份／時程 *</label>
+            <select id="fMonth" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="2027-01">2027 年 1 月</option>
+              <option value="2027-02">2027 年 2 月</option>
+              <option value="2027-03">2027 年 3 月</option>
+              <option value="2027-04">2027 年 4 月</option>
+              <option value="2027-08">2027 年 8 月</option>
+              <option value="YEAR_ROUND">全年度隨到隨上</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1" for="fDateText">開課／報名日期 *</label>
+            <input id="fDateText" required type="text" placeholder="例如：2027/02/15 – 03/05" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1" for="fFeeText">費用／學分費說明 *</label>
+            <input id="fFeeText" required type="text" placeholder="例如：每學分 NT$6,300 或 補助80%" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1" for="fOrganizer">主辦單位／學校 *</label>
+            <input id="fOrganizer" required type="text" placeholder="例如：國立陽明交通大學" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1" for="fHours">時數／學位／積分標註</label>
+            <input id="fHours" type="text" placeholder="例如：90小時 或 碩士學位／推廣學分" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1" for="fUrl">官方簡章／報名連結</label>
+          <input id="fUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1" for="fSummary">補充說明</label>
+          <textarea id="fSummary" rows="2" placeholder="報考資格、修業年限、抵免規定或截止提醒..." class="w-full px-3 py-2 rounded-lg border border-stone-300"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="btnCancelAdmin" type="button" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-700 font-medium hover:bg-stone-50">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold shadow-sm">立即上架看板</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-stone-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">已完成</span>
+  </div>
+
+  <script>
+    // 分區一：18 筆 116 年度（2027）職訓・積分・檢定實收資料
+    const INITIAL_COURSES = [
+      {
+        id: "c-01",
+        section: "training",
+        title: "116年照顧服務員產訓合作專班(1)｜職前訓練",
+        category: "照服員資格訓練",
+        funding: "公費補助",
+        city: "新北市",
+        district: "淡水區（近竹圍捷運站）",
+        month: "2027-01",
+        sortDate: "2027-01-11",
+        dateText: "2027/01/11 – 2027/01/29",
+        deadline: "2026/12/31 截止（甄試 2027/01/06）",
+        feeNum: 1858,
+        feeText: "特定失業者全額免費｜一般失業者補助80%（自付 NT$1,858）",
+        hoursOrCredits: "100 小時（學科＋實作＋臨床實習）",
+        organizer: "新北市政府職業訓練中心",
+        mode: "實體平日班",
+        status: "即將截止",
+        sourceType: "auto",
+        tags: ["公費補助", "職前訓練", "100小時", "滿16歲"],
+        summary: "年滿 16 歲有意從事照顧服務員之失業勞工可報考，名額 30 名；特定對象全額免費，一般失業者由政府補助 80%。",
+        url: "https://www.1111edu.com.tw/advancedStudies_courseContent.php?autono=962608"
+      },
+      {
+        id: "c-02",
+        section: "training",
+        title: "116/1【台中2】照顧服務員訓練自費假日班",
+        category: "照服員資格訓練",
+        funding: "自費",
+        city: "台中市",
+        district: "台中市區",
+        month: "2027-01",
+        sortDate: "2027-01-09",
+        dateText: "2027/01/09 開課（六日假日班）",
+        deadline: "額滿為止",
+        feeNum: 12000,
+        feeText: "自費班（依簡章公告為準）",
+        hoursOrCredits: "核心 50h＋實習實作 40h 以上",
+        organizer: "BeClass 公開辦訓單位（台中）",
+        mode: "實體假日班",
+        status: "報名中",
+        sourceType: "auto",
+        tags: ["自費班", "假日班", "在職可上"],
+        summary: "適合平日上班族利用週末進修取得照顧服務員結業證書，免經公費甄試門檻。",
+        url: "https://www.beclass.com/default.php?name=Search&op=relation&v=VwBTUAdW"
+      },
+      {
+        id: "c-03",
+        section: "training",
+        title: "【台中西屯】照顧服務員實習實作（隨班附讀假日班）",
+        category: "照服員資格訓練",
+        funding: "隨班附讀",
+        city: "台中市",
+        district: "西屯區",
+        month: "2027-01",
+        sortDate: "2027-01-16",
+        dateText: "2027/01/16 – 2027/01/30",
+        deadline: "開課前額滿為止",
+        feeNum: 6147,
+        feeText: "術科隨班附讀（依官網公告）",
+        hoursOrCredits: "術科實習實作班",
+        organizer: "全國照顧服務聯盟",
+        mode: "實體術科假日班",
+        status: "報名中",
+        sourceType: "auto",
+        tags: ["隨班附讀", "線上核心完訓限定", "假日班"],
+        summary: "專為已完成衛福部線上核心課程（完訓日 115/07/15–116/01/15 內有效）學員開設的實體術科實習班。",
+        url: "https://course.bobomo.org.tw/course/detail/644"
+      },
+      {
+        id: "c-04",
+        section: "training",
+        title: "(自費班) 照顧服務員假日班 第 1 期",
+        category: "照服員資格訓練",
+        funding: "自費",
+        city: "屏東縣",
+        district: "屏東考訓場域",
+        month: "2027-02",
+        sortDate: "2027-02-27",
+        dateText: "2027/02/27 開課",
+        deadline: "招生中",
+        feeNum: 13000,
+        feeText: "自費 NT$13,000",
+        hoursOrCredits: "完整學科＋術科實習",
+        organizer: "社團法人中華民國勞資事務協會",
+        mode: "實體假日班",
+        status: "報名中",
+        sourceType: "auto",
+        tags: ["自費班", "假日班", "確定招生"],
+        summary: "116 年度第 1 期自費假日專班，採網路報名，適合南台灣在職轉職族群。",
+        url: "https://rlmaap.com/product-category/%E7%85%A7%E9%A1%A7%E6%9C%8D%E5%8B%99%E5%93%A1/"
+      },
+      {
+        id: "c-05",
+        section: "training",
+        title: "116年新北市照服員核定專班（百禾長照・數位專班）",
+        category: "照服員資格訓練",
+        funding: "公費補助",
+        city: "新北市",
+        district: "新北市核定場域",
+        month: "2027-03",
+        sortDate: "2027-03-15",
+        dateText: "2027/03/15 預計開訓",
+        deadline: "依辦訓單位簡章公告",
+        feeNum: 0,
+        feeText: "公費核定班（符合資格補助 80%–100%）",
+        hoursOrCredits: "數位混成專班",
+        organizer: "百禾長照社團法人（新北職訓核定）",
+        mode: "線上＋實體術科",
+        status: "核定公告",
+        sourceType: "auto",
+        tags: ["新北核定", "公費補助", "數位專班"],
+        summary: "列於新北市政府職業訓練中心 116 年照顧服務員專班審查會正取名單，可先追蹤簡章開放報名時程。",
+        url: "https://ilabor.ntpc.gov.tw/News_Content/14/10651"
+      },
+      {
+        id: "c-06",
+        section: "training",
+        title: "116年新北市照服員核定專班（汐止國泰綜合醫院）",
+        category: "照服員資格訓練",
+        funding: "公費補助",
+        city: "新北市",
+        district: "汐止區",
+        month: "2027-04",
+        sortDate: "2027-04-09",
+        dateText: "2027/04/09 預計開訓",
+        deadline: "依醫院招生簡章公告",
+        feeNum: 0,
+        feeText: "公費核定班（符合資格補助 80%–100%）",
+        hoursOrCredits: "完整學科＋醫院臨床實習",
+        organizer: "國泰醫療財團法人汐止國泰綜合醫院",
+        mode: "實體專班",
+        status: "核定公告",
+        sourceType: "auto",
+        tags: ["新北核定", "醫院辦訓", "公費補助"],
+        summary: "新北市政府職訓中心 116 年度正取核定班次，由醫院體系直接辦理，臨床實習資源完整。",
+        url: "https://ilabor.ntpc.gov.tw/News_Content/14/10651"
+      },
+      {
+        id: "c-07",
+        section: "training",
+        title: "【長照＋護理積分】從自主到舒適：高齡及安寧照護實務",
+        category: "長照小卡120點積分",
+        funding: "自費",
+        city: "線上／不限",
+        district: "Webex 視訊直播",
+        month: "2027-01",
+        sortDate: "2027-01-09",
+        dateText: "2027/01/09（六）",
+        deadline: "2027/01/08 截止（限額 50 名）",
+        feeNum: 900,
+        feeText: "NT$900（雙和專任員工免費）",
+        hoursOrCredits: "長照＋護理雙積分（同步直播比照實體）",
+        organizer: "衛福部雙和醫院附設護理之家",
+        mode: "線上同步直播",
+        status: "報名中",
+        sourceType: "auto",
+        tags: ["雙積分", "同步直播不占80點上限", "安寧照護"],
+        summary: "採 Webex 即時視訊直播（需本名全程開鏡頭與簽到退），積分比照實體採計，不占用預錄網路課程 80 點上限。",
+        url: "https://www.beclass.com/rid=305277b6a6c34d5de2b5"
+      },
+      {
+        id: "c-08",
+        section: "training",
+        title: "【台中實體】長照服務人員暴力預防、危機應變與防身術",
+        category: "長照小卡120點積分",
+        funding: "自費",
+        city: "台中市",
+        district: "台中市區",
+        month: "2027-01",
+        sortDate: "2027-01-17",
+        dateText: "2027/01/17（日）",
+        deadline: "額滿為止",
+        feeNum: 1000,
+        feeText: "付費積分課（依簡章公告）",
+        hoursOrCredits: "長照繼續教育實體積分",
+        organizer: "BeClass 認證辦訓單位",
+        mode: "實體課程",
+        status: "報名中",
+        sourceType: "auto",
+        tags: ["緊急應變", "實務安全", "實體積分"],
+        summary: "針對居家與機構照服員面對衝突與突發危機的預防及防身實務，可累積長照小卡繼續教育積分。",
+        url: "https://www.beclass.com/default.php?name=Search&op=relation&v=VwBUVgFR"
+      },
+      {
+        id: "c-09",
+        section: "training",
+        title: "【高雄實體】原住民族與多元族群文化敏感度及能力（每年必修）",
+        category: "長照小卡120點積分",
+        funding: "自費",
+        city: "高雄市",
+        district: "高雄市區",
+        month: "2027-01",
+        sortDate: "2027-01-23",
+        dateText: "2027/01/23（六）",
+        deadline: "額滿為止",
+        feeNum: 600,
+        feeText: "付費積分課（依簡章公告）",
+        hoursOrCredits: "原民＋多元族群必修積分",
+        organizer: "愛苗長照課程",
+        mode: "實體課程",
+        status: "報名中",
+        sourceType: "auto",
+        tags: ["原民必修", "多元文化", "換證必備"],
+        summary: "補齊長照人員 6 年換證必備之「原住民族文化安全 6 點＋多元族群文化敏感度 6 點」指定課程。",
+        url: "https://www.beclass.com/default.php?name=Search&op=relation&v=XgpVUAg="
+      },
+      {
+        id: "c-10",
+        section: "training",
+        title: "116年長期照顧服務人員「六合一課程」第一梯次（1月班）",
+        category: "長照小卡120點積分",
+        funding: "自費",
+        city: "台北市",
+        district: "北投區（磺港路263號）",
+        month: "2027-01",
+        sortDate: "2027-01-30",
+        dateText: "2027/01/30（六）– 2027/01/31（日）",
+        deadline: "額滿為止",
+        feeNum: 1800,
+        feeText: "詳見報名頁（六合一整合班）",
+        hoursOrCredits: "四項必修＋原民與多元文化一次補齊",
+        organizer: "社團法人台灣長期照顧教育訓練協會",
+        mode: "實體週末班",
+        status: "報名中",
+        sourceType: "auto",
+        tags: ["六合一", "四項必修10點", "原民多元", "台北實體"],
+        summary: "兩天週末一次修完消防安全、緊急應變、感染管制、性別敏感度與原民／多元文化等換證高頻必修項目。",
+        url: "https://eventgo.tw/event/da1697b1-c80d-4f74-941c-0461afcbbd4d"
+      },
+      {
+        id: "c-11",
+        section: "training",
+        title: "【實體／線上】長照機構勞動法規實務（下）：勞檢項目與雇主準備",
+        category: "長照小卡120點積分",
+        funding: "自費",
+        city: "線上／不限",
+        district: "實體＋線上同步",
+        month: "2027-03",
+        sortDate: "2027-03-06",
+        dateText: "2027/03/06（六）",
+        deadline: "額滿為止",
+        feeNum: 1200,
+        feeText: "付費積分課（依簡章公告）",
+        hoursOrCredits: "專業法規積分",
+        organizer: "BeClass 認證辦訓單位",
+        mode: "實體／線上同步",
+        status: "報名中",
+        sourceType: "auto",
+        tags: ["專業法規", "機構管理", "線上可上"],
+        summary: "聚焦長照機構勞動檢查實務與雇主合規準備，適合居服督導、機構負責人與需補足專業法規積分之長照人員。",
+        url: "https://www.beclass.com/default.php?name=Search&op=relation&v=VwBUVgFR"
+      },
+      {
+        id: "c-12",
+        section: "training",
+        title: "衛福部長照專業人員數位學習平台（免費網路積分＆線上核心50h）",
+        category: "長照小卡120點積分",
+        funding: "免費",
+        city: "線上／不限",
+        district: "全天候線上自學",
+        month: "YEAR_ROUND",
+        sortDate: "2027-01-01",
+        dateText: "全年度隨到隨上",
+        deadline: "常態開放",
+        feeNum: 0,
+        feeText: "完全免費（政府官方平台）",
+        hoursOrCredits: "網路積分上限 80 點／線上核心 50h",
+        organizer: "衛生福利部",
+        mode: "線上預錄自學",
+        status: "常態開放",
+        sourceType: "auto",
+        tags: ["完全免費", "網路積分上限80點", "線上核心50小時"],
+        summary: "官方免費學習平台，提供照顧服務員線上核心 50 小時課程與多門長照繼續教育數位積分課（115/7/1 起網路積分上限提高至 80 點）。",
+        url: "https://ltcpap.mohw.gov.tw/molc/eg999/index"
+      },
+      {
+        id: "c-13",
+        section: "training",
+        title: "高雄平日場：失智症照顧服務 20 小時訓練課程",
+        category: "特殊訓練加給",
+        funding: "自費",
+        city: "高雄市",
+        district: "鳳山區（近捷運鳳山西站）",
+        month: "2027-01",
+        sortDate: "2027-01-14",
+        dateText: "2027/01/14–01/16（另有多梯至 3 月）",
+        deadline: "開課前額滿為止",
+        feeNum: 2500,
+        feeText: "個人 NT$2,500｜2人團報 NT$2,000｜10人團報 NT$1,800",
+        hoursOrCredits: "20 小時特殊訓練＋長照積分",
+        organizer: "臺灣醫事繼續教育學會",
+        mode: "實體平日班",
+        status: "報名中",
+        sourceType: "auto",
+        tags: ["失智20小時", "服務加給資格", "團報優惠"],
+        summary: "取得服務失智症個案法定受訓資格，涵蓋失智者溝通技巧、精神行為問題處理與情境演練，1–3 月共開 6 梯次。",
+        url: "https://www.beclass.com/rid=305288d6ac381f5ab81f"
+      },
+      {
+        id: "c-14",
+        section: "training",
+        title: "【良品學苑】身心障礙支持服務核心課程 20 小時（假日班）",
+        category: "特殊訓練加給",
+        funding: "自費",
+        city: "台中市",
+        district: "台中市區",
+        month: "2027-03",
+        sortDate: "2027-03-13",
+        dateText: "2027/03/13、03/14、03/20",
+        deadline: "2027/03/10 截止",
+        feeNum: 2500,
+        feeText: "自費特殊訓練（依簡章公告）",
+        hoursOrCredits: "20 小時身障核心訓練",
+        organizer: "良品學苑",
+        mode: "實體假日班",
+        status: "報名中",
+        sourceType: "auto",
+        tags: ["身障20小時", "假日班", "服務加給資格"],
+        summary: "服務未滿 45 歲失能且領有身心障礙證明者之必備特殊訓練，採週末排課方便在職照服員進修。",
+        url: "https://www.beclass.com/default.php?name=Search&op=relation&order=date_up&page=1&v=VwFUVwlR"
+      },
+      {
+        id: "c-15",
+        section: "training",
+        title: "116年照顧服務員單一級技術士技能檢定（全國第 1 梯次）",
+        category: "技能檢定與衝刺班",
+        funding: "官方檢定",
+        city: "全台各考區",
+        district: "全國各縣市考場",
+        month: "2027-01",
+        sortDate: "2027-01-04",
+        dateText: "報名 2027/01/04–01/13｜學科測驗 2027/03/14",
+        deadline: "2027/01/13 報名截止",
+        feeNum: 2600,
+        feeText: "一般報檢費 NT$2,600（免試學科另計）",
+        hoursOrCredits: "國家單一級技術士證照",
+        organizer: "勞動部勞動力發展署技能檢定中心",
+        mode: "全國檢定（網報／通聯）",
+        status: "即將開始",
+        sourceType: "auto",
+        tags: ["全國檢定", "第1梯次", "報名僅10天"],
+        summary: "116 年度全國技能檢定第一梯次，照顧服務員單一級開考！報名期僅 10 天，需檢附結業證書或相關科系學歷。",
+        url: "https://www.examiner.com.tw/examInfo_detail.php?id=306"
+      },
+      {
+        id: "c-16",
+        section: "training",
+        title: "116年度照顧服務員單一級技術士衝刺班（第 1 梯・即測即評）",
+        category: "技能檢定與衝刺班",
+        funding: "自費",
+        city: "嘉義市",
+        district: "西區國華街（嘉義西市場6樓）",
+        month: "2027-01",
+        sortDate: "2027-01-20",
+        dateText: "2027/01/20 起每週三（預計 3/3 起即測即評）",
+        deadline: "限額 40 名，額滿為止",
+        feeNum: 9255,
+        feeText: "NT$9,255（含術科加強 NT$6,000＋檢定費與代辦）",
+        hoursOrCredits: "7 大術科考題實戰＋當日發證",
+        organizer: "社團法人中華民國新南勞資暨社會關懷協會",
+        mode: "實體術科衝刺",
+        status: "報名中",
+        sourceType: "auto",
+        tags: ["術科衝刺班", "即測即評", "含報檢代辦"],
+        summary: "完整演練生命徵象、備餐餵食、CPR、異物哽塞、洗頭更衣、會陰沖洗與上下床等術科考題，並銜接即測即評中心考照。",
+        url: "https://www.beclass.com/rid=305288f6ac5cfa9649e3"
+      },
+      {
+        id: "c-17",
+        section: "training",
+        title: "116年照顧服務員單一級技術士技能檢定（全國第 2 梯次）",
+        category: "技能檢定與衝刺班",
+        funding: "官方檢定",
+        city: "全台各考區",
+        district: "全國各縣市考場",
+        month: "2027-04",
+        sortDate: "2027-04-26",
+        dateText: "報名 2027/04/26–05/06｜學科測驗 2027/07/04",
+        deadline: "2027/05/06 報名截止",
+        feeNum: 2600,
+        feeText: "一般報檢費 NT$2,600",
+        hoursOrCredits: "國家單一級技術士證照",
+        organizer: "勞動部勞動力發展署技能檢定中心",
+        mode: "全國檢定",
+        status: "官方公告",
+        sourceType: "auto",
+        tags: ["全國檢定", "第2梯次", "提前規劃"],
+        summary: "116 年度全國技能檢定第二梯次，適合上半年完成照服員受訓之學員報考。",
+        url: "https://www.examiner.com.tw/examInfo_detail.php?id=306"
+      },
+      {
+        id: "c-18",
+        section: "training",
+        title: "116年照顧服務員單一級技術士技能檢定（全國第 3 梯次）",
+        category: "技能檢定與衝刺班",
+        funding: "官方檢定",
+        city: "全台各考區",
+        district: "全國各縣市考場",
+        month: "2027-08",
+        sortDate: "2027-08-27",
+        dateText: "報名 2027/08/27–09/07｜學科測驗 2027/11/07",
+        deadline: "2027/09/07 報名截止",
+        feeNum: 2600,
+        feeText: "一般報檢費 NT$2,600",
+        hoursOrCredits: "國家單一級技術士證照",
+        organizer: "勞動部勞動力發展署技能檢定中心",
+        mode: "全國檢定",
+        status: "官方公告",
+        sourceType: "auto",
+        tags: ["全國檢定", "第3梯次", "年度最大梯次"],
+        summary: "116 年度全國技能檢定第三梯次，為全年度開考職類最多之梯次。",
+        url: "https://www.examiner.com.tw/examInfo_detail.php?id=306"
+      }
+    ];
+
+    // 分區二：10 筆 116 學年度正規長照學歷／學分班實收資料
+    const INITIAL_ACADEMIC = [
+      {
+        id: "a-01",
+        section: "academic",
+        title: "國立臺北護理健康大學 116 學年度碩士班暨碩士在職專班招生（長期照護系等）",
+        category: "研究所／碩專班",
+        funding: "在職專班／碩士",
+        city: "台北市",
+        district: "北投區（校本部）",
+        month: "2026-12",
+        sortDate: "2027-01-11",
+        dateText: "報名 2026/12/01 – 2027/01/11（23:59 止）",
+        deadline: "2027/01/11 報名截止",
+        feeNum: 1500,
+        feeText: "依 116 學年度碩士班暨在職專班簡章公告",
+        hoursOrCredits: "碩士學位（一般生／在職專班）",
+        organizer: "國立臺北護理健康大學",
+        mode: "網路報名・書審／面試",
+        status: "報名中",
+        sourceType: "auto",
+        workingFriendly: true,
+        tags: ["國立大學", "碩士在職專班", "長照指標系所", "報名中"],
+        summary: "台灣最具指標性的護理與長期照護專業國立大學，116 學年度碩士班暨在職專班現正受理網路報名至 116 年 1 月 11 日。",
+        url: "https://adm-acad.ntunhs.edu.tw/p/403-1066-2562.php?Lang=zh-tw"
+      },
+      {
+        id: "a-02",
+        section: "academic",
+        title: "臺北醫學大學 116 學年度碩士班暨碩士在職專班入學考試（高齡健康暨長照相關）",
+        category: "研究所／碩專班",
+        funding: "在職專班／碩士",
+        city: "台北市",
+        district: "信義區（吳興街校區）",
+        month: "2026-12",
+        sortDate: "2026-12-22",
+        dateText: "報名 2026/12/22 – 2027/01/04｜面試 2027/02/18–02/20",
+        deadline: "2027/01/04 15:00 取號截止",
+        feeNum: 1760,
+        feeText: "碩專班報名費 NT$1,760（碩士＋碩專 NT$3,460）",
+        hoursOrCredits: "碩士學位（修業 1–4 年）",
+        organizer: "臺北醫學大學",
+        mode: "網路報名・書審／面試",
+        status: "即將開始",
+        sourceType: "auto",
+        workingFriendly: true,
+        tags: ["醫學體系", "碩士在職專班", "2027/02/26放榜"],
+        summary: "116 學年度考試入學 12/22 開放系統，需留意 1/4 下午 3 點前取得繳費帳號、1/6 前推薦函上傳，2 月底放榜。",
+        url: "https://aca.tmu.edu.tw"
+      },
+      {
+        id: "a-03",
+        section: "academic",
+        title: "國立陽明交通大學 跨專業長期照顧與管理碩士學位學程（116 學年度招生）",
+        category: "研究所／碩專班",
+        funding: "一般碩士／甄試",
+        city: "台北市",
+        district: "北投區（陽明校區）",
+        month: "2026-12",
+        sortDate: "2026-12-08",
+        dateText: "甄試 2026/10/01–10/07｜考試入學 2026/12/08–12/15",
+        deadline: "116 學年度報名剛結束（追蹤 117 學年）",
+        feeNum: 1500,
+        feeText: "國立大學收費標準（詳見招生簡章）",
+        hoursOrCredits: "跨專業長照與管理碩士學位",
+        organizer: "國立陽明交通大學",
+        mode: "甄試／考試入學",
+        status: "年度參考",
+        sourceType: "auto",
+        workingFriendly: false,
+        tags: ["頂尖國立", "跨專業長照", "政策與科技管理"],
+        summary: "整合醫護、管理與高齡科技之跨專業長照碩士學程，每年 10 月甄試、12 月考試入學，可提前收藏規劃下一年度報考。",
+        url: "https://mltc.nycu.edu.tw/"
+      },
+      {
+        id: "a-04",
+        section: "academic",
+        title: "馬偕醫學大學 長期照護研究所（116 學年度碩士班暨碩士在職專班）",
+        category: "研究所／碩專班",
+        funding: "在職專班／碩士",
+        city: "新北市",
+        district: "三芝區",
+        month: "2026-12",
+        sortDate: "2026-12-28",
+        dateText: "116 學年度碩士班暨碩專班考試招生公告中",
+        deadline: "依官網招生組最新簡章",
+        feeNum: 1500,
+        feeText: "依 116 學年度招生簡章公告",
+        hoursOrCredits: "長期照護碩士學位",
+        organizer: "馬偕醫學大學 長期照護研究所",
+        mode: "碩士班／碩士在職專班",
+        status: "招生公告",
+        sourceType: "auto",
+        workingFriendly: true,
+        tags: ["馬偕醫療體系", "碩士在職專班", "北海岸校區"],
+        summary: "結合馬偕醫院臨床照護與社區長照實務資源，提供一般生與在職專班進修管道。",
+        url: "https://ltc.mmu.edu.tw/"
+      },
+      {
+        id: "a-05",
+        section: "academic",
+        title: "長庚科技大學 高齡暨健康照護管理系（116 學年度二技進修部／日間部單招）",
+        category: "大學／二技",
+        funding: "二技進修／單招",
+        city: "桃園市",
+        district: "龜山區（林口校區）",
+        month: "2027-04",
+        sortDate: "2027-04-15",
+        dateText: "116 學年度簡章預計 2027 年 4 月中旬公告",
+        deadline: "預計 2027 年 5–6 月報名",
+        feeNum: 0,
+        feeText: "依二技單獨招生簡章公告",
+        hoursOrCredits: "二技學士學位（修業 2 年）",
+        organizer: "長庚科技大學",
+        mode: "進修部（週五六白天上課）",
+        status: "簡章預告",
+        sourceType: "auto",
+        workingFriendly: true,
+        tags: ["二技進修部", "週五六上課", "長照證照與Level採計加分"],
+        summary: "適合專科畢業或具同等學力之照服員／護理人員在職取得學士學位；書審高度採計專業能力（60%），含照服員證照與長照 Level 1–3 證明。",
+        url: "https://gd.cgust.edu.tw/p/404-1030-32287.php"
+      },
+      {
+        id: "a-06",
+        section: "academic",
+        title: "國立臺灣大學「老人與長期照護學分學程」",
+        category: "大學／二技",
+        funding: "跨領域學分學程",
+        city: "台北市",
+        district: "中正區／大安區（醫學院物治系承辦）",
+        month: "SEMESTER",
+        sortDate: "2027-05-01",
+        dateText: "每年 5 月 1 日 – 6 月 30 日開放申請",
+        deadline: "依臺大醫學院年度公告",
+        feeNum: 0,
+        feeText: "臺大系統在校生修讀（免額外學分班費）",
+        hoursOrCredits: "跨領域學分學程證明",
+        organizer: "國立臺灣大學 物理治療學系",
+        mode: "大學部／研究所跨領域選修",
+        status: "定期開放",
+        sourceType: "auto",
+        workingFriendly: false,
+        tags: ["臺大系統", "跨領域學程", "高齡與長照"],
+        summary: "開放國立臺灣大學系統各校大學部及研究所學生申請，透過跨領域必修與選修建立高齡社會與長期照護專業知能。",
+        url: "https://www.mc.ntu.edu.tw/ntucm/News.action?q_type=-1&q_itemCode=11883"
+      },
+      {
+        id: "a-07",
+        section: "academic",
+        title: "中華醫事科技大學 五專「智慧健康與高齡福祉事業管理科」116 學年度招生",
+        category: "五專／專科",
+        funding: "五專免試入學",
+        city: "台南市",
+        district: "仁德區",
+        month: "2027-04",
+        sortDate: "2027-04-27",
+        dateText: "簡章 2027/01/15｜完全免試 04/27–05/03｜優先免試 05/17–05/21",
+        deadline: "聯合免試 2027/06/18–06/24",
+        feeNum: 0,
+        feeText: "五專學制（免試入學新生助學金 NT$5,000）",
+        hoursOrCredits: "副學士學位（116 學年度名額 45 名）",
+        organizer: "中華醫事科技大學",
+        mode: "五專日間部（6 間長照實訓教室）",
+        status: "簡章預告",
+        sourceType: "auto",
+        workingFriendly: false,
+        tags: ["五專長照科", "智慧照護", "畢業具居服督導資格"],
+        summary: "整合長期照護、醫務管理與智慧照護科技，在學滿 16 歲修完學分與實習即可考取照服員單一級技術士，畢業即符合居服督導資格。",
+        url: "https://recruit.hwai.edu.tw/five-year-long-term-care-program"
+      },
+      {
+        id: "a-08",
+        section: "academic",
+        title: "國立臺南護理專科學校 五專「老人服務事業科」116 學年度招生",
+        category: "五專／專科",
+        funding: "五專免試入學",
+        city: "台南市",
+        district: "中西區",
+        month: "2027-04",
+        sortDate: "2027-05-17",
+        dateText: "簡章 2027/01/15｜優先免試 05/17–05/21｜聯免 06/18–06/24",
+        deadline: "2027/07/07 聯合免試分發",
+        feeNum: 0,
+        feeText: "國立五專學費標準（含原住民專班名額）",
+        hoursOrCredits: "副學士學位（國立護專長照指標科）",
+        organizer: "國立臺南護理專科學校",
+        mode: "五專日間部",
+        status: "簡章預告",
+        sourceType: "auto",
+        workingFriendly: false,
+        tags: ["國立五專", "老人服務事業科", "原住民專班"],
+        summary: "南台灣指標國立專科學校，設有老人服務事業科與原住民專班，銜接一線照服、居服督導與二技升學進路完整。",
+        url: "https://recruit.hwai.edu.tw/five-year-long-term-care-program"
+      },
+      {
+        id: "a-09",
+        section: "academic",
+        title: "中臺科技大學 推廣處「長期照顧碩士學位學程／高齡健康照護系」夢想起飛學分班",
+        category: "推廣學分班",
+        funding: "推廣學分班",
+        city: "台中市",
+        district: "北屯區",
+        month: "SEMESTER",
+        sortDate: "2027-02-24",
+        dateText: "每學期開課（春季班 2 月底開學／秋季班 9 月中開學）",
+        deadline: "每學期開學前受理報名",
+        feeNum: 2200,
+        feeText: "學士級每學分 NT$2,200｜碩士級每學分 NT$6,300",
+        hoursOrCredits: "隨班附讀學分證明（考上後可申請抵免）",
+        organizer: "中臺科技大學 推廣教育處",
+        mode: "在職推廣學分班",
+        status: "每學期招生",
+        sourceType: "auto",
+        workingFriendly: true,
+        tags: ["碩士學分班", "學士學分班", "先修抵免", "在職回流"],
+        summary: "提供高中以上修讀高齡健康照護學士學分、大學以上修讀長期照顧碩士學分，兼顧工作與學歷升級的彈性起點。",
+        url: "https://course.ctust.edu.tw/?page_id=318"
+      },
+      {
+        id: "a-10",
+        section: "academic",
+        title: "國立暨南國際大學 長期照顧經營管理碩士在職學位學程 推廣教育碩士學分班",
+        category: "推廣學分班",
+        funding: "推廣學分班",
+        city: "南投縣",
+        district: "埔里鎮",
+        month: "SEMESTER",
+        sortDate: "2027-02-20",
+        dateText: "每學期開班（詳見當期推廣教育簡章）",
+        deadline: "每學期受理報名",
+        feeNum: 5000,
+        feeText: "依國立暨南大學當期碩士學分班簡章",
+        hoursOrCredits: "碩士學分證明（可銜接長照經營管理碩專班）",
+        organizer: "國立暨南國際大學",
+        mode: "碩士在職推廣學分班",
+        status: "每學期招生",
+        sourceType: "auto",
+        workingFriendly: true,
+        tags: ["國立大學", "長照經營管理", "碩士先修學分"],
+        summary: "聚焦長照機構經營管理與跨領域團隊合作，適合中台灣機構管理者與長照幹部先修碩士學分並銜接在職專班。",
+        url: "https://npo-ltc.ncnu.edu.tw/wp-content/uploads/2026/06/115-1%E9%95%B7%E6%9C%9F%E7%85%A7%E9%A1%A7%E5%AD%B8%E5%88%86%E7%8F%AD%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0LTC.pdf"
+      }
+    ];
+
+    const CATEGORIES = [
+      "全部類型",
+      "照服員資格訓練",
+      "長照小卡120點積分",
+      "特殊訓練加給",
+      "技能檢定與衝刺班"
+    ];
+    const FUNDINGS = ["全部費用", "公費補助", "自費", "隨班附讀", "免費", "官方檢定"];
+
+    const ACAD_LEVELS = [
+      "全部學制",
+      "研究所／碩專班",
+      "大學／二技",
+      "五專／專科",
+      "推廣學分班"
+    ];
+    const ACAD_TRACKS = ["全部進修型態", "在職友善", "國立校院", "報名中／即將開始"];
+
+    const MONTH_LABELS = {
+      "2026-12": "2026 年 12 月 – 2027 年 1 月（冬季招生）",
+      "2027-01": "2027 年 1 月（116年1月）",
+      "2027-02": "2027 年 2 月（116年2月）",
+      "2027-03": "2027 年 3 月（116年3月）",
+      "2027-04": "2027 年 4 月 – 6 月（春季簡章／開訓）",
+      "2027-08": "2027 年 8 月（116年8月）",
+      "YEAR_ROUND": "全年度隨到隨上",
+      "SEMESTER": "每學期／常態招生"
+    };
+
+    // 狀態管理
+    let state = {
+      portal: "training", // 'training' | 'academic'
+      courses: [...INITIAL_COURSES],
+      academic: [...INITIAL_ACADEMIC],
+      // 分區一篩選
+      category: "全部類型",
+      funding: "全部費用",
+      month: "ALL",
+      city: "ALL",
+      search: "",
+      sort: "date_asc",
+      view: "card",
+      savedOnly: false,
+      // 分區二篩選
+      acadLevel: "全部學制",
+      acadTrack: "全部進修型態",
+      acadMonth: "ALL",
+      acadCity: "ALL",
+      acadSearch: "",
+      acadView: "card",
+      acadSavedOnly: false,
+      // 共用狀態
+      seniorMode: false,
+      savedIds: new Set(),
+      activeItemId: null
+    };
+
+    try {
+      const savedRaw = localStorage.getItem("enjoy_ltc_saved_courses");
+      if (savedRaw) {
+        JSON.parse(savedRaw).forEach(id => state.savedIds.add(id));
+      }
+    } catch (e) {}
+
+    function persistSaved() {
+      try {
+        localStorage.setItem("enjoy_ltc_saved_courses", JSON.stringify([...state.savedIds]));
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getFundingBadgeClass(funding) {
+      switch (funding) {
+        case "公費補助": return "bg-emerald-100 text-emerald-800 border-emerald-200";
+        case "免費": return "bg-teal-100 text-teal-800 border-teal-200";
+        case "隨班附讀": return "bg-sky-100 text-sky-800 border-sky-200";
+        case "官方檢定":
+        case "在職專班／碩士":
+        case "一般碩士／甄試": return "bg-indigo-100 text-indigo-800 border-indigo-200";
+        case "推廣學分班": return "bg-violet-100 text-violet-800 border-violet-200";
+        case "五專免試入學":
+        case "二技進修／單招":
+        case "跨領域學分學程": return "bg-cyan-100 text-cyan-800 border-cyan-200";
+        default: return "bg-amber-100 text-amber-800 border-amber-200";
+      }
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === "即將截止") return "bg-rose-100 text-rose-700";
+      if (status === "報名中" || status === "即將開始") return "bg-orange-100 text-orange-700";
+      if (status === "常態開放" || status === "每學期招生") return "bg-teal-100 text-teal-700";
+      return "bg-stone-100 text-stone-700";
+    }
+
+    function findAnyItem(id) {
+      return state.courses.find(x => x.id === id) || state.academic.find(x => x.id === id);
+    }
+
+    function getFilteredCourses() {
+      const q = state.search.trim().toLowerCase();
+      return state.courses
+        .filter(c => {
+          if (state.category !== "全部類型" && c.category !== state.category) return false;
+          if (state.funding !== "全部費用" && c.funding !== state.funding) return false;
+          if (state.month !== "ALL" && c.month !== state.month) return false;
+          if (state.city !== "ALL" && c.city !== state.city) return false;
+          if (state.savedOnly && !state.savedIds.has(c.id)) return false;
+          if (q) {
+            const hay = [c.title, c.organizer, c.city, c.district, c.category, c.funding, c.summary, ...(c.tags || [])].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (state.sort === "date_desc") return b.sortDate.localeCompare(a.sortDate);
+          if (state.sort === "fee_asc") return (a.feeNum ?? 99999) - (b.feeNum ?? 99999);
+          return a.sortDate.localeCompare(b.sortDate);
+        });
+    }
+
+    function getFilteredAcademic() {
+      const q = state.acadSearch.trim().toLowerCase();
+      return state.academic
+        .filter(a => {
+          if (state.acadLevel !== "全部學制" && a.category !== state.acadLevel) return false;
+          if (state.acadMonth !== "ALL" && a.month !== state.acadMonth) return false;
+          if (state.acadCity !== "ALL" && a.city !== state.acadCity) return false;
+          if (state.acadSavedOnly && !state.savedIds.has(a.id)) return false;
+          if (state.acadTrack === "在職友善" && !a.workingFriendly) return false;
+          if (state.acadTrack === "國立校院" && !a.organizer.includes("國立")) return false;
+          if (state.acadTrack === "報名中／即將開始" && !(a.status === "報名中" || a.status === "即將開始")) return false;
+          if (q) {
+            const hay = [a.title, a.organizer, a.city, a.district, a.category, a.funding, a.summary, ...(a.tags || [])].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => a.sortDate.localeCompare(b.sortDate));
+    }
+
+    function renderCardsHtml(list, accentColor, resetBtnId) {
+      if (!list.length) {
+        return `
+          <div class="bg-white rounded-2xl border border-dashed border-stone-300 p-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-full bg-stone-100 mx-auto flex items-center justify-center text-stone-400">
+              <i data-lucide="search-x" class="w-6 h-6"></i>
+            </div>
+            <div class="text-base font-bold text-stone-800">沒有符合目前篩選條件的項目</div>
+            <p class="text-xs sm:text-sm text-stone-500">建議放寬時程、縣市或關鍵字條件，或點擊下方按鈕重設篩選。</p>
+            <button id="${resetBtnId}" type="button" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-semibold hover:bg-orange-700 transition">重設所有篩選</button>
+          </div>
+        `;
+      }
+
+      const catTextCls = accentColor === "indigo" ? "text-indigo-700" : "text-orange-700";
+      const hoverBorderCls = accentColor === "indigo" ? "hover:border-indigo-300" : "hover:border-orange-300";
+      const hoverTitleCls = accentColor === "indigo" ? "hover:text-indigo-700" : "hover:text-orange-700";
+      const btnHoverCls = accentColor === "indigo" ? "hover:bg-indigo-600" : "hover:bg-orange-600";
+
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${list.map(c => {
+            const isSaved = state.savedIds.has(c.id);
+            return `
+              <article class="course-card bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm hover:shadow-md ${hoverBorderCls} transition flex flex-col justify-between gap-3.5">
+                <div class="space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getFundingBadgeClass(c.funding)}">${escapeHtml(c.funding)}</span>
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${getStatusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>
+                      ${c.sourceType === "manual"
+                        ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-100 text-purple-800">手動維護</span>`
+                        : ``}
+                    </div>
+                    <button type="button" data-save-id="${escapeHtml(c.id)}" class="btn-save p-1.5 rounded-lg hover:bg-rose-50 transition ${isSaved ? "text-rose-600" : "text-stone-400 hover:text-rose-500"}" aria-label="收藏項目">
+                      <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? "fill-rose-600" : ""}"></i>
+                    </button>
+                  </div>
+
+                  <div>
+                    <div class="text-[11px] font-semibold ${catTextCls} mb-0.5">${escapeHtml(c.category)}</div>
+                    <h3 class="font-extrabold text-stone-900 text-base leading-snug line-clamp-2 cursor-pointer ${hoverTitleCls} btn-detail" data-detail-id="${escapeHtml(c.id)}">${escapeHtml(c.title)}</h3>
+                  </div>
+
+                  <div class="space-y-1.5 text-xs text-stone-600 pt-1">
+                    <div class="flex items-start gap-2">
+                      <i data-lucide="calendar" class="w-3.5 h-3.5 text-stone-400 mt-0.5 shrink-0"></i>
+                      <span class="font-medium text-stone-800">${escapeHtml(c.dateText)}</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <i data-lucide="map-pin" class="w-3.5 h-3.5 text-stone-400 mt-0.5 shrink-0"></i>
+                      <span>${escapeHtml(c.city)}・${escapeHtml(c.district)}</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <i data-lucide="building-2" class="w-3.5 h-3.5 text-stone-400 mt-0.5 shrink-0"></i>
+                      <span class="truncate">${escapeHtml(c.organizer)}</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <i data-lucide="wallet" class="w-3.5 h-3.5 text-stone-400 mt-0.5 shrink-0"></i>
+                      <span class="text-stone-800 font-semibold">${escapeHtml(c.feeText)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-medium text-stone-500 truncate">${escapeHtml(c.hoursOrCredits)}</span>
+                  <button type="button" data-detail-id="${escapeHtml(c.id)}" class="btn-detail shrink-0 px-3 py-1.5 rounded-lg bg-stone-900 ${btnHoverCls} text-white text-xs font-semibold transition">
+                    查看詳情
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderTimelineHtml(list, accentColor, resetBtnId) {
+      if (!list.length) return renderCardsHtml(list, accentColor, resetBtnId);
+
+      const dotCls = accentColor === "indigo" ? "bg-indigo-600" : "bg-orange-500";
+      const badgeCls = accentColor === "indigo" ? "text-indigo-700 bg-indigo-100" : "text-orange-700 bg-orange-100";
+      const catTextCls = accentColor === "indigo" ? "text-indigo-700" : "text-orange-700";
+
+      const groups = new Map();
+      list.forEach(c => {
+        if (!groups.has(c.month)) groups.set(c.month, []);
+        groups.get(c.month).push(c);
+      });
+
+      let html = `<div class="space-y-6">`;
+      groups.forEach((items, monthKey) => {
+        const label = MONTH_LABELS[monthKey] || monthKey;
+        html += `
+          <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
+            <div class="px-5 py-3 bg-stone-50 border-b border-stone-200 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${dotCls}"></span>
+                <h2 class="font-extrabold text-stone-900 text-sm sm:text-base">${escapeHtml(label)}</h2>
+              </div>
+              <span class="text-xs font-bold ${badgeCls} px-2.5 py-0.5 rounded-full">${items.length} 筆檔期</span>
+            </div>
+            <div class="divide-y divide-stone-100">
+              ${items.map(c => {
+                const isSaved = state.savedIds.has(c.id);
+                return `
+                  <div class="p-4 sm:px-5 hover:bg-stone-50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1 flex-1 min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded text-[11px] font-bold border ${getFundingBadgeClass(c.funding)}">${escapeHtml(c.funding)}</span>
+                        <span class="text-xs font-semibold ${catTextCls}">${escapeHtml(c.category)}</span>
+                        <span class="text-xs text-stone-400">•</span>
+                        <span class="text-xs font-medium text-stone-600">${escapeHtml(c.city)}</span>
+                        ${c.sourceType === "manual" ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">手動維護</span>` : ""}
+                      </div>
+                      <div class="font-bold text-stone-900 text-sm sm:text-base cursor-pointer hover:text-orange-700 btn-detail" data-detail-id="${escapeHtml(c.id)}">${escapeHtml(c.title)}</div>
+                      <div class="text-xs text-stone-600 flex flex-wrap gap-x-4 gap-y-1">
+                        <span><strong>時程：</strong>${escapeHtml(c.dateText)}</span>
+                        <span><strong>費用：</strong>${escapeHtml(c.feeText)}</span>
+                        <span><strong>單位：</strong>${escapeHtml(c.organizer)}</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button type="button" data-save-id="${escapeHtml(c.id)}" class="btn-save px-2.5 py-1.5 rounded-lg border border-stone-200 hover:bg-rose-50 text-xs font-semibold flex items-center gap-1 ${isSaved ? "text-rose-600 border-rose-200 bg-rose-50" : "text-stone-600"}">
+                        <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isSaved ? "fill-rose-600" : ""}"></i>
+                        <span>${isSaved ? "已收藏" : "收藏"}</span>
+                      </button>
+                      <button type="button" data-detail-id="${escapeHtml(c.id)}" class="btn-detail px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-orange-600 text-white text-xs font-semibold transition">詳情</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+      return html;
+    }
+
+    function bindListActions(containerEl, resetFn, resetBtnId) {
+      containerEl.querySelectorAll(".btn-save").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleSave(btn.dataset.saveId);
+        });
+      });
+      containerEl.querySelectorAll(".btn-detail").forEach(btn => {
+        btn.addEventListener("click", () => openDetailModal(btn.dataset.detailId));
+      });
+      const emptyReset = document.getElementById(resetBtnId);
+      if (emptyReset) emptyReset.addEventListener("click", resetFn);
+    }
+
+    function renderTrainingSection() {
+      const catContainer = document.getElementById("categoryTabs");
+      catContainer.innerHTML = CATEGORIES.map(cat => {
+        const count = cat === "全部類型" ? state.courses.length : state.courses.filter(c => c.category === cat).length;
+        const active = state.category === cat;
+        return `
+          <button type="button" data-cat="${escapeHtml(cat)}"
+            class="cat-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border ${
+              active ? "bg-orange-600 text-white border-orange-600 shadow-sm" : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-orange-50 hover:text-orange-700"
+            }">
+            <span>${escapeHtml(cat)}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[11px] ${active ? "bg-white/20 text-white" : "bg-stone-200 text-stone-600"}">${count}</span>
+          </button>
+        `;
+      }).join("");
+      catContainer.querySelectorAll(".cat-tab").forEach(btn => {
+        btn.addEventListener("click", () => { state.category = btn.dataset.cat; renderAll(); });
+      });
+
+      const fundContainer = document.getElementById("fundingPills");
+      fundContainer.innerHTML = FUNDINGS.map(f => {
+        const active = state.funding === f;
+        return `
+          <button type="button" data-funding="${escapeHtml(f)}"
+            class="funding-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+              active ? "bg-stone-900 text-white border-stone-900" : "bg-white text-stone-600 border-stone-300 hover:border-orange-400 hover:text-orange-700"
+            }">
+            ${escapeHtml(f)}
+          </button>
+        `;
+      }).join("");
+      fundContainer.querySelectorAll(".funding-pill").forEach(btn => {
+        btn.addEventListener("click", () => { state.funding = btn.dataset.funding; renderAll(); });
+      });
+
+      const filtered = getFilteredCourses();
+      document.getElementById("kpiTotal").textContent = filtered.length;
+      document.getElementById("kpiSubsidy").textContent = filtered.filter(c => c.funding === "公費補助" || c.funding === "免費").length;
+      document.getElementById("kpiUpcoming").textContent = filtered.filter(c => c.month === "2027-01").length;
+      document.getElementById("kpiSaved").textContent = state.savedIds.size;
+      document.getElementById("resultSummary").textContent = `顯示 ${filtered.length} 筆結果（職訓與積分資料庫共 ${state.courses.length} 筆）`;
+
+      const btnCard = document.getElementById("btnViewCard");
+      const btnTime = document.getElementById("btnViewTimeline");
+      btnCard.className = state.view === "card"
+        ? "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-orange-700 shadow-sm flex items-center justify-center gap-1 transition"
+        : "flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition";
+      btnTime.className = state.view === "timeline"
+        ? "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-orange-700 shadow-sm flex items-center justify-center gap-1 transition"
+        : "flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition";
+
+      const btnSaved = document.getElementById("btnSavedOnly");
+      btnSaved.className = state.savedOnly
+        ? "px-3 py-1.5 rounded-lg border border-rose-400 bg-rose-50 text-xs font-bold text-rose-700 flex items-center gap-1.5 transition"
+        : "px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 flex items-center gap-1.5 transition";
+
+      const container = document.getElementById("courseContainer");
+      container.innerHTML = state.view === "card"
+        ? renderCardsHtml(filtered, "orange", "btnEmptyReset")
+        : renderTimelineHtml(filtered, "orange", "btnEmptyReset");
+      bindListActions(container, resetFilters, "btnEmptyReset");
+    }
+
+    function renderAcademicSection() {
+      const levelContainer = document.getElementById("acadLevelTabs");
+      levelContainer.innerHTML = ACAD_LEVELS.map(lv => {
+        const count = lv === "全部學制" ? state.academic.length : state.academic.filter(a => a.category === lv).length;
+        const active = state.acadLevel === lv;
+        return `
+          <button type="button" data-level="${escapeHtml(lv)}"
+            class="acad-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border ${
+              active ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-indigo-50 hover:text-indigo-700"
+            }">
+            <span>${escapeHtml(lv)}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[11px] ${active ? "bg-white/20 text-white" : "bg-stone-200 text-stone-600"}">${count}</span>
+          </button>
+        `;
+      }).join("");
+      levelContainer.querySelectorAll(".acad-tab").forEach(btn => {
+        btn.addEventListener("click", () => { state.acadLevel = btn.dataset.level; renderAll(); });
+      });
+
+      const trackContainer = document.getElementById("acadTrackPills");
+      trackContainer.innerHTML = ACAD_TRACKS.map(tr => {
+        const active = state.acadTrack === tr;
+        return `
+          <button type="button" data-track="${escapeHtml(tr)}"
+            class="acad-track-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+              active ? "bg-stone-900 text-white border-stone-900" : "bg-white text-stone-600 border-stone-300 hover:border-indigo-400 hover:text-indigo-700"
+            }">
+            ${escapeHtml(tr)}
+          </button>
+        `;
+      }).join("");
+      trackContainer.querySelectorAll(".acad-track-pill").forEach(btn => {
+        btn.addEventListener("click", () => { state.acadTrack = btn.dataset.track; renderAll(); });
+      });
+
+      const filtered = getFilteredAcademic();
+      document.getElementById("acadKpiTotal").textContent = filtered.length;
+      document.getElementById("acadKpiMaster").textContent = filtered.filter(a => a.category === "研究所／碩專班").length;
+      document.getElementById("acadKpiWorking").textContent = filtered.filter(a => a.workingFriendly).length;
+      document.getElementById("acadKpiSaved").textContent = state.savedIds.size;
+      document.getElementById("acadResultSummary").textContent = `顯示 ${filtered.length} 筆正規長照學歷／學分班資訊（共收錄 ${state.academic.length} 筆）`;
+
+      const btnCard = document.getElementById("btnAcadViewCard");
+      const btnTime = document.getElementById("btnAcadViewTimeline");
+      btnCard.className = state.acadView === "card"
+        ? "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1 transition"
+        : "flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition";
+      btnTime.className = state.acadView === "timeline"
+        ? "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1 transition"
+        : "flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition";
+
+      const btnSaved = document.getElementById("btnAcadSavedOnly");
+      btnSaved.className = state.acadSavedOnly
+        ? "px-3 py-1.5 rounded-lg border border-rose-400 bg-rose-50 text-xs font-bold text-rose-700 flex items-center gap-1.5 transition"
+        : "px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 flex items-center gap-1.5 transition";
+
+      const container = document.getElementById("academicContainer");
+      container.innerHTML = state.acadView === "card"
+        ? renderCardsHtml(filtered, "indigo", "btnAcadEmptyReset")
+        : renderTimelineHtml(filtered, "indigo", "btnAcadEmptyReset");
+      bindListActions(container, resetAcademicFilters, "btnAcadEmptyReset");
+    }
+
+    function renderAll() {
+      // 更新頂部兩大分區分頁樣式與筆數
+      document.getElementById("badgeTrainingCount").textContent = state.courses.length;
+      document.getElementById("badgeAcademicCount").textContent = state.academic.length;
+
+      const btnT = document.getElementById("btnPortalTraining");
+      const btnA = document.getElementById("btnPortalAcademic");
+      const secT = document.getElementById("trainingSection");
+      const secA = document.getElementById("academicSection");
+
+      if (state.portal === "training") {
+        btnT.className = "px-4 py-3 text-sm font-extrabold border-b-2 border-orange-600 text-orange-700 flex items-center gap-2 shrink-0 transition";
+        btnA.className = "px-4 py-3 text-sm font-bold border-b-2 border-transparent text-stone-600 hover:text-stone-900 flex items-center gap-2 shrink-0 transition";
+        secT.classList.remove("hidden");
+        secA.classList.add("hidden");
+      } else {
+        btnA.className = "px-4 py-3 text-sm font-extrabold border-b-2 border-indigo-600 text-indigo-700 flex items-center gap-2 shrink-0 transition";
+        btnT.className = "px-4 py-3 text-sm font-bold border-b-2 border-transparent text-stone-600 hover:text-stone-900 flex items-center gap-2 shrink-0 transition";
+        secA.classList.remove("hidden");
+        secT.classList.add("hidden");
+      }
+
+      renderTrainingSection();
+      renderAcademicSection();
+      lucide.createIcons();
+    }
+
+    function openDetailModal(itemId) {
+      const c = findAnyItem(itemId);
+      if (!c) return;
+      state.activeItemId = itemId;
+
+      document.getElementById("modalHeaderBadges").innerHTML = `
+        <span class="px-2.5 py-1 rounded-md text-xs font-bold border ${getFundingBadgeClass(c.funding)}">${escapeHtml(c.funding)}</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold ${getStatusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-stone-100 text-stone-700">${escapeHtml(c.category)}</span>
+        ${c.sourceType === "manual"
+          ? `<span class="px-2.5 py-1 rounded-md text-xs font-bold bg-purple-100 text-purple-800">手動維護</span>`
+          : `<span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-100 text-sky-800">自動蒐集</span>`}
+      `;
+
+      document.getElementById("modalBody").innerHTML = `
+        <h2 class="text-lg sm:text-xl font-extrabold text-stone-900 leading-snug">${escapeHtml(c.title)}</h2>
+        <p class="text-sm text-stone-600 leading-relaxed bg-stone-50 p-3.5 rounded-xl border border-stone-200">${escapeHtml(c.summary)}</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="p-3 rounded-xl border border-stone-200">
+            <div class="text-stone-400 text-xs mb-0.5">開課／招生時程</div>
+            <div class="font-bold text-stone-900">${escapeHtml(c.dateText)}</div>
+          </div>
+          <div class="p-3 rounded-xl border border-stone-200">
+            <div class="text-stone-400 text-xs mb-0.5">報名期限／狀態</div>
+            <div class="font-bold text-rose-700">${escapeHtml(c.deadline)}</div>
+          </div>
+          <div class="p-3 rounded-xl border border-stone-200">
+            <div class="text-stone-400 text-xs mb-0.5">地點與授課／入學型態</div>
+            <div class="font-bold text-stone-900">${escapeHtml(c.city)}・${escapeHtml(c.district)}（${escapeHtml(c.mode)}）</div>
+          </div>
+          <div class="p-3 rounded-xl border border-stone-200">
+            <div class="text-stone-400 text-xs mb-0.5">時數／學位／認證</div>
+            <div class="font-bold text-stone-900">${escapeHtml(c.hoursOrCredits)}</div>
+          </div>
+          <div class="p-3 rounded-xl border border-stone-200 sm:col-span-2">
+            <div class="text-stone-400 text-xs mb-0.5">費用與補助說明</div>
+            <div class="font-bold text-emerald-800">${escapeHtml(c.feeText)}</div>
+          </div>
+          <div class="p-3 rounded-xl border border-stone-200 sm:col-span-2">
+            <div class="text-stone-400 text-xs mb-0.5">主辦單位／學校系所</div>
+            <div class="font-bold text-stone-900">${escapeHtml(c.organizer)}</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          ${(c.tags || []).map(t => `<span class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 text-xs font-medium border border-orange-200">#${escapeHtml(t)}</span>`).join("")}
+        </div>
+      `;
+
+      updateModalBookmarkBtn();
+      document.getElementById("btnModalExternal").href = c.url || "#";
+      document.getElementById("detailModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function updateModalBookmarkBtn() {
+      const isSaved = state.savedIds.has(state.activeItemId);
+      const btn = document.getElementById("btnModalBookmark");
+      document.getElementById("modalBookmarkText").textContent = isSaved ? "已收藏" : "收藏項目";
+      if (isSaved) {
+        btn.classList.add("border-rose-300", "bg-rose-50", "text-rose-700");
+      } else {
+        btn.classList.remove("border-rose-300", "bg-rose-50", "text-rose-700");
+      }
+    }
+
+    function toggleSave(itemId) {
+      if (state.savedIds.has(itemId)) {
+        state.savedIds.delete(itemId);
+        showToast("已從收藏清單移除");
+      } else {
+        state.savedIds.add(itemId);
+        showToast("已加入我的收藏清單");
+      }
+      persistSaved();
+      renderAll();
+      if (state.activeItemId === itemId) updateModalBookmarkBtn();
+    }
+
+    function resetFilters() {
+      state.category = "全部類型";
+      state.funding = "全部費用";
+      state.month = "ALL";
+      state.city = "ALL";
+      state.search = "";
+      state.sort = "date_asc";
+      state.savedOnly = false;
+      document.getElementById("searchInput").value = "";
+      document.getElementById("btnClearSearch").classList.add("hidden");
+      document.getElementById("monthSelect").value = "ALL";
+      document.getElementById("citySelect").value = "ALL";
+      document.getElementById("sortSelect").value = "date_asc";
+      renderAll();
+      showToast("已重設職訓與積分篩選條件");
+    }
+
+    function resetAcademicFilters() {
+      state.acadLevel = "全部學制";
+      state.acadTrack = "全部進修型態";
+      state.acadMonth = "ALL";
+      state.acadCity = "ALL";
+      state.acadSearch = "";
+      state.acadSavedOnly = false;
+      document.getElementById("acadSearchInput").value = "";
+      document.getElementById("btnClearAcadSearch").classList.add("hidden");
+      document.getElementById("acadMonthSelect").value = "ALL";
+      document.getElementById("acadCitySelect").value = "ALL";
+      renderAll();
+      showToast("已重設正規學歷篩選條件");
+    }
+
+    // 同步手動補登表單選項（依所選分區動態切換）
+    function syncAdminFormOptions() {
+      const sec = document.getElementById("fSection").value;
+      const catSel = document.getElementById("fCategory");
+      const fundSel = document.getElementById("fFunding");
+      const monthSel = document.getElementById("fMonth");
+
+      if (sec === "training") {
+        catSel.innerHTML = CATEGORIES.slice(1).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+        fundSel.innerHTML = FUNDINGS.slice(1).map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+        monthSel.innerHTML = `
+          <option value="2027-01">2027 年 1 月</option>
+          <option value="2027-02">2027 年 2 月</option>
+          <option value="2027-03">2027 年 3 月</option>
+          <option value="2027-04">2027 年 4 月</option>
+          <option value="2027-08">2027 年 8 月</option>
+          <option value="YEAR_ROUND">全年度隨到隨上</option>
+        `;
+      } else {
+        catSel.innerHTML = ACAD_LEVELS.slice(1).map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join("");
+        fundSel.innerHTML = `
+          <option value="在職專班／碩士">在職專班／碩士</option>
+          <option value="一般碩士／甄試">一般碩士／甄試</option>
+          <option value="二技進修／單招">二技進修／單招</option>
+          <option value="五專免試入學">五專免試入學</option>
+          <option value="推廣學分班">推廣學分班</option>
+        `;
+        monthSel.innerHTML = `
+          <option value="2026-12">2026 年 12 月 – 2027 年 1 月</option>
+          <option value="2027-04">2027 年 4 月 – 6 月</option>
+          <option value="SEMESTER">每學期／常態招生</option>
+        `;
+      }
+    }
+
+    // 兩大分區切換事件
+    document.getElementById("btnPortalTraining").addEventListener("click", () => {
+      state.portal = "training";
+      renderAll();
+    });
+    document.getElementById("btnPortalAcademic").addEventListener("click", () => {
+      state.portal = "academic";
+      renderAll();
+    });
+
+    // 分區一控制事件
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      document.getElementById("btnClearSearch").classList.toggle("hidden", !state.search);
+      renderAll();
+    });
+    document.getElementById("btnClearSearch").addEventListener("click", () => {
+      state.search = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("btnClearSearch").classList.add("hidden");
+      renderAll();
+    });
+    document.getElementById("monthSelect").addEventListener("change", (e) => { state.month = e.target.value; renderAll(); });
+    document.getElementById("citySelect").addEventListener("change", (e) => { state.city = e.target.value; renderAll(); });
+    document.getElementById("sortSelect").addEventListener("change", (e) => { state.sort = e.target.value; renderAll(); });
+    document.getElementById("btnViewCard").addEventListener("click", () => { state.view = "card"; renderAll(); });
+    document.getElementById("btnViewTimeline").addEventListener("click", () => { state.view = "timeline"; renderAll(); });
+    document.getElementById("btnSavedOnly").addEventListener("click", () => { state.savedOnly = !state.savedOnly; renderAll(); });
+    document.getElementById("btnResetFilters").addEventListener("click", resetFilters);
+
+    // 分區二控制事件
+    document.getElementById("acadSearchInput").addEventListener("input", (e) => {
+      state.acadSearch = e.target.value;
+      document.getElementById("btnClearAcadSearch").classList.toggle("hidden", !state.acadSearch);
+      renderAll();
+    });
+    document.getElementById("btnClearAcadSearch").addEventListener("click", () => {
+      state.acadSearch = "";
+      document.getElementById("acadSearchInput").value = "";
+      document.getElementById("btnClearAcadSearch").classList.add("hidden");
+      renderAll();
+    });
+    document.getElementById("acadMonthSelect").addEventListener("change", (e) => { state.acadMonth = e.target.value; renderAll(); });
+    document.getElementById("acadCitySelect").addEventListener("change", (e) => { state.acadCity = e.target.value; renderAll(); });
+    document.getElementById("btnAcadViewCard").addEventListener("click", () => { state.acadView = "card"; renderAll(); });
+    document.getElementById("btnAcadViewTimeline").addEventListener("click", () => { state.acadView = "timeline"; renderAll(); });
+    document.getElementById("btnAcadSavedOnly").addEventListener("click", () => { state.acadSavedOnly = !state.acadSavedOnly; renderAll(); });
+    document.getElementById("btnAcadReset").addEventListener("click", resetAcademicFilters);
+
+    // 折疊面板與大字高對比
+    document.getElementById("btnSeniorMode").addEventListener("click", () => {
+      state.seniorMode = !state.seniorMode;
+      document.body.classList.toggle("senior-mode", state.seniorMode);
+      document.getElementById("seniorModeLabel").textContent = state.seniorMode ? "標準模式" : "大字高對比";
+      showToast(state.seniorMode ? "已切換為大字高對比模式" : "已恢復標準閱讀模式");
+    });
+    document.getElementById("btnToggleGuide").addEventListener("click", () => {
+      const panel = document.getElementById("guidePanel");
+      const chevron = document.getElementById("guideChevron");
+      const hidden = panel.classList.toggle("hidden");
+      chevron.style.transform = hidden ? "rotate(0deg)" : "rotate(180deg)";
+    });
+    document.getElementById("btnToggleAcadGuide").addEventListener("click", () => {
+      const panel = document.getElementById("acadGuidePanel");
+      const chevron = document.getElementById("acadGuideChevron");
+      const hidden = panel.classList.toggle("hidden");
+      chevron.style.transform = hidden ? "rotate(0deg)" : "rotate(180deg)";
+    });
+
+    // 詳情 Modal 控制
+    document.getElementById("btnCloseDetail").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.add("hidden");
+    });
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") document.getElementById("detailModal").classList.add("hidden");
+    });
+    document.getElementById("btnModalBookmark").addEventListener("click", () => {
+      if (state.activeItemId) toggleSave(state.activeItemId);
+    });
+    document.getElementById("btnModalCopy").addEventListener("click", () => {
+      const c = findAnyItem(state.activeItemId);
+      if (!c) return;
+      const text = `【銀家長照課程】${c.title}\n時程：${c.dateText}\n地點：${c.city} ${c.district}\n費用：${c.feeText}\n單位：${c.organizer}\n連結：${c.url}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("已複製資訊，可直接貼給親友或 LINE 社群")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("已複製資訊，可直接貼給親友或 LINE 社群");
+      } catch (e) {
+        showToast("複製失敗，請手動選取文字");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // 手動補登 Modal 控制
+    const adminModal = document.getElementById("adminModal");
+    document.getElementById("btnOpenAdmin").addEventListener("click", () => {
+      document.getElementById("fSection").value = state.portal;
+      syncAdminFormOptions();
+      adminModal.classList.remove("hidden");
+    });
+    document.getElementById("fSection").addEventListener("change", syncAdminFormOptions);
+    document.getElementById("btnCloseAdmin").addEventListener("click", () => adminModal.classList.add("hidden"));
+    document.getElementById("btnCancelAdmin").addEventListener("click", () => adminModal.classList.add("hidden"));
+    adminModal.addEventListener("click", (e) => {
+      if (e.target.id === "adminModal") adminModal.classList.add("hidden");
+    });
+
+    document.getElementById("adminForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const targetSec = document.getElementById("fSection").value;
+      const monthVal = document.getElementById("fMonth").value;
+      const fundingVal = document.getElementById("fFunding").value;
+      const newItem = {
+        id: "m-" + Date.now(),
+        section: targetSec,
+        title: document.getElementById("fTitle").value.trim(),
+        category: document.getElementById("fCategory").value,
+        funding: fundingVal,
+        city: document.getElementById("fCity").value,
+        district: "手動補登地點",
+        month: monthVal,
+        sortDate: (monthVal === "YEAR_ROUND" || monthVal === "SEMESTER") ? "2027-01-01" : monthVal + "-01",
+        dateText: document.getElementById("fDateText").value.trim(),
+        deadline: "依主辦單位／學校公告",
+        feeNum: (fundingVal === "免費" || fundingVal === "公費補助") ? 0 : 3000,
+        feeText: document.getElementById("fFeeText").value.trim(),
+        hoursOrCredits: document.getElementById("fHours").value.trim() || "詳見簡章",
+        organizer: document.getElementById("fOrganizer").value.trim(),
+        mode: "手動登錄",
+        status: "報名中",
+        sourceType: "manual",
+        workingFriendly: fundingVal.includes("在職") || fundingVal.includes("學分") || fundingVal.includes("進修"),
+        tags: ["手動維護", fundingVal],
+        summary: document.getElementById("fSummary").value.trim() || "由管理員透過後台雙軌維護介面手動補登之資訊。",
+        url: document.getElementById("fUrl").value.trim() || "https://news.enjoycare.tw/"
+      };
+
+      if (targetSec === "academic") {
+        state.academic.unshift(newItem);
+        state.portal = "academic";
+      } else {
+        state.courses.unshift(newItem);
+        state.portal = "training";
+      }
+      document.getElementById("adminForm").reset();
+      adminModal.classList.add("hidden");
+      renderAll();
+      showToast(targetSec === "academic" ? "已手動上架 1 筆正規學歷／學分班資訊" : "已手動上架 1 筆職訓／積分課程");
+    });
+
+
+    // 正式站雙軌 JSON 載入（支援 GitHub Pages 即時讀取 data/*.json，若本地 file:// 開啟則無縫使用內建樣本）
+    async function loadLiveData() {
+      try {
+        const [autoCRes, autoARes, manRes, mfRes] = await Promise.all([
+          fetch("./data/auto_courses.json", { cache: "no-store" }),
+          fetch("./data/auto_academic.json", { cache: "no-store" }),
+          fetch("./data/manual_courses.json", { cache: "no-store" }),
+          fetch("./data/manifest.json", { cache: "no-store" })
+        ]);
+        if (!autoCRes.ok || !autoARes.ok) return;
+        const autoC = await autoCRes.json();
+        const autoA = await autoARes.json();
+        const manual = manRes.ok ? await manRes.json() : [];
+        const manifest = mfRes.ok ? await mfRes.json() : null;
+
+        const manualMap = new Map(manual.map(m => [m.id, m]));
+        const mergeList = (baseList, secName) => {
+          const out = [];
+          baseList.forEach(item => {
+            const ov = manualMap.get(item.id);
+            if (ov) {
+              if (!ov.hidden) out.push({ ...item, ...ov });
+              manualMap.delete(item.id);
+            } else if (!item.hidden) {
+              out.push(item);
+            }
+          });
+          manual.forEach(m => {
+            if (manualMap.has(m.id) && m.section === secName && !m.hidden) {
+              out.unshift({ ...m, sourceType: "manual" });
+            }
+          });
+          return out.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+        };
+
+        if (Array.isArray(autoC) && autoC.length) state.courses = mergeList(autoC, "training");
+        if (Array.isArray(autoA) && autoA.length) state.academic = mergeList(autoA, "academic");
+
+        if (manifest && manifest.updated_at) {
+          const badge = document.getElementById("lastUpdatedBadge");
+          if (badge) badge.textContent = "最後更新：" + String(manifest.updated_at).slice(0, 10);
+        }
+        renderAll();
+      } catch (err) {
+        // Fallback to embedded data silently
+      }
+    }
+
+    // Init
+    syncAdminFormOptions();
+    renderAll();
+    loadLiveData();
+  </script>
+</body>
+</html>

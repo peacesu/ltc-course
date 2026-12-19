@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>後台管理｜銀家長照課程雙軌維護系統</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+</head>
+<body class="bg-stone-100 text-stone-900 min-h-screen font-sans">
+  <header class="bg-stone-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-lg font-extrabold">銀家長照課程 — 雙軌維護後台（admin.html）</h1>
+      <p class="text-xs text-stone-400">編輯完成後匯出 <code>data/manual_courses.json</code> 並提交至 GitHub，永不被自動爬蟲覆蓋</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="./index.html" class="px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-600 text-xs font-semibold">返回前台看板</a>
+      <button id="btnDownloadJson" type="button" class="px-4 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-xs font-bold">下載 manual_courses.json</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- 左欄：新增／編輯表單 -->
+    <section class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 p-5 shadow-sm h-fit">
+      <h2 class="text-base font-extrabold mb-3">新增手動維護課程／學歷項目</h2>
+      <form id="manualForm" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold mb-1">目標分區</label>
+            <select id="mSection" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="training">職訓・積分・檢定</option>
+              <option value="academic">正規長照學歷／學分班</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">分類／學制</label>
+            <input id="mCategory" required type="text" placeholder="照服員資格訓練 / 研究所／碩專班" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">標題 *</label>
+          <input id="mTitle" required type="text" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold mb-1">費用別／管道 *</label>
+            <input id="mFunding" required type="text" placeholder="公費補助 / 自費 / 推廣學分班" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">縣市 *</label>
+            <input id="mCity" required type="text" placeholder="台北市 / 新北市 / 線上／不限" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold mb-1">月份鍵值 *</label>
+            <input id="mMonth" required type="text" value="2027-01" placeholder="2027-01 / YEAR_ROUND / SEMESTER" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">開課／報名日期 *</label>
+            <input id="mDateText" required type="text" placeholder="2027/02/10 – 02/28" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold mb-1">主辦單位／學校 *</label>
+            <input id="mOrganizer" required type="text" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">長照地圖 institution_id（選填）</label>
+            <input id="mInstId" type="text" placeholder="對應 map.enjoycare.tw" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold mb-1">費用說明 *</label>
+            <input id="mFeeText" required type="text" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">時數／學位／積分</label>
+            <input id="mHours" type="text" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">官方連結 *</label>
+          <input id="mUrl" required type="url" placeholder="https://..." class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">摘要說明</label>
+          <textarea id="mSummary" rows="2" class="w-full px-2.5 py-2 rounded-lg border border-stone-300"></textarea>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-semibold">
+          <input id="mPinned" type="checkbox" class="rounded" />
+          <span>置頂顯示（合作推廣／重點梯次）</span>
+        </label>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-stone-900 hover:bg-orange-600 text-white font-bold transition">加入 manual_courses.json</button>
+      </form>
+    </section>
+
+    <!-- 右欄：目前手動清單與即時 JSON 預覽 -->
+    <section class="lg:col-span-7 space-y-4">
+      <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-extrabold">已登錄手動維護清單（<span id="manualCount">0</span> 筆）</h2>
+          <button id="btnCopyJson" type="button" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold hover:bg-stone-50">複製 JSON</button>
+        </div>
+        <div id="manualList" class="space-y-2 text-xs"></div>
+      </div>
+
+      <div class="bg-stone-900 text-emerald-300 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs text-stone-400 mb-2 font-mono">data/manual_courses.json 即時預覽</div>
+        <pre id="jsonPreview" class="text-xs overflow-x-auto max-h-80 font-mono">[]</pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let manualItems = [];
+
+    async function initAdmin() {
+      try {
+        const res = await fetch("./data/manual_courses.json", { cache: "no-store" });
+        if (res.ok) manualItems = await res.json();
+      } catch (e) {}
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      document.getElementById("manualCount").textContent = manualItems.length;
+      document.getElementById("jsonPreview").textContent = JSON.stringify(manualItems, null, 2);
+      const list = document.getElementById("manualList");
+      if (!manualItems.length) {
+        list.innerHTML = '<div class="text-stone-400 py-4 text-center">尚無手動維護項目，請由左側表單新增。</div>';
+        return;
+      }
+      list.innerHTML = manualItems.map((item, idx) => `
+        <div class="p-3 rounded-xl border border-stone-200 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-stone-900">${item.pinned ? "📌 " : ""}${item.title}</div>
+            <div class="text-stone-500">${item.section} ｜ ${item.category} ｜ ${item.city} ｜ ${item.organizer}</div>
+          </div>
+          <button type="button" data-idx="${idx}" class="btn-del px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold hover:bg-rose-100">刪除</button>
+        </div>
+      `).join("");
+      list.querySelectorAll(".btn-del").forEach(btn => {
+        btn.addEventListener("click", () => {
+          manualItems.splice(Number(btn.dataset.idx), 1);
+          renderAdmin();
+        });
+      });
+    }
+
+    document.getElementById("manualForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const month = document.getElementById("mMonth").value.trim();
+      manualItems.unshift({
+        id: "m-" + Date.now(),
+        section: document.getElementById("mSection").value,
+        title: document.getElementById("mTitle").value.trim(),
+        category: document.getElementById("mCategory").value.trim(),
+        funding: document.getElementById("mFunding").value.trim(),
+        city: document.getElementById("mCity").value.trim(),
+        district: "手動登錄",
+        month,
+        sortDate: month.match(/^\d{4}-\d{2}$/) ? month + "-01" : "2027-01-01",
+        dateText: document.getElementById("mDateText").value.trim(),
+        deadline: "依官方簡章公告",
+        deadline_date: null,
+        feeNum: 0,
+        feeText: document.getElementById("mFeeText").value.trim(),
+        hoursOrCredits: document.getElementById("mHours").value.trim() || "詳見簡章",
+        organizer: document.getElementById("mOrganizer").value.trim(),
+        institution_id: document.getElementById("mInstId").value.trim() || null,
+        mode: "手動登錄",
+        status: "報名中",
+        sourceType: "manual",
+        pinned: document.getElementById("mPinned").checked,
+        hidden: false,
+        tags: ["手動維護"],
+        summary: document.getElementById("mSummary").value.trim() || "由管理員手動維護上架。",
+        url: document.getElementById("mUrl").value.trim(),
+        last_verified_at: new Date().toISOString().slice(0, 10)
+      });
+      document.getElementById("manualForm").reset();
+      renderAdmin();
+    });
+
+    document.getElementById("btnDownloadJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(manualItems, null, 2) + "\n"], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "manual_courses.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("btnCopyJson").addEventListener("click", () => {
+      navigator.clipboard?.writeText(JSON.stringify(manualItems, null, 2));
+    });
+
+    initAdmin();
+  </script>
+</body>
+</html>

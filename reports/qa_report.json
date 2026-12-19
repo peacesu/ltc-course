@@ -1,0 +1,10 @@
+{
+  "checked_at": "2026-12-20T04:58:36+08:00",
+  "prev_count": 18,
+  "new_count": 18,
+  "dropped_invalid": 0,
+  "dropped_expired": 0,
+  "drop_ratio": 0.0,
+  "circuit_tripped": false,
+  "status": "PASS"
+}
