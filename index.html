@@ -1103,46 +1103,38 @@
         </div>
       </section>
 
-      <!-- 影音與公開課篩選列 -->
-      <section class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-3.5">
-        <!-- 主題分類 Tabs -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="videoTopicTabs"></div>
+      <!-- 影音與公開課篩選列（議題屬性為主、權威來源一鍵快選） -->
+      <section class="bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-5 shadow-sm space-y-3">
+        <!-- 長照議題屬性（手機自動換行免右滑，自動隱藏 0 筆主題） -->
+        <div>
+          <div class="text-[11px] font-bold text-stone-400 mb-1.5 tracking-wide">照護議題主題</div>
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="videoTopicTabs"></div>
+        </div>
 
-        <!-- 搜尋、來源、頻道、排序 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-          <div class="lg:col-span-4 relative">
+        <!-- 權威來源一鍵快選膠囊（取代重複的來源與頻道雙下拉選單） -->
+        <div>
+          <div class="text-[11px] font-bold text-stone-400 mb-1.5 tracking-wide">權威來源快選</div>
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="videoSourcePills"></div>
+        </div>
+
+        <!-- 精簡搜尋（支援頻道名與關鍵字）＋排序 -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1">
+          <div class="sm:col-span-9 relative">
             <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input id="videoSearchInput" type="text" placeholder="搜尋移位、拍背、鼻胃管、失智、輔具、Teepa..." class="w-full pl-9 pr-8 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#06B6D4]" />
+            <input id="videoSearchInput" type="text" placeholder="搜尋議題、頻道名或平台（例：鼻胃管、失智、Teepa、ewant、哈佛）" class="w-full pl-9 pr-8 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#06B6D4]" />
             <button id="btnClearVideoSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700" aria-label="清除搜尋">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
           </div>
-
-          <div class="lg:col-span-3">
-            <select id="videoRegionSelect" aria-label="按來源與語系篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">
-              <option value="ALL">全部來源（影音＋大學公開課）</option>
-              <option value="OCW">大學免費公開課（ewant／OpenEdu）</option>
-              <option value="TW">台灣繁中實務影音</option>
-              <option value="INTL">歐美權威・繁中重點摘要</option>
-              <option value="JP">日本介護・繁中重點摘要</option>
-            </select>
-          </div>
-
-          <div class="lg:col-span-3">
-            <select id="videoChannelSelect" aria-label="按頻道或大學平台篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">
-              <option value="ALL">全部頻道／開放教育平台</option>
-            </select>
-          </div>
-
-          <div class="lg:col-span-2">
-            <select id="videoSortSelect" aria-label="影音排序" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">
+          <div class="sm:col-span-3">
+            <select id="videoSortSelect" aria-label="影音排序" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">
               <option value="views_desc">熱門觀看優先</option>
               <option value="date_desc">最新收錄優先</option>
             </select>
           </div>
         </div>
 
-        <div class="flex items-center justify-between text-xs text-stone-500 pt-1 border-t border-stone-100">
+        <div class="flex items-center justify-between text-xs text-stone-500 pt-1.5 border-t border-stone-100">
           <div id="videoResultSummary">載入中...</div>
           <button id="btnResetVideoFilters" type="button" class="text-xs font-semibold text-[#0E7490] hover:underline">重設篩選</button>
         </div>
@@ -2439,7 +2431,7 @@
       }
 
       const bV = document.getElementById("badgeVideoCount");
-      if (bV) bV.textContent = state.videos.length;
+      if (bV) bV.textContent = getDedupedVideos().length;
 
       renderTrainingSection();
       renderAcademicSection();
@@ -3157,9 +3149,37 @@
     renderAll();
 
     // ==================== 分區四：精選教學影音・大學公開課 渲染與互動 ====================
+    const VIDEO_TOPIC_SHORT = {
+      "全部主題": "全部",
+      "移位與輔具": "移位輔具",
+      "失智照護": "失智照護",
+      "吞嚥與管灌": "吞嚥管灌",
+      "翻身與基礎照護": "基礎照護",
+      "高齡評估與老年學": "高齡老年學",
+      "日本／歐美介護新知": "日歐新知"
+    };
+
+    const VIDEO_SOURCE_PILLS = [
+      { key: "ALL", label: "全部來源", short: "全部" },
+      { key: "OCW", label: "🎓 大學公開課", short: "🎓 大學公開課" },
+      { key: "TW", label: "🇹🇼 台灣實務", short: "🇹🇼 台灣" },
+      { key: "JP", label: "🇯🇵 日本介護", short: "🇯🇵 日本" },
+      { key: "INTL", label: "🇺🇸 歐美權威", short: "🇺🇸 歐美" }
+    ];
+
+    function getDedupedVideos() {
+      const seen = new Set();
+      return state.videos.filter(v => {
+        const key = v.videoId ? `yt:${v.videoId}` : `ocw:${v.url || v.title || v.id}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
     function getFilteredVideos() {
       const q = state.videoSearch.trim().toLowerCase();
-      return state.videos
+      return getDedupedVideos()
         .filter(v => {
           if (state.videoTopic !== "全部主題" && v.topic !== state.videoTopic) return false;
           if (state.videoRegion !== "ALL" && v.region !== state.videoRegion) return false;
@@ -3172,7 +3192,6 @@
         })
         .sort((a, b) => {
           if (state.videoSort === "date_desc") return String(b.publishedAt || "").localeCompare(String(a.publishedAt || ""));
-          // 熱門觀看優先（OCW 若 views 為 0，排在熱門 YouTube 後方並依日期排）
           const va = Number(a.views || 0);
           const vb = Number(b.views || 0);
           if (vb !== va) return vb - va;
@@ -3181,31 +3200,32 @@
     }
 
     function syncVideoChannelSelect() {
-      const sel = document.getElementById("videoChannelSelect");
-      if (!sel) return;
-      const channels = [...new Set(state.videos.map(v => v.channel).filter(Boolean))];
-      const current = state.videoChannel;
-      sel.innerHTML = `<option value="ALL">全部頻道／開放教育平台（${channels.length}）</option>` +
-        channels.map(ch => `<option value="${escapeHtml(ch)}" ${ch === current ? "selected" : ""}>${escapeHtml(ch)}</option>`).join("");
+      // Deprecated dropdown removed in v5.4; kept as safe no-op
     }
 
     function renderVideoSection() {
       const topicEl = document.getElementById("videoTopicTabs");
+      const sourceEl = document.getElementById("videoSourcePills");
       const container = document.getElementById("videoContainer");
       if (!topicEl || !container) return;
 
-      syncVideoChannelSelect();
+      const allVideos = getDedupedVideos();
+      const badgeV = document.getElementById("badgeVideoCount");
+      if (badgeV) badgeV.textContent = allVideos.length;
 
+      // 自動隱藏筆數為 0 的主題（保留全部主題）
       topicEl.innerHTML = VIDEO_TOPICS.map(tp => {
-        const cnt = tp === "全部主題" ? state.videos.length : state.videos.filter(v => v.topic === tp).length;
+        const cnt = tp === "全部主題" ? allVideos.length : allVideos.filter(v => v.topic === tp).length;
+        if (tp !== "全部主題" && cnt === 0) return "";
         const active = state.videoTopic === tp;
+        const shortLabel = VIDEO_TOPIC_SHORT[tp] || tp;
         return `
           <button type="button" data-vtopic="${escapeHtml(tp)}"
-            class="vtopic-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border ${
+            class="vtopic-tab px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1 border ${
               active ? "bg-[#0E7490] text-white border-[#0E7490] shadow-sm" : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-[#ECFEFF] hover:text-[#0E7490]"
             }">
-            <span>${escapeHtml(tp)}</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[11px] ${active ? "bg-white/20 text-white" : "bg-stone-200 text-stone-600"}">${cnt}</span>
+            <span class="sm:hidden">${escapeHtml(shortLabel)}</span><span class="hidden sm:inline">${escapeHtml(tp)}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] sm:text-[11px] ${active ? "bg-white/20 text-white" : "bg-stone-200 text-stone-600"}">${cnt}</span>
           </button>
         `;
       }).join("");
@@ -3213,8 +3233,32 @@
         btn.addEventListener("click", () => { state.videoTopic = btn.dataset.vtopic; renderAll(); });
       });
 
+      // 權威來源一鍵快選膠囊（自動隱藏 0 筆來源）
+      if (sourceEl) {
+        sourceEl.innerHTML = VIDEO_SOURCE_PILLS.map(sp => {
+          const cnt = sp.key === "ALL" ? allVideos.length : allVideos.filter(v => v.region === sp.key).length;
+          if (sp.key !== "ALL" && cnt === 0) return "";
+          const active = state.videoRegion === sp.key;
+          return `
+            <button type="button" data-vregion="${escapeHtml(sp.key)}"
+              class="vregion-pill px-2.5 py-1 rounded-full text-xs font-semibold transition flex items-center gap-1 border ${
+                active ? "bg-stone-900 text-white border-stone-900 shadow-xs" : "bg-white text-stone-600 border-stone-300 hover:border-[#0E7490] hover:text-[#0E7490]"
+              }">
+              <span class="sm:hidden">${escapeHtml(sp.short)}</span><span class="hidden sm:inline">${escapeHtml(sp.label)}</span>
+              <span class="text-[10px] ${active ? "text-stone-300" : "text-stone-400"}">${cnt}</span>
+            </button>
+          `;
+        }).join("");
+        sourceEl.querySelectorAll(".vregion-pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.videoRegion = btn.dataset.vregion;
+            renderAll();
+          });
+        });
+      }
+
       const list = getFilteredVideos();
-      document.getElementById("videoResultSummary").textContent = `顯示 ${list.length} 筆精選教學資源（影音與大學公開課共 ${state.videos.length} 筆）`;
+      document.getElementById("videoResultSummary").textContent = `顯示 ${list.length} 筆精選教學資源（去重後共 ${allVideos.length} 筆）`;
 
       if (!list.length) {
         container.innerHTML = `
@@ -3354,8 +3398,8 @@
       state.videoSort = "views_desc";
       document.getElementById("videoSearchInput").value = "";
       document.getElementById("btnClearVideoSearch").classList.add("hidden");
-      document.getElementById("videoRegionSelect").value = "ALL";
-      document.getElementById("videoChannelSelect").value = "ALL";
+      const vrSel = document.getElementById("videoRegionSelect"); if (vrSel) vrSel.value = "ALL";
+      const vcSel = document.getElementById("videoChannelSelect"); if (vcSel) vcSel.value = "ALL";
       document.getElementById("videoSortSelect").value = "views_desc";
       renderAll();
     }
@@ -3383,8 +3427,8 @@
       document.getElementById("btnClearVideoSearch").classList.add("hidden");
       renderAll();
     });
-    document.getElementById("videoRegionSelect").addEventListener("change", (e) => { state.videoRegion = e.target.value; renderAll(); });
-    document.getElementById("videoChannelSelect").addEventListener("change", (e) => { state.videoChannel = e.target.value; renderAll(); });
+    document.getElementById("videoRegionSelect")?.addEventListener("change", (e) => { state.videoRegion = e.target.value; renderAll(); });
+    document.getElementById("videoChannelSelect")?.addEventListener("change", (e) => { state.videoChannel = e.target.value; renderAll(); });
     document.getElementById("videoSortSelect").addEventListener("change", (e) => { state.videoSort = e.target.value; renderAll(); });
     document.getElementById("btnResetVideoFilters").addEventListener("click", resetVideoFilters);
     document.getElementById("btnCloseVideoModal").addEventListener("click", closeVideoModal);
