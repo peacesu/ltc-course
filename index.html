@@ -26,6 +26,15 @@
     }
   }
   </script>
+  <!-- GA4 導流追蹤預留區（取消註解並填入您的 G-XXXXXXXXXX 即可自動接收外部報名 UTM 點擊事件 outbound_course_click）
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+  -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
@@ -151,6 +160,11 @@
           <span>正規長照學歷／學分班</span>
           <span id="badgeAcademicCount" class="px-2 py-0.5 rounded-full text-xs bg-stone-200 text-stone-700">10</span>
         </button>
+        <button id="btnPortalGuide" type="button" class="px-4 py-3 text-sm font-bold border-b-2 border-transparent text-stone-600 hover:text-stone-900 flex items-center gap-2 shrink-0 transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>資格地圖・法規防錯 FAQ</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#CFFAFE] text-[#0E7490]">115新制</span>
+        </button>
       </div>
     </div>
   </header>
@@ -224,10 +238,16 @@
                 <div class="font-bold text-[#0E7490] mb-1">3. 線上採認上限與官方查詢</div>
                 <p class="text-stone-700 leading-relaxed">預錄網路課上限已提高至 <strong>80 點</strong>；即時視訊直播（有簽到退與評量）比照實體，不占網路上限。</p>
               </div>
-              <a href="https://ltcpap.mohw.gov.tw/molc/eg999/index" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">
-                <span>前往衛福部查詢個人積分</span>
-                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-              </a>
+              <div class="flex flex-wrap gap-1.5">
+                <a href="https://ltcpap.mohw.gov.tw/molc/eg999/index" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">
+                  <span>前往衛福部查詢個人積分</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+                <button id="btnQuickOpenGuide" type="button" class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-[#0E7490] hover:bg-[#164E63] text-white text-xs font-semibold transition">
+                  <span>四大資格地圖＆防錯圖解</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -393,13 +413,17 @@
           </div>
 
           <div class="lg:col-span-2 flex rounded-xl border border-stone-300 p-1 bg-stone-100">
-            <button id="btnViewCard" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#0E7490] shadow-sm flex items-center justify-center gap-1 transition">
+            <button id="btnViewCard" type="button" title="卡片檢視" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#0E7490] shadow-sm flex items-center justify-center gap-1 transition">
               <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
               <span>卡片</span>
             </button>
-            <button id="btnViewTimeline" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition">
+            <button id="btnViewCompact" type="button" title="精簡條列檢視" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+              <span>條列</span>
+            </button>
+            <button id="btnViewTimeline" type="button" title="月曆時間軸" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition">
               <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
-              <span>月曆軸</span>
+              <span>月曆</span>
             </button>
           </div>
         </div>
@@ -533,13 +557,17 @@
           </div>
 
           <div class="lg:col-span-2 flex rounded-xl border border-stone-300 p-1 bg-stone-100">
-            <button id="btnAcadViewCard" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1 transition">
+            <button id="btnAcadViewCard" type="button" title="卡片檢視" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1 transition">
               <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
               <span>卡片</span>
             </button>
-            <button id="btnAcadViewTimeline" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition">
+            <button id="btnAcadViewCompact" type="button" title="精簡條列檢視" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+              <span>條列</span>
+            </button>
+            <button id="btnAcadViewTimeline" type="button" title="日程時間軸" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition">
               <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
-              <span>日程軸</span>
+              <span>日程</span>
             </button>
           </div>
         </div>
@@ -566,6 +594,484 @@
       </div>
 
       <section id="academicContainer" class="min-h-[320px]"></section>
+    </div>
+
+    <!-- ==================== 分區三：四大專業人員資格地圖・法規防錯圖解 FAQ ==================== -->
+    <div id="guideSection" class="hidden space-y-6">
+
+      <!-- 頂部導言 Hero 橫幅 -->
+      <section class="bg-gradient-to-br from-[#0C2D3E] via-[#0E4A60] to-[#0E7490] text-white rounded-2xl p-5 sm:p-6 shadow-md relative overflow-hidden">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5 max-w-3xl">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold text-[#A5F3FC]">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>依 115 年 7 月 1 日施行最新《長照人員訓練認證繼續教育及登錄辦法》整理</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black tracking-tight">四大長照專業人員資格地圖 ＆ 法規防錯圖解 FAQ</h2>
+            <p class="text-xs sm:text-sm text-cyan-100/90 leading-relaxed">
+              一次釐清照服員、居督、A 個管／照專、預防延緩失能指導員的訓練時數與 Level I 前置門檻，並用圖解避開「逾期 6 年回推作廢」、「先行認證 3 個月遭廢止」、「機構評鑑網課折半」等常見地雷。
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" data-guide-jump="calc" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#083344] text-xs sm:text-sm font-extrabold transition shadow-sm">
+              <i data-lucide="calculator" class="w-4 h-4"></i>
+              <span>開啟 120 點缺口試算器</span>
+            </button>
+            <a href="https://ltcpap.mohw.gov.tw/molc/eg999/index" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-bold transition">
+              <span>衛福部積分查詢</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 一分鐘看懂三階段訓練進程條 -->
+      <section class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-[#ECFEFF] text-[#0E7490] inline-flex items-center justify-center border border-[#A5F3FC]">
+              <i data-lucide="git-commit-horizontal" class="w-4 h-4"></i>
+            </span>
+            <h3 class="font-extrabold text-stone-900 text-sm sm:text-base">別再搞混！長照訓練「三階段」完整路線圖</h3>
+          </div>
+          <span class="text-xs text-stone-500">共同訓練 ≠ 120 點繼續教育，申請認證與換證分開看</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="relative rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-[#0E7490] text-white text-[11px] font-extrabold">STEP 1・入行前置</span>
+              <span class="text-xs font-bold text-[#0E7490]">18 小時（照服員免修）</span>
+            </div>
+            <div class="font-extrabold text-stone-900 text-sm">長照共同訓練課程（Level I）</div>
+            <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">
+              居督、A 個管、照專、社工、醫事與教保人員<strong>任職前必備</strong>。可於衛福部數位學習平臺免費完訓；<strong>116 年起須檢附最新公告版本</strong>證明。
+            </p>
+          </div>
+          <div class="relative rounded-xl bg-[#ECFEFF] border border-[#A5F3FC] p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-[#0891B2] text-white text-[11px] font-extrabold">STEP 2・資格認證與登錄</span>
+              <span class="text-xs font-bold text-[#0E7490]">發給長照小卡（效期 6 年）</span>
+            </div>
+            <div class="font-extrabold text-stone-900 text-sm">各角色專業資格訓練 → 認證 → 登錄</div>
+            <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">
+              完成該角色規定之資格訓練後向縣市政府申請「長照人員認證（小卡）」，<strong>提供服務前</strong>再由任職單位辦理「登錄」。
+            </p>
+          </div>
+          <div class="relative rounded-xl bg-amber-50/70 border border-amber-200 p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-amber-600 text-white text-[11px] font-extrabold">STEP 3・在職續證與進階</span>
+              <span class="text-xs font-bold text-amber-800">每 6 年 120 點＋特殊訓練</span>
+            </div>
+            <div class="font-extrabold text-stone-900 text-sm">120 點繼續教育 ＆ 失智／身障加給訓練</div>
+            <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">
+              小卡到期前 6 個月內備齊 120 點辦理換證（115/7/1 起網課上限 80 點）；服務失智或未滿 45 歲身障失能者須另完成特殊訓練。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 四大專業人員資格地圖 -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-stone-900 flex items-center gap-2">
+              <i data-lucide="map" class="w-5 h-5 text-[#0E7490]"></i>
+              <span>一、四大長照核心專業人員「資格與訓練地圖」</span>
+            </h3>
+            <p class="text-xs text-stone-500 mt-0.5">點擊卡片下方按鈕，可直接跳轉回課程看板篩選對應開課梯次</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 角色 1：照顧服務員 -->
+          <article class="bg-white rounded-2xl border border-stone-200 hover:border-[#67E8F9] p-5 shadow-sm transition flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-10 h-10 rounded-xl bg-[#ECFEFF] text-[#0E7490] border border-[#A5F3FC] flex items-center justify-center shrink-0">
+                    <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                  </span>
+                  <div>
+                    <h4 class="font-black text-stone-900 text-base">1. 照顧服務員（照服員）</h4>
+                    <div class="text-xs text-stone-500">居家服務・日照中心・住宿機構第一線核心人力</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Level I 免修</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-200/80">
+                  <div class="text-stone-400">核心＋實作訓練</div>
+                  <div class="font-extrabold text-stone-900 mt-0.5">50h 核心 ＋ 40h 實習</div>
+                </div>
+                <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-200/80">
+                  <div class="text-stone-400">參訓門檻</div>
+                  <div class="font-extrabold text-stone-900 mt-0.5">年滿 16 歲・不限學歷</div>
+                </div>
+              </div>
+
+              <ul class="text-xs text-stone-700 space-y-1.5 leading-relaxed">
+                <li class="flex items-start gap-1.5"><span class="text-[#0891B2] font-bold">•</span><span><strong>雙軌取證：</strong>可參加實體 90 小時職訓班（符合資格最高公費補助 80%–100%），或先於衛福部線上完成 50h 核心課，於 6 個月內銜接 40h 實體實作。</span></li>
+                <li class="flex items-start gap-1.5"><span class="text-[#0891B2] font-bold">•</span><span><strong>加薪進階：</strong>取得「單一級照服員技術士證」及完成失智症（20h）、身心障礙（20h）、BA08 足部照護等特殊訓練，可爭取津貼並累積日後轉任居督／A 個管年資。</span></li>
+              </ul>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-3 border-t border-stone-100">
+              <button type="button" data-guide-cat="照服員資格訓練" data-guide-kw="" class="px-3 py-1.5 rounded-lg bg-[#0E7490] hover:bg-[#164E63] text-white text-xs font-bold transition">找照服員職訓班 →</button>
+              <button type="button" data-guide-cat="技能檢定與衝刺班" data-guide-kw="" class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold transition">找單一級技術士檢定</button>
+              <button type="button" data-guide-cat="特殊訓練加給" data-guide-kw="" class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold transition">找失智／身障特殊訓</button>
+            </div>
+          </article>
+
+          <!-- 角色 2：居家服務督導員 -->
+          <article class="bg-white rounded-2xl border border-stone-200 hover:border-[#67E8F9] p-5 shadow-sm transition flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center shrink-0">
+                    <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                  </span>
+                  <div>
+                    <h4 class="font-black text-stone-900 text-base">2. 居家服務督導員（居督）</h4>
+                    <div class="text-xs text-stone-500">B 單位派案管理・照服員督導・家訪與服務品質稽核</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 shrink-0">必備 Level I 18h</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-200/80">
+                  <div class="text-stone-400">專業資格訓練</div>
+                  <div class="font-extrabold text-stone-900 mt-0.5">Level I 18h ＋ 居督 20h</div>
+                </div>
+                <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-200/80">
+                  <div class="text-stone-400">資格門檻</div>
+                  <div class="font-extrabold text-stone-900 mt-0.5">相關專科以上／技術士＋年資</div>
+                </div>
+              </div>
+
+              <ul class="text-xs text-stone-700 space-y-1.5 leading-relaxed">
+                <li class="flex items-start gap-1.5"><span class="text-[#0891B2] font-bold">•</span><span><strong>學經歷資格：</strong>專科以上社工、醫護、職物治、營養、藥學、公衛、老人照顧／長照相關科系畢業；或具社工師應考資格；或持照服技術士證並具實務年資（依衛福部附件一審認）。</span></li>
+                <li class="flex items-start gap-1.5"><span class="text-rose-600 font-bold">!</span><span><strong>先行認證 3 個月紅線：</strong>若先憑聘僱證明辦認證上工，<strong>務必於任職日起 3 個月內完成 20h 居督訓</strong>，逾期將遭廢止認證且先前積分不採計。</span></li>
+              </ul>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-3 border-t border-stone-100">
+              <button type="button" data-guide-cat="全部類型" data-guide-kw="督導" class="px-3 py-1.5 rounded-lg bg-[#0E7490] hover:bg-[#164E63] text-white text-xs font-bold transition">搜尋居督相關課程 →</button>
+              <button type="button" data-guide-acad="推廣學分班" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">看大學居督／長照學分班</button>
+            </div>
+          </article>
+
+          <!-- 角色 3：A 個管 ＆ 照專 -->
+          <article class="bg-white rounded-2xl border border-stone-200 hover:border-[#67E8F9] p-5 shadow-sm transition flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center justify-center shrink-0">
+                    <i data-lucide="network" class="w-5 h-5"></i>
+                  </span>
+                  <div>
+                    <h4 class="font-black text-stone-900 text-base">3. A 單位個管（A 個管）＆ 照專</h4>
+                    <div class="text-xs text-stone-500">照專核定失能等級與額度・A 個管擬定照顧計畫與媒合</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 shrink-0">必備 Level I 18h</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-200/80">
+                  <div class="text-stone-400">A 個管資格訓練</div>
+                  <div class="font-extrabold text-stone-900 mt-0.5">26h（學科 20h＋實作 6h）</div>
+                </div>
+                <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-200/80">
+                  <div class="text-stone-400">照顧管理專員（照專）</div>
+                  <div class="font-extrabold text-stone-900 mt-0.5">36h 學科 ＋ 40h 實作</div>
+                </div>
+              </div>
+
+              <ul class="text-xs text-stone-700 space-y-1.5 leading-relaxed">
+                <li class="flex items-start gap-1.5"><span class="text-[#0891B2] font-bold">•</span><span><strong>A 個管年資門檻（七種途徑）：</strong>師級醫事／社工師／公衛師或相關碩士需長照經驗 <strong>1 年</strong>；相關專科以上或社工師應考資格需 <strong>2 年</strong>；高中職相關或照服技術士證需 <strong>3 年</strong>。</span></li>
+                <li class="flex items-start gap-1.5"><span class="text-rose-600 font-bold">!</span><span><strong>常見誤區：</strong>僅有居督身分不能直接換 A 個管資格；A 個管 20h 學科完訓後仍須完成縣市照管中心 6h 案例實作才算完整資格訓。照專離職逾 2 年復職須重新培訓。</span></li>
+              </ul>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-3 border-t border-stone-100">
+              <button type="button" data-guide-cat="全部類型" data-guide-kw="個管" class="px-3 py-1.5 rounded-lg bg-[#0E7490] hover:bg-[#164E63] text-white text-xs font-bold transition">搜尋 A 個管／照專課程 →</button>
+              <button type="button" data-guide-acad="在職專班／碩士" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">看長照碩士／在職專班</button>
+            </div>
+          </article>
+
+          <!-- 角色 4：預防及延緩失能指導員 -->
+          <article class="bg-white rounded-2xl border border-stone-200 hover:border-[#67E8F9] p-5 shadow-sm transition flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center shrink-0">
+                    <i data-lucide="activity" class="w-5 h-5"></i>
+                  </span>
+                  <div>
+                    <h4 class="font-black text-stone-900 text-base">4. 預防及延緩失能指導員／協助員</h4>
+                    <div class="text-xs text-stone-500">巷弄長照站（C 據點）・日照中心・社區肌力與認知帶團</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200 shrink-0">跨足講師首選</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-200/80">
+                  <div class="text-stone-400">方案師資培訓</div>
+                  <div class="font-extrabold text-stone-900 mt-0.5">約 10–12 小時＋演練</div>
+                </div>
+                <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-200/80">
+                  <div class="text-stone-400">適合背景</div>
+                  <div class="font-extrabold text-stone-900 mt-0.5">醫事／社工／運動／資深照服</div>
+                </div>
+              </div>
+
+              <ul class="text-xs text-stone-700 space-y-1.5 leading-relaxed">
+                <li class="flex items-start gap-1.5"><span class="text-[#0891B2] font-bold">•</span><span><strong>認證模式：</strong>須參加衛福部審查通過之「預防及延緩失能照護方案」研發單位開辦之師資培訓（多為 10–12 小時），通過實務考核後登錄於方案師資人才庫。</span></li>
+                <li class="flex items-start gap-1.5"><span class="text-[#0891B2] font-bold">•</span><span><strong>職涯延伸：</strong>極適合臨床護理師、治療師、社工或具帶團熱忱之照服員作為「轉場斜槓」起點，累計社區鐘點與教學履歷。</span></li>
+              </ul>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-3 border-t border-stone-100">
+              <button type="button" data-guide-cat="特殊訓練加給" data-guide-kw="" class="px-3 py-1.5 rounded-lg bg-[#0E7490] hover:bg-[#164E63] text-white text-xs font-bold transition">看特殊訓練與進階課 →</button>
+              <button type="button" data-guide-cat="長照小卡120點積分" data-guide-kw="" class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold transition">看 120 點繼續教育積分</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 二、三大高頻法規防錯圖解 -->
+      <section class="space-y-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-stone-900 flex items-center gap-2">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600"></i>
+            <span>二、長照人員最容易踩雷的「三大法規防錯圖解」</span>
+          </h3>
+          <p class="text-xs text-stone-500 mt-0.5">把最容易算錯的法條變成視覺時間軸與試算工具，換證與評鑑不踩雷</p>
+        </div>
+
+        <!-- 防錯圖解 1：逾期換證往前 6 年回推互動圖解 -->
+        <div class="bg-white rounded-2xl border-2 border-[#A5F3FC] p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold">防錯圖解 1・互動試算</span>
+              <h4 class="font-black text-stone-900 text-base mt-1">長照小卡「逾期換證」往前 6 年回推演算法</h4>
+              <p class="text-xs text-stone-600 mt-0.5">小卡過期後才去換證，不是看原小卡效期！是以「實際申請更新日」往前推算 6 年內的 120 點為有效積分，更早以前的積分會直接作廢。</p>
+            </div>
+            <label class="flex items-center gap-2 bg-[#ECFEFF] border border-[#A5F3FC] rounded-xl px-3 py-2 shrink-0">
+              <span class="text-xs font-bold text-[#164E63]">預計申請更新日：</span>
+              <input id="rollbackDateInput" type="date" value="2026-12-20" class="px-2 py-1 rounded-lg border border-[#67E8F9] bg-white text-xs font-extrabold text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#06B6D4]" />
+            </label>
+          </div>
+
+          <!-- 視覺時間軸圖解 -->
+          <div class="rounded-xl bg-stone-50 border border-stone-200 p-4 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-stretch text-xs">
+              <div class="md:col-span-3 rounded-xl bg-stone-200/80 border border-stone-300 p-3 flex flex-col justify-between">
+                <div class="font-extrabold text-stone-600 flex items-center gap-1">
+                  <i data-lucide="x-circle" class="w-3.5 h-3.5 text-rose-600"></i>
+                  <span>作廢區間（不予列計）</span>
+                </div>
+                <div id="rbExpiredText" class="font-bold text-stone-700 mt-1">2020/12/19（含）以前</div>
+                <div class="text-[11px] text-stone-500 mt-1">超過申請日前 6 年之舊積分全部歸零</div>
+              </div>
+              <div class="md:col-span-5 rounded-xl bg-[#ECFEFF] border-2 border-[#06B6D4] p-3 flex flex-col justify-between">
+                <div class="font-extrabold text-[#0E7490] flex items-center gap-1">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#0891B2]"></i>
+                  <span>有效積分採計區間（須滿 120 點）</span>
+                </div>
+                <div id="rbValidText" class="font-black text-[#164E63] text-sm mt-1">2020/12/20 ～ 2026/12/19</div>
+                <div class="text-[11px] text-[#0E7490] mt-1">以申請更新日往前推算 6 年內完成之繼續教育</div>
+              </div>
+              <div class="md:col-span-4 rounded-xl bg-emerald-50 border border-emerald-300 p-3 flex flex-col justify-between">
+                <div class="font-extrabold text-emerald-800 flex items-center gap-1">
+                  <i data-lucide="badge-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  <span>新小卡 6 年有效期間</span>
+                </div>
+                <div id="rbNewCardText" class="font-black text-emerald-900 text-sm mt-1">2026/12/20 ～ 2032/12/19</div>
+                <div class="text-[11px] text-emerald-700 mt-1">向「擬登錄」長照單位所在地衛生局申請</div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900">
+              <div class="flex items-start gap-2">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+                <span><strong>罰則紅線：</strong>小卡過期本身不會立刻開罰，但<strong>逾期未完成更新仍提供長照服務</strong>，個人依長服法第 58 條處 <strong>NT$3,000–15,000</strong> 罰鍰；機構容留未認證人員依第 50 條處 <strong>NT$10,000–50,000</strong> 罰鍰！</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 防錯圖解 2 & 3 並排 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- 防錯圖解 2：115/7/1 新制 20 點回流門檻 -->
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-3">
+            <div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#CFFAFE] text-[#0E7490] text-[11px] font-extrabold">防錯圖解 2・115/7/1 新制</span>
+              <h4 class="font-black text-stone-900 text-base mt-1">「近 1 年 20 點」重返職場回流門檻，誰適用？</h4>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3 space-y-1.5">
+                <div class="font-extrabold text-emerald-800 flex items-center gap-1">
+                  <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+                  <span>適用 20 點彈性換證</span>
+                </div>
+                <p class="text-stone-700 leading-relaxed">符合以下<strong>任一條件</strong>且計畫重返長照：</p>
+                <ul class="space-y-1 text-stone-700">
+                  <li>① 取得小卡至到期前，<strong>逾 5 年未提供</strong>長照服務</li>
+                  <li>② 所持各類認證均已辦離職異動登錄，<strong>連續逾 2 年</strong></li>
+                </ul>
+                <div class="pt-1.5 text-[11px] font-bold text-emerald-800">→ 申請更新前 1 年內補滿 20 點即可（免受類別與文化點數限制）</div>
+              </div>
+
+              <div class="rounded-xl bg-rose-50/80 border border-rose-200 p-3 space-y-1.5">
+                <div class="font-extrabold text-rose-800 flex items-center gap-1">
+                  <i data-lucide="x-circle" class="w-4 h-4 text-rose-600"></i>
+                  <span>不適用（仍須 120 點）</span>
+                </div>
+                <p class="text-stone-700 leading-relaxed">以下情形<strong>不可走 20 點捷徑</strong>：</p>
+                <ul class="space-y-1 text-stone-700">
+                  <li>① 目前仍在長照機構登錄執業中</li>
+                  <li>② 離職中斷未滿 2 年者</li>
+                  <li>③ 僅其中一類離職，但另一類認證仍登錄執業者</li>
+                </ul>
+                <div class="pt-1.5 text-[11px] font-bold text-rose-800">→ 須完成 6 年 120 點＋四項必修＋原民多元各 6 點</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 防錯圖解 3：機構評鑑管 22 / 管 26 / 管 29 -->
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-3">
+            <div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">防錯圖解 3・機構行政＆居督必存</span>
+              <h4 class="font-black text-stone-900 text-base mt-1">機構評鑑「管 22／管 26／管 29」教育訓練紅線</h4>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div class="rounded-xl bg-stone-50 border border-stone-200 p-3 flex items-start gap-3">
+                <span class="px-2 py-1 rounded-lg bg-[#0E7490] text-white font-black shrink-0">新人 16h</span>
+                <div class="text-stone-700 leading-relaxed">
+                  <strong>新進人員到職 1 個月內</strong>須完成至少 <strong>16 小時</strong>職前訓練（含機構制度、感染管制、緊急應變、個案權益保障等並留存紀錄）。
+                </div>
+              </div>
+              <div class="rounded-xl bg-stone-50 border border-stone-200 p-3 flex items-start gap-3">
+                <span class="px-2 py-1 rounded-lg bg-[#0891B2] text-white font-black shrink-0">在職 20h</span>
+                <div class="text-stone-700 leading-relaxed">
+                  <strong>在職人員每年至少 20 小時</strong>在職訓練，且每年須包含<strong>原住民族文化安全 1h ＋ 多元族群文化敏感度 1h</strong>。
+                </div>
+              </div>
+              <div class="rounded-xl bg-amber-50 border border-amber-300 p-3 flex items-start gap-2.5 text-amber-950">
+                <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                <div class="leading-relaxed">
+                  <strong>最大評鑑地雷（網路課折半上限 5h）：</strong>個人換證網課上限已放寬至 80 點，但<strong>機構評鑑計算「每年 20 小時在職訓練」時，網路課程時數須折半計算，且每年採認上限為 5 小時</strong>！排訓務必保留至少 15 小時實體或合規內訓。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 三、高頻法規防錯 FAQ（可折疊） -->
+      <section class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-base sm:text-lg font-black text-stone-900 flex items-center gap-2">
+            <i data-lucide="help-circle" class="w-5 h-5 text-[#0E7490]"></i>
+            <span>三、實務高頻「法規防錯 FAQ」</span>
+          </h3>
+          <button id="btnExpandAllFaq" type="button" class="text-xs font-bold text-[#0E7490] hover:underline">全部展開／收合</button>
+        </div>
+
+        <div id="faqAccordion" class="divide-y divide-stone-200 border border-stone-200 rounded-xl overflow-hidden">
+          <!-- FAQ 1 -->
+          <div class="faq-item bg-white">
+            <button type="button" class="faq-toggle w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-stone-50 transition gap-3">
+              <span class="font-bold text-stone-900 text-sm">Q1. 我目前離職／未登錄在機構（或只做醫院自費看護），要怎麼換證？去哪個縣市辦？</span>
+              <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-stone-500 shrink-0 transition-transform"></i>
+            </button>
+            <div class="faq-body hidden px-4 pb-4 text-xs sm:text-sm text-stone-700 leading-relaxed space-y-1.5 border-t border-stone-100 pt-3 bg-stone-50/50">
+              <p><strong>受理縣市三原則：</strong>① <strong>在職登錄中</strong> → 向「現登錄機構所在地」衛生局辦理；② <strong>曾執業但目前未登錄</strong> → 向「原發證」衛生局辦理；③ <strong>已逾期欲復職</strong> → 向「擬登錄單位所在地」衛生局辦理。</p>
+              <p><strong>自費醫院看護注意：</strong>單純家屬自費聘僱、未登錄於長照機構者，若 6 年間從未提供長照體系服務，到期無法依一般途徑換證；未來若要進入長照體系，可確認是否符合 115/7/1 新制「逾 5 年未服務／離職連續逾 2 年」之<strong>近 1 年 20 點</strong>重返職場更新規定，並附擬聘僱證明辦理。</p>
+            </div>
+          </div>
+
+          <!-- FAQ 2 -->
+          <div class="faq-item bg-white">
+            <button type="button" class="faq-toggle w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-stone-50 transition gap-3">
+              <span class="font-bold text-stone-900 text-sm">Q2. 115/7/1 起網路課上限提高到 80 點，那「線上視訊直播課」算網路課還是實體課？</span>
+              <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-stone-500 shrink-0 transition-transform"></i>
+            </button>
+            <div class="faq-body hidden px-4 pb-4 text-xs sm:text-sm text-stone-700 leading-relaxed space-y-1.5 border-t border-stone-100 pt-3 bg-stone-50/50">
+              <p><strong>預錄非同步網路課（上限 80 點）：</strong>隨時可自行點開觀看的預錄影音課，6 年合計最多採認 80 點（超過不計）。</p>
+              <p><strong>即時同步視訊課程（比照實體，不占 80 點上限）：</strong>由講師即時線上授課，並具備線上簽到退、在線確認與學習評量機制者，法規歸類為「實體繼續教育以線上同步方式辦理」。報名前請務必核對開課單位之「積分核定字號與實施方式」，不要單憑是否用手機上課來判斷。</p>
+            </div>
+          </div>
+
+          <!-- FAQ 3 -->
+          <div class="faq-item bg-white">
+            <button type="button" class="faq-toggle w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-stone-50 transition gap-3">
+              <span class="font-bold text-stone-900 text-sm">Q3. 課都上完了，為什麼在衛福部積分查詢系統查不到點數？</span>
+              <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-stone-500 shrink-0 transition-transform"></i>
+            </button>
+            <div class="faq-body hidden px-4 pb-4 text-xs sm:text-sm text-stone-700 leading-relaxed space-y-1.5 border-t border-stone-100 pt-3 bg-stone-50/50">
+              <p>完訓後不會當天入帳！流程為「開課單位彙整完訓名冊送審 → 積分認可法人審查 → 上傳衛福部系統」，作業時間約數週不等。</p>
+              <p><strong>防錯自保三步驟：</strong>① 保留完訓證書／收據與核定字號；② 確認報名時填寫的身分證字號、出生日期或居留證號無誤；③ 若超過 1 個月未入帳，先洽開課單位確認送審進度，或撥打衛福部系統客服專線 <strong>02-7714-3958</strong>。若小卡即將到期，可直接攜帶紙本完訓證明洽所在地衛生局詢問人工查驗。</p>
+            </div>
+          </div>
+
+          <!-- FAQ 4 -->
+          <div class="faq-item bg-white">
+            <button type="button" class="faq-toggle w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-stone-50 transition gap-3">
+              <span class="font-bold text-stone-900 text-sm">Q4. 原住民族文化安全 6 點＋多元族群 6 點，可以最後一年一次補完嗎？</span>
+              <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-stone-500 shrink-0 transition-transform"></i>
+            </button>
+            <div class="faq-body hidden px-4 pb-4 text-xs sm:text-sm text-stone-700 leading-relaxed space-y-1.5 border-t border-stone-100 pt-3 bg-stone-50/50">
+              <p>115 年新制修正後，多數地方主管機關（如臺北市衛生局公告）已採「<strong>6 年認證有效期間內累計達原民 6 點、多元 6 點（合計 12 點）即可</strong>，不強求每年度各 1 點」的彈性審查。</p>
+              <p>但請注意：若是<strong>機構在職人員面臨評鑑（管 22／管 26／管 29）</strong>，評鑑基準仍檢核「每年原民及多元文化各至少 1 小時」，因此最穩妥的做法仍是每年至少各修 1 點，避免換證與評鑑兩頭落空。</p>
+            </div>
+          </div>
+
+          <!-- FAQ 5 -->
+          <div class="faq-item bg-white">
+            <button type="button" class="faq-toggle w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-stone-50 transition gap-3">
+              <span class="font-bold text-stone-900 text-sm">Q5. 先行認證（居督／A 個管／照專）若 3 個月內沒完成專業訓練，會怎樣？</span>
+              <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-stone-500 shrink-0 transition-transform"></i>
+            </button>
+            <div class="faq-body hidden px-4 pb-4 text-xs sm:text-sm text-stone-700 leading-relaxed space-y-1.5 border-t border-stone-100 pt-3 bg-stone-50/50">
+              <p>依《長期照顧服務人員訓練認證繼續教育及登錄辦法》第 5 條第 3 項規定，先行取得認證後，<strong>未於任職之日起 3 個月內完成專業資格訓練者，地方主管機關應「廢止其認證」</strong>，且該段期間修習的繼續教育積分均<strong>不予採計</strong>。報到前務必先查好本看板的近期梯次並卡位！</p>
+            </div>
+          </div>
+
+          <!-- FAQ 6 -->
+          <div class="faq-item bg-white">
+            <button type="button" class="faq-toggle w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-stone-50 transition gap-3">
+              <span class="font-bold text-stone-900 text-sm">Q6. 長照小卡最早什麼時候可以換證？要準備哪些資料？</span>
+              <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-stone-500 shrink-0 transition-transform"></i>
+            </button>
+            <div class="faq-body hidden px-4 pb-4 text-xs sm:text-sm text-stone-700 leading-relaxed space-y-1.5 border-t border-stone-100 pt-3 bg-stone-50/50">
+              <p>最早可於小卡<strong>有效期限屆滿前 6 個月內</strong>提出更新申請，新效期會從原效期屆滿次日起算滿 6 年，提早辦不會吃虧！</p>
+              <p><strong>應備文件：</strong>① 原領長照人員認證證明文件（小卡）；② 近 3 個月內 1 吋正面脫帽半身照片 2 張；③ 符合規定之繼續教育積分證明（可先自衛福部系統列印）；④ 實際提供長照服務證明或長照服務單位擬聘僱證明；⑤ 申請書及各縣市規定規費（可臨櫃、郵寄或委託辦理）。</p>
+            </div>
+          </div>
+
+          <!-- FAQ 7 -->
+          <div class="faq-item bg-white">
+            <button type="button" class="faq-toggle w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-stone-50 transition gap-3">
+              <span class="font-bold text-stone-900 text-sm">Q7. 115/7/1 新增哪些「消極資格」會導致認證被永久廢止？</span>
+              <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-stone-500 shrink-0 transition-transform"></i>
+            </button>
+            <div class="faq-body hidden px-4 pb-4 text-xs sm:text-sm text-stone-700 leading-relaxed space-y-1.5 border-t border-stone-100 pt-3 bg-stone-50/50">
+              <p>115 年修正辦法第 10 條新增規定：長照人員若違反《長期照顧服務法》第 44 條（未予服務使用者適當照顧與保護，或有遺棄、身心虐待、歧視、傷害、違法限制人身自由等侵害權益情事），情節重大而依同法第 56 條遭廢止認證證明文件者，<strong>不得再重新申請長照人員認證</strong>。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-stone-500 bg-stone-50 rounded-xl p-3 border border-stone-200 leading-relaxed">
+          <strong>法規依據與免責聲明：</strong>本頁資訊依據衛生福利部 115 年 3 月 17 日修正、115 年 7 月 1 日施行之《長期照顧服務人員訓練認證繼續教育及登錄辦法》及官方問答集彙整，僅供一般實務參考；個案資格審認、舊制銜接與換證細節請以衛福部 1966 專線及各直轄市、縣（市）主管機關最新審查結果為準。
+        </div>
+      </section>
     </div>
 
   </main>
@@ -1545,6 +2051,159 @@
         .sort((a, b) => a.sortDate.localeCompare(b.sortDate));
     }
 
+
+    // ==================== 外部報名連結 UTM 追蹤 ＆ 導流統計 ====================
+    const OUTBOUND_STATS_KEY = "enjoycare_outbound_stats_v1";
+    const VIEW_PREF_KEY = "enjoycare_view_pref_v1";
+
+    function loadViewPrefs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(VIEW_PREF_KEY) || "{}");
+        if (["card", "compact", "timeline"].includes(saved.view)) state.view = saved.view;
+        if (["card", "compact", "timeline"].includes(saved.acadView)) state.acadView = saved.acadView;
+      } catch (e) {}
+    }
+
+    function saveViewPrefs() {
+      try {
+        localStorage.setItem(VIEW_PREF_KEY, JSON.stringify({ view: state.view, acadView: state.acadView }));
+      } catch (e) {}
+    }
+
+    function buildTrackedUrl(rawUrl, item, placement) {
+      if (!rawUrl || rawUrl === "#") return "#";
+      try {
+        const u = new URL(rawUrl, window.location.origin);
+        if (!u.searchParams.has("utm_source")) u.searchParams.set("utm_source", "enjoycare_course");
+        if (!u.searchParams.has("utm_medium")) u.searchParams.set("utm_medium", "referral");
+        if (!u.searchParams.has("utm_campaign")) {
+          const sec = (item && item.section) ? item.section : state.portal;
+          u.searchParams.set("utm_campaign", `${sec}_${placement || "outbound"}`);
+        }
+        if (item && item.id && !u.searchParams.has("utm_content")) {
+          u.searchParams.set("utm_content", item.id);
+        }
+        return u.toString();
+      } catch (e) {
+        return rawUrl;
+      }
+    }
+
+    function trackOutboundClick(item, placement) {
+      if (!item) return;
+      const destUrl = buildTrackedUrl(item.url, item, placement);
+      const payload = {
+        course_id: item.id || "",
+        course_title: item.title || "",
+        organizer: item.organizer || "",
+        category: item.category || "",
+        funding: item.funding || "",
+        city: item.city || "",
+        section: item.section || state.portal,
+        placement: placement || "unknown",
+        destination_url: destUrl
+      };
+
+      // 1. GA4 gtag 事件
+      try {
+        if (typeof window.gtag === "function") {
+          window.gtag("event", "outbound_course_click", payload);
+        } else if (Array.isArray(window.dataLayer)) {
+          window.dataLayer.push({ event: "outbound_course_click", ...payload });
+        }
+      } catch (e) {}
+
+      // 2. 本地導流點擊累計（供未來匯出 B2B 導流佐證）
+      try {
+        const stats = JSON.parse(localStorage.getItem(OUTBOUND_STATS_KEY) || "{}");
+        const key = item.id || destUrl;
+        if (!stats[key]) {
+          stats[key] = {
+            id: item.id || "",
+            title: item.title || "",
+            organizer: item.organizer || "",
+            category: item.category || "",
+            clicks: 0,
+            lastClickedAt: ""
+          };
+        }
+        stats[key].clicks += 1;
+        stats[key].lastClickedAt = new Date().toISOString();
+        localStorage.setItem(OUTBOUND_STATS_KEY, JSON.stringify(stats));
+      } catch (e) {}
+    }
+
+    // 精簡條列檢視模式（支援職訓與正規學歷兩大分區，內建直連 UTM 報名鈕）
+    function renderCompactListHtml(list, accentColor, resetBtnId) {
+      if (!list.length) return renderCardsHtml(list, accentColor, resetBtnId);
+
+      const isIndigo = accentColor === "indigo";
+      const headerBg = isIndigo ? "bg-indigo-50/70 text-indigo-900 border-indigo-100" : "bg-[#ECFEFF]/80 text-[#164E63] border-[#CFFAFE]";
+      const hoverTitle = isIndigo ? "hover:text-indigo-700" : "hover:text-[#0E7490]";
+      const ctaCls = isIndigo
+        ? "bg-indigo-600 hover:bg-indigo-700 text-white"
+        : "bg-[#0E7490] hover:bg-[#164E63] text-white";
+
+      return `
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <!-- 桌面版表頭 -->
+          <div class="hidden lg:grid lg:grid-cols-12 gap-3 px-4 py-2.5 text-[11px] font-extrabold uppercase tracking-wider border-b ${headerBg}">
+            <div class="col-span-5">課程／招生項目與主辦單位</div>
+            <div class="col-span-3">開課時程 ＆ 地點</div>
+            <div class="col-span-2">費用／補助</div>
+            <div class="col-span-2 text-right">操作（含 UTM 導流）</div>
+          </div>
+
+          <div class="divide-y divide-stone-100">
+            ${list.map(c => {
+              const isSaved = state.savedIds.has(c.id);
+              const trackedUrl = buildTrackedUrl(c.url, c, "compact_row");
+              return `
+                <div class="px-4 py-3 hover:bg-stone-50/90 transition grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-3 items-start lg:items-center">
+                  <!-- 欄 1：標籤＋課名＋主辦 -->
+                  <div class="lg:col-span-5 min-w-0 space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${getFundingBadgeClass(c.funding)}">${escapeHtml(c.funding)}</span>
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${getStatusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>
+                      <span class="text-[11px] font-semibold text-stone-500">${escapeHtml(c.category)}</span>
+                      ${c.sourceType === "manual" ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">手動</span>` : ""}
+                    </div>
+                    <div class="font-bold text-stone-900 text-sm leading-snug cursor-pointer ${hoverTitle} btn-detail truncate" title="${escapeHtml(c.title)}" data-detail-id="${escapeHtml(c.id)}">${escapeHtml(c.title)}</div>
+                    <div class="text-[11px] text-stone-500 truncate">${escapeHtml(c.organizer)}・${escapeHtml(c.hoursOrCredits)}</div>
+                  </div>
+
+                  <!-- 欄 2：時程與地點 -->
+                  <div class="lg:col-span-3 text-xs text-stone-700 space-y-0.5 min-w-0">
+                    <div class="font-semibold text-stone-800 truncate" title="${escapeHtml(c.dateText)}">${escapeHtml(c.dateText)}</div>
+                    <div class="text-[11px] text-stone-500 truncate">${escapeHtml(c.city)}・${escapeHtml(c.district)}</div>
+                  </div>
+
+                  <!-- 欄 3：費用 -->
+                  <div class="lg:col-span-2 text-xs font-bold text-stone-800">
+                    <span class="line-clamp-2">${escapeHtml(c.feeText)}</span>
+                  </div>
+
+                  <!-- 欄 4：操作列 -->
+                  <div class="lg:col-span-2 flex items-center lg:justify-end gap-1.5 pt-1 lg:pt-0">
+                    <button type="button" data-save-id="${escapeHtml(c.id)}" class="btn-save p-1.5 rounded-lg border border-stone-200 hover:bg-rose-50 transition ${isSaved ? "text-rose-600 border-rose-200 bg-rose-50" : "text-stone-400 hover:text-rose-500"}" aria-label="收藏項目" title="${isSaved ? "取消收藏" : "收藏"}">
+                      <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isSaved ? "fill-rose-600" : ""}"></i>
+                    </button>
+                    <button type="button" data-detail-id="${escapeHtml(c.id)}" class="btn-detail px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-xs font-semibold transition">
+                      詳情
+                    </button>
+                    <a href="${escapeHtml(trackedUrl)}" target="_blank" rel="noopener noreferrer" data-outbound-id="${escapeHtml(c.id)}" data-outbound-place="compact_row" class="btn-outbound inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg ${ctaCls} text-xs font-bold transition shrink-0">
+                      <span>報名</span>
+                      <i data-lucide="external-link" class="w-3 h-3"></i>
+                    </a>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
     function renderCardsHtml(list, accentColor, resetBtnId) {
       if (!list.length) {
         return `
@@ -1695,6 +2354,12 @@
       containerEl.querySelectorAll(".btn-detail").forEach(btn => {
         btn.addEventListener("click", () => openDetailModal(btn.dataset.detailId));
       });
+      containerEl.querySelectorAll(".btn-outbound").forEach(link => {
+        link.addEventListener("click", () => {
+          const item = findAnyItem(link.dataset.outboundId);
+          trackOutboundClick(item, link.dataset.outboundPlace || "list_row");
+        });
+      });
       const emptyReset = document.getElementById(resetBtnId);
       if (emptyReset) emptyReset.addEventListener("click", resetFn);
     }
@@ -1742,13 +2407,13 @@
       document.getElementById("resultSummary").textContent = `顯示 ${filtered.length} 筆結果（職訓與積分資料庫共 ${state.courses.length} 筆）`;
 
       const btnCard = document.getElementById("btnViewCard");
+      const btnComp = document.getElementById("btnViewCompact");
       const btnTime = document.getElementById("btnViewTimeline");
-      btnCard.className = state.view === "card"
-        ? "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#0E7490] shadow-sm flex items-center justify-center gap-1 transition"
-        : "flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition";
-      btnTime.className = state.view === "timeline"
-        ? "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#0E7490] shadow-sm flex items-center justify-center gap-1 transition"
-        : "flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition";
+      const tActive = "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#0E7490] shadow-sm flex items-center justify-center gap-1 transition";
+      const tInactive = "flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition";
+      btnCard.className = state.view === "card" ? tActive : tInactive;
+      if (btnComp) btnComp.className = state.view === "compact" ? tActive : tInactive;
+      btnTime.className = state.view === "timeline" ? tActive : tInactive;
 
       const btnSaved = document.getElementById("btnSavedOnly");
       btnSaved.className = state.savedOnly
@@ -1756,9 +2421,13 @@
         : "px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 flex items-center gap-1.5 transition";
 
       const container = document.getElementById("courseContainer");
-      container.innerHTML = state.view === "card"
-        ? renderCardsHtml(filtered, "orange", "btnEmptyReset")
-        : renderTimelineHtml(filtered, "orange", "btnEmptyReset");
+      if (state.view === "compact") {
+        container.innerHTML = renderCompactListHtml(filtered, "orange", "btnEmptyReset");
+      } else if (state.view === "timeline") {
+        container.innerHTML = renderTimelineHtml(filtered, "orange", "btnEmptyReset");
+      } else {
+        container.innerHTML = renderCardsHtml(filtered, "orange", "btnEmptyReset");
+      }
       bindListActions(container, resetFilters, "btnEmptyReset");
     }
 
@@ -1805,13 +2474,13 @@
       document.getElementById("acadResultSummary").textContent = `顯示 ${filtered.length} 筆正規長照學歷／學分班資訊（共收錄 ${state.academic.length} 筆）`;
 
       const btnCard = document.getElementById("btnAcadViewCard");
+      const btnComp = document.getElementById("btnAcadViewCompact");
       const btnTime = document.getElementById("btnAcadViewTimeline");
-      btnCard.className = state.acadView === "card"
-        ? "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1 transition"
-        : "flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition";
-      btnTime.className = state.acadView === "timeline"
-        ? "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1 transition"
-        : "flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition";
+      const aActive = "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1 transition";
+      const aInactive = "flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition";
+      btnCard.className = state.acadView === "card" ? aActive : aInactive;
+      if (btnComp) btnComp.className = state.acadView === "compact" ? aActive : aInactive;
+      btnTime.className = state.acadView === "timeline" ? aActive : aInactive;
 
       const btnSaved = document.getElementById("btnAcadSavedOnly");
       btnSaved.className = state.acadSavedOnly
@@ -1819,9 +2488,13 @@
         : "px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 flex items-center gap-1.5 transition";
 
       const container = document.getElementById("academicContainer");
-      container.innerHTML = state.acadView === "card"
-        ? renderCardsHtml(filtered, "indigo", "btnAcadEmptyReset")
-        : renderTimelineHtml(filtered, "indigo", "btnAcadEmptyReset");
+      if (state.acadView === "compact") {
+        container.innerHTML = renderCompactListHtml(filtered, "indigo", "btnAcadEmptyReset");
+      } else if (state.acadView === "timeline") {
+        container.innerHTML = renderTimelineHtml(filtered, "indigo", "btnAcadEmptyReset");
+      } else {
+        container.innerHTML = renderCardsHtml(filtered, "indigo", "btnAcadEmptyReset");
+      }
       bindListActions(container, resetAcademicFilters, "btnAcadEmptyReset");
     }
 
@@ -1832,19 +2505,28 @@
 
       const btnT = document.getElementById("btnPortalTraining");
       const btnA = document.getElementById("btnPortalAcademic");
+      const btnG = document.getElementById("btnPortalGuide");
       const secT = document.getElementById("trainingSection");
       const secA = document.getElementById("academicSection");
+      const secG = document.getElementById("guideSection");
+
+      const inactiveCls = "px-4 py-3 text-sm font-bold border-b-2 border-transparent text-stone-600 hover:text-stone-900 flex items-center gap-2 shrink-0 transition";
+      btnT.className = inactiveCls;
+      btnA.className = inactiveCls;
+      if (btnG) btnG.className = inactiveCls;
+      secT.classList.add("hidden");
+      secA.classList.add("hidden");
+      if (secG) secG.classList.add("hidden");
 
       if (state.portal === "training") {
         btnT.className = "px-4 py-3 text-sm font-extrabold border-b-2 border-[#06B6D4] text-[#0E7490] flex items-center gap-2 shrink-0 transition";
-        btnA.className = "px-4 py-3 text-sm font-bold border-b-2 border-transparent text-stone-600 hover:text-stone-900 flex items-center gap-2 shrink-0 transition";
         secT.classList.remove("hidden");
-        secA.classList.add("hidden");
-      } else {
+      } else if (state.portal === "academic") {
         btnA.className = "px-4 py-3 text-sm font-extrabold border-b-2 border-indigo-600 text-indigo-700 flex items-center gap-2 shrink-0 transition";
-        btnT.className = "px-4 py-3 text-sm font-bold border-b-2 border-transparent text-stone-600 hover:text-stone-900 flex items-center gap-2 shrink-0 transition";
         secA.classList.remove("hidden");
-        secT.classList.add("hidden");
+      } else if (state.portal === "guide" && btnG && secG) {
+        btnG.className = "px-4 py-3 text-sm font-extrabold border-b-2 border-[#0E7490] text-[#0E7490] flex items-center gap-2 shrink-0 transition";
+        secG.classList.remove("hidden");
       }
 
       renderTrainingSection();
@@ -1903,7 +2585,7 @@
       `;
 
       updateModalBookmarkBtn();
-      document.getElementById("btnModalExternal").href = c.url || "#";
+      document.getElementById("btnModalExternal").href = buildTrackedUrl(c.url || "#", c, "detail_modal");
       document.getElementById("detailModal").classList.remove("hidden");
       lucide.createIcons();
     }
@@ -2024,8 +2706,9 @@
     document.getElementById("monthSelect").addEventListener("change", (e) => { state.month = e.target.value; renderAll(); });
     document.getElementById("citySelect").addEventListener("change", (e) => { state.city = e.target.value; renderAll(); });
     document.getElementById("sortSelect").addEventListener("change", (e) => { state.sort = e.target.value; renderAll(); });
-    document.getElementById("btnViewCard").addEventListener("click", () => { state.view = "card"; renderAll(); });
-    document.getElementById("btnViewTimeline").addEventListener("click", () => { state.view = "timeline"; renderAll(); });
+    document.getElementById("btnViewCard").addEventListener("click", () => { state.view = "card"; saveViewPrefs(); renderAll(); });
+    document.getElementById("btnViewCompact").addEventListener("click", () => { state.view = "compact"; saveViewPrefs(); renderAll(); });
+    document.getElementById("btnViewTimeline").addEventListener("click", () => { state.view = "timeline"; saveViewPrefs(); renderAll(); });
     document.getElementById("btnSavedOnly").addEventListener("click", () => { state.savedOnly = !state.savedOnly; renderAll(); });
     document.getElementById("btnResetFilters").addEventListener("click", resetFilters);
 
@@ -2043,8 +2726,9 @@
     });
     document.getElementById("acadMonthSelect").addEventListener("change", (e) => { state.acadMonth = e.target.value; renderAll(); });
     document.getElementById("acadCitySelect").addEventListener("change", (e) => { state.acadCity = e.target.value; renderAll(); });
-    document.getElementById("btnAcadViewCard").addEventListener("click", () => { state.acadView = "card"; renderAll(); });
-    document.getElementById("btnAcadViewTimeline").addEventListener("click", () => { state.acadView = "timeline"; renderAll(); });
+    document.getElementById("btnAcadViewCard").addEventListener("click", () => { state.acadView = "card"; saveViewPrefs(); renderAll(); });
+    document.getElementById("btnAcadViewCompact").addEventListener("click", () => { state.acadView = "compact"; saveViewPrefs(); renderAll(); });
+    document.getElementById("btnAcadViewTimeline").addEventListener("click", () => { state.acadView = "timeline"; saveViewPrefs(); renderAll(); });
     document.getElementById("btnAcadSavedOnly").addEventListener("click", () => { state.acadSavedOnly = !state.acadSavedOnly; renderAll(); });
     document.getElementById("btnAcadReset").addEventListener("click", resetAcademicFilters);
 
@@ -2078,6 +2762,11 @@
     document.getElementById("btnModalBookmark").addEventListener("click", () => {
       if (state.activeItemId) toggleSave(state.activeItemId);
     });
+    document.getElementById("btnModalExternal").addEventListener("click", () => {
+      if (state.activeItemId) {
+        trackOutboundClick(findAnyItem(state.activeItemId), "detail_modal");
+      }
+    });
     document.getElementById("btnModalCopy").addEventListener("click", () => {
       const c = findAnyItem(state.activeItemId);
       if (!c) return;
@@ -2109,7 +2798,8 @@
     const adminModal = document.getElementById("adminModal");
     document.getElementById("btnOpenAdmin").addEventListener("click", () => {
       document.getElementById("fSection").value = state.portal;
-      syncAdminFormOptions();
+      loadViewPrefs();
+    syncAdminFormOptions();
       adminModal.classList.remove("hidden");
     });
     document.getElementById("fSection").addEventListener("change", syncAdminFormOptions);
@@ -2358,6 +3048,153 @@
 
     loadCalcInputs();
     updateCreditCalc();
+
+
+    // ==================== 分區三：資格地圖・法規防錯圖解 FAQ 互動邏輯 ====================
+    document.getElementById("btnPortalGuide").addEventListener("click", () => {
+      state.portal = "guide";
+      renderAll();
+      if (history.replaceState) history.replaceState(null, "", "#guide");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    const btnQuickOpenGuide = document.getElementById("btnQuickOpenGuide");
+    if (btnQuickOpenGuide) {
+      btnQuickOpenGuide.addEventListener("click", () => {
+        state.portal = "guide";
+        renderAll();
+        if (history.replaceState) history.replaceState(null, "", "#guide");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    // 逾期換證「往前 6 年回推」互動計算
+    function fmtDateSlash(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}/${m}/${day}`;
+    }
+
+    function updateRollbackDiagram() {
+      const inp = document.getElementById("rollbackDateInput");
+      if (!inp || !inp.value) return;
+      const parts = inp.value.split("-").map(Number);
+      if (parts.length !== 3) return;
+      const applyDate = new Date(parts[0], parts[1] - 1, parts[2]);
+      if (isNaN(applyDate.getTime())) return;
+
+      const validStart = new Date(applyDate.getFullYear() - 6, applyDate.getMonth(), applyDate.getDate());
+      const validEnd = new Date(applyDate.getTime() - 86400000);
+      const expiredCutoff = new Date(validStart.getTime() - 86400000);
+      const newCardEnd = new Date(applyDate.getFullYear() + 6, applyDate.getMonth(), applyDate.getDate() - 1);
+
+      document.getElementById("rbExpiredText").textContent = `${fmtDateSlash(expiredCutoff)}（含）以前`;
+      document.getElementById("rbValidText").textContent = `${fmtDateSlash(validStart)} ～ ${fmtDateSlash(validEnd)}`;
+      document.getElementById("rbNewCardText").textContent = `${fmtDateSlash(applyDate)} ～ ${fmtDateSlash(newCardEnd)}`;
+    }
+
+    const rbInput = document.getElementById("rollbackDateInput");
+    if (rbInput) {
+      rbInput.addEventListener("input", updateRollbackDiagram);
+      updateRollbackDiagram();
+    }
+
+    // FAQ 手風琴展開／收合
+    const faqItems = document.querySelectorAll("#faqAccordion .faq-item");
+    faqItems.forEach((item, idx) => {
+      const btn = item.querySelector(".faq-toggle");
+      const body = item.querySelector(".faq-body");
+      const icon = item.querySelector(".faq-icon");
+      // 預設展開第一題，降低閱讀門檻
+      if (idx === 0) {
+        body.classList.remove("hidden");
+        icon.style.transform = "rotate(180deg)";
+      }
+      btn.addEventListener("click", () => {
+        const isHidden = body.classList.toggle("hidden");
+        icon.style.transform = isHidden ? "rotate(0deg)" : "rotate(180deg)";
+      });
+    });
+
+    const btnExpandAllFaq = document.getElementById("btnExpandAllFaq");
+    if (btnExpandAllFaq) {
+      let faqAllOpen = false;
+      btnExpandAllFaq.addEventListener("click", () => {
+        faqAllOpen = !faqAllOpen;
+        faqItems.forEach(item => {
+          const body = item.querySelector(".faq-body");
+          const icon = item.querySelector(".faq-icon");
+          body.classList.toggle("hidden", !faqAllOpen);
+          icon.style.transform = faqAllOpen ? "rotate(180deg)" : "rotate(0deg)";
+        });
+      });
+    }
+
+    // 從資格地圖一鍵跳轉回課程看板或正規學歷或試算器
+    document.querySelectorAll("[data-guide-cat]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cat = btn.getAttribute("data-guide-cat") || "全部類型";
+        const kw = btn.getAttribute("data-guide-kw") || "";
+        state.portal = "training";
+        state.category = cat;
+        state.funding = "全部費用";
+        state.month = "ALL";
+        state.city = "ALL";
+        state.savedOnly = false;
+        state.search = kw;
+        document.getElementById("searchInput").value = kw;
+        document.getElementById("btnClearSearch").classList.toggle("hidden", !kw);
+        document.getElementById("monthSelect").value = "ALL";
+        document.getElementById("citySelect").value = "ALL";
+        renderAll();
+        document.getElementById("courseContainer").scrollIntoView({ behavior: "smooth", block: "start" });
+        showToast(kw ? `已篩選「${kw}」相關課程` : `已切換至「${cat}」課程列表`);
+      });
+    });
+
+    document.querySelectorAll("[data-guide-acad]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const track = btn.getAttribute("data-guide-acad") || "全部進修型態";
+        state.portal = "academic";
+        state.acadLevel = "全部學制";
+        state.acadTrack = track;
+        state.acadMonth = "ALL";
+        state.acadCity = "ALL";
+        state.acadSearch = "";
+        state.acadSavedOnly = false;
+        document.getElementById("acadSearchInput").value = "";
+        document.getElementById("btnClearAcadSearch").classList.add("hidden");
+        renderAll();
+        document.getElementById("academicContainer").scrollIntoView({ behavior: "smooth", block: "start" });
+        showToast(`已切換至正規學歷「${track}」`);
+      });
+    });
+
+    document.querySelectorAll('[data-guide-jump="calc"]').forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.portal = "training";
+        renderAll();
+        const calcPanel = document.getElementById("calcPanel");
+        const calcChevron = document.getElementById("calcChevron");
+        calcPanel.classList.remove("hidden");
+        calcChevron.style.transform = "rotate(180deg)";
+        calcPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+        showToast("已開啟 120 點換證缺口試算器");
+      });
+    });
+
+    // 支援網址 Hash 直接開啟指定分區（如 course.enjoycare.tw/#guide）
+    function applyHashPortal() {
+      const h = (window.location.hash || "").toLowerCase();
+      if (h === "#guide") state.portal = "guide";
+      else if (h === "#academic") state.portal = "academic";
+    }
+    applyHashPortal();
+    window.addEventListener("hashchange", () => {
+      applyHashPortal();
+      renderAll();
+    });
 
     // Init
     syncAdminFormOptions();
