@@ -147,28 +147,28 @@
       </div>
     </div>
 
-    <!-- 兩大主分區切換列 -->
-    <div class="border-t border-stone-100 bg-stone-50/80">
-      <div class="max-w-7xl mx-auto px-4 flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <button id="btnPortalTraining" type="button" class="px-4 py-3 text-sm font-extrabold border-b-2 border-[#06B6D4] text-[#0E7490] flex items-center gap-2 shrink-0 transition">
-          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-          <span>職訓・120點積分・技能檢定</span>
-          <span id="badgeTrainingCount" class="px-2 py-0.5 rounded-full text-xs bg-[#CFFAFE] text-[#164E63]">18</span>
+    <!-- 四大分區切換列（手機 2x2 免滑動，桌機單排完整名稱） -->
+    <div class="border-t border-stone-100 bg-stone-50/90">
+      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 md:py-0 grid grid-cols-2 md:flex md:items-center gap-1.5 md:gap-2">
+        <button id="btnPortalTraining" type="button" class="px-2.5 md:px-4 py-2 md:py-3 text-xs md:text-sm font-extrabold rounded-lg md:rounded-none border border-[#67E8F9] md:border-0 md:border-b-2 md:border-[#06B6D4] bg-[#ECFEFF] md:bg-transparent text-[#0E7490] flex items-center justify-center md:justify-start gap-1.5 md:gap-2 shrink-0 transition">
+          <i data-lucide="clipboard-check" class="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0"></i>
+          <span class="md:hidden">職訓・積分</span><span class="hidden md:inline">職訓・120點積分・技能檢定</span>
+          <span id="badgeTrainingCount" class="px-1.5 md:px-2 py-0.5 rounded-full text-[10px] md:text-xs bg-[#CFFAFE] text-[#164E63]">18</span>
         </button>
-        <button id="btnPortalAcademic" type="button" class="px-4 py-3 text-sm font-bold border-b-2 border-transparent text-stone-600 hover:text-stone-900 flex items-center gap-2 shrink-0 transition">
-          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
-          <span>正規長照學歷／學分班</span>
-          <span id="badgeAcademicCount" class="px-2 py-0.5 rounded-full text-xs bg-stone-200 text-stone-700">56</span>
+        <button id="btnPortalAcademic" type="button" class="px-2.5 md:px-4 py-2 md:py-3 text-xs md:text-sm font-bold rounded-lg md:rounded-none border border-stone-200 md:border-0 md:border-b-2 md:border-transparent bg-white md:bg-transparent text-stone-600 hover:text-stone-900 flex items-center justify-center md:justify-start gap-1.5 md:gap-2 shrink-0 transition">
+          <i data-lucide="graduation-cap" class="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0"></i>
+          <span class="md:hidden">學歷・學分</span><span class="hidden md:inline">正規長照學歷／學分班</span>
+          <span id="badgeAcademicCount" class="px-1.5 md:px-2 py-0.5 rounded-full text-[10px] md:text-xs bg-stone-200 text-stone-700">56</span>
         </button>
-        <button id="btnPortalGuide" type="button" class="px-4 py-3 text-sm font-bold border-b-2 border-transparent text-stone-600 hover:text-stone-900 flex items-center gap-2 shrink-0 transition">
-          <i data-lucide="shield-check" class="w-4 h-4"></i>
-          <span>資格地圖・法規防錯 FAQ</span>
-          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#CFFAFE] text-[#0E7490]">115新制</span>
+        <button id="btnPortalGuide" type="button" class="px-2.5 md:px-4 py-2 md:py-3 text-xs md:text-sm font-bold rounded-lg md:rounded-none border border-stone-200 md:border-0 md:border-b-2 md:border-transparent bg-white md:bg-transparent text-stone-600 hover:text-stone-900 flex items-center justify-center md:justify-start gap-1.5 md:gap-2 shrink-0 transition">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0"></i>
+          <span class="md:hidden">資格・法規</span><span class="hidden md:inline">資格地圖・法規防錯 FAQ</span>
+          <span class="px-1.5 md:px-2 py-0.5 rounded-full text-[10px] md:text-[11px] font-bold bg-[#CFFAFE] text-[#0E7490]">115新制</span>
         </button>
-        <button id="btnPortalVideos" type="button" class="px-4 py-3 text-sm font-bold border-b-2 border-transparent text-stone-600 hover:text-stone-900 flex items-center gap-2 shrink-0 transition">
-          <i data-lucide="play-circle" class="w-4 h-4"></i>
-          <span>精選影音・大學公開課</span>
-          <span id="badgeVideoCount" class="px-2 py-0.5 rounded-full text-xs bg-rose-100 text-rose-700">18</span>
+        <button id="btnPortalVideos" type="button" class="px-2.5 md:px-4 py-2 md:py-3 text-xs md:text-sm font-bold rounded-lg md:rounded-none border border-stone-200 md:border-0 md:border-b-2 md:border-transparent bg-white md:bg-transparent text-stone-600 hover:text-stone-900 flex items-center justify-center md:justify-start gap-1.5 md:gap-2 shrink-0 transition">
+          <i data-lucide="play-circle" class="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0"></i>
+          <span class="md:hidden">影音・公開課</span><span class="hidden md:inline">精選影音・大學公開課</span>
+          <span id="badgeVideoCount" class="px-1.5 md:px-2 py-0.5 rounded-full text-[10px] md:text-xs bg-[#CFFAFE] text-[#164E63]">18</span>
         </button>
       </div>
     </div>
@@ -1082,7 +1082,7 @@
     <!-- ==================== 分區四：精選教學影音・大學免費公開課 ==================== -->
     <div id="videoSection" class="hidden space-y-5">
       <!-- 法規邊界聲明與導言橫幅 -->
-      <section class="bg-gradient-to-r from-stone-900 via-[#0E4A60] to-[#0E7490] text-white rounded-2xl p-5 shadow-md">
+      <section class="bg-gradient-to-br from-[#0C3B4E] via-[#0E4A60] to-[#155E75] text-white rounded-2xl p-5 shadow-md">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="space-y-1.5 max-w-3xl">
             <div class="flex flex-wrap items-center gap-2">
@@ -1090,7 +1090,7 @@
               <span class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[#A5F3FC] text-[11px] font-bold">國內外 KOL 精選 ＋ 台灣大學公開課 OCW</span>
             </div>
             <h2 class="text-lg sm:text-2xl font-black tracking-tight">長照實務教學影音 ＆ 大學免費公開課精選</h2>
-            <p class="text-xs sm:text-sm text-cyan-100/90 leading-relaxed">
+            <p class="text-xs sm:text-sm text-[#ECFEFF] leading-relaxed">
               精選台灣、日本、歐美高評價實務教學頻道與國內大學開放式課程（ewant 育網、OpenEdu），由 AI 整理繁體中文重點摘要與照護現場安全提醒，適合照服員、居督、外籍看護與家庭照顧者隨時查閱自學。
             </p>
           </div>
@@ -2409,7 +2409,8 @@
       const secA = document.getElementById("academicSection");
       const secG = document.getElementById("guideSection");
 
-      const inactiveCls = "px-4 py-3 text-sm font-bold border-b-2 border-transparent text-stone-600 hover:text-stone-900 flex items-center gap-2 shrink-0 transition";
+      const inactiveCls = "px-2.5 md:px-4 py-2 md:py-3 text-xs md:text-sm font-bold rounded-lg md:rounded-none border border-stone-200 md:border-0 md:border-b-2 md:border-transparent bg-white md:bg-transparent text-stone-600 hover:text-stone-900 flex items-center justify-center md:justify-start gap-1.5 md:gap-2 shrink-0 transition";
+      const activeCls = "px-2.5 md:px-4 py-2 md:py-3 text-xs md:text-sm font-extrabold rounded-lg md:rounded-none border border-[#67E8F9] md:border-0 md:border-b-2 md:border-[#06B6D4] bg-[#ECFEFF] md:bg-transparent text-[#0E7490] flex items-center justify-center md:justify-start gap-1.5 md:gap-2 shrink-0 transition shadow-sm md:shadow-none";
       btnT.className = inactiveCls;
       btnA.className = inactiveCls;
       const btnVReset = document.getElementById("btnPortalVideos");
@@ -2422,18 +2423,18 @@
       if (secVReset) secVReset.classList.add("hidden");
 
       if (state.portal === "training") {
-        btnT.className = "px-4 py-3 text-sm font-extrabold border-b-2 border-[#06B6D4] text-[#0E7490] flex items-center gap-2 shrink-0 transition";
+        btnT.className = activeCls;
         secT.classList.remove("hidden");
       } else if (state.portal === "academic") {
-        btnA.className = "px-4 py-3 text-sm font-extrabold border-b-2 border-indigo-600 text-indigo-700 flex items-center gap-2 shrink-0 transition";
+        btnA.className = activeCls;
         secA.classList.remove("hidden");
       } else if (state.portal === "guide" && btnG && secG) {
-        btnG.className = "px-4 py-3 text-sm font-extrabold border-b-2 border-[#0E7490] text-[#0E7490] flex items-center gap-2 shrink-0 transition";
+        btnG.className = activeCls;
         secG.classList.remove("hidden");
       } else if (state.portal === "videos") {
         const btnV = document.getElementById("btnPortalVideos");
         const secV = document.getElementById("videoSection");
-        if (btnV) btnV.className = "px-4 py-3 text-sm font-extrabold border-b-2 border-rose-600 text-rose-700 flex items-center gap-2 shrink-0 transition";
+        if (btnV) btnV.className = activeCls;
         if (secV) secV.classList.remove("hidden");
       }
 
@@ -3201,7 +3202,7 @@
         return `
           <button type="button" data-vtopic="${escapeHtml(tp)}"
             class="vtopic-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border ${
-              active ? "bg-rose-600 text-white border-rose-600 shadow-sm" : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-rose-50 hover:text-rose-700"
+              active ? "bg-[#0E7490] text-white border-[#0E7490] shadow-sm" : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-[#ECFEFF] hover:text-[#0E7490]"
             }">
             <span>${escapeHtml(tp)}</span>
             <span class="px-1.5 py-0.5 rounded-full text-[11px] ${active ? "bg-white/20 text-white" : "bg-stone-200 text-stone-600"}">${cnt}</span>
