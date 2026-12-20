@@ -91,31 +91,31 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- 跨站導流列 -->
-  <div class="bg-stone-900 text-stone-200 text-xs py-2 px-4">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-        <span class="font-bold text-amber-300 tracking-wide">銀家EnJoy</span>
-        <a href="https://peacesu.github.io/casual-mj/" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition inline-flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
-          <span>樂活小鎮</span>
+  <div class="bg-stone-900 text-stone-200 text-[13px] sm:text-xs py-2 px-3 sm:px-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 whitespace-nowrap overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <span class="font-bold text-amber-300 tracking-wide shrink-0">銀家EnJoy</span>
+        <a href="https://peacesu.github.io/casual-mj/" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition inline-flex items-center gap-1 shrink-0">
+          <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 inline-block"></span>
+          <span class="sm:hidden">小鎮</span><span class="hidden sm:inline">樂活小鎮</span>
         </a>
         <span class="text-stone-600">/</span>
-        <a href="https://news.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="hover:text-orange-300 transition inline-flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-orange-400 inline-block"></span>
-          <span>長照日報</span>
+        <a href="https://news.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="hover:text-orange-300 transition inline-flex items-center gap-1 shrink-0">
+          <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-orange-400 inline-block"></span>
+          <span class="sm:hidden">日報</span><span class="hidden sm:inline">長照日報</span>
         </a>
         <span class="text-stone-600">/</span>
-        <a href="https://map.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300 transition inline-flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-          <span>長照地圖</span>
+        <a href="https://map.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300 transition inline-flex items-center gap-1 shrink-0">
+          <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 inline-block"></span>
+          <span class="sm:hidden">地圖</span><span class="hidden sm:inline">長照地圖</span>
         </a>
         <span class="text-stone-600">/</span>
-        <span class="text-[#67E8F9] font-semibold inline-flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-[#06B6D4] inline-block"></span>
-          <span>長照課程</span>
+        <span class="text-[#67E8F9] font-semibold inline-flex items-center gap-1 shrink-0">
+          <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#06B6D4] inline-block"></span>
+          <span class="sm:hidden">課程</span><span class="hidden sm:inline">長照課程</span>
         </span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <span class="text-stone-400 hidden sm:inline"><span id="lastUpdatedBadge">資料更新：2026-12-20</span></span>
       </div>
     </div>
@@ -178,106 +178,95 @@
 
     <!-- ==================== 分區一：職訓・120點積分・檢定 ==================== -->
     <div id="trainingSection" class="space-y-5">
-      <!-- KPI 統計摘要列 -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
-          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
-            <span>符合條件課程／梯次</span>
-            <i data-lucide="layers" class="w-4 h-4 text-[#0891B2]"></i>
+      <!-- KPI 統計摘要列（手機單排精簡＋可點擊快捷篩選） -->
+      <section class="grid grid-cols-4 gap-1.5 sm:gap-3">
+        <button id="kpiCardTotal" type="button" title="顯示全部課程" class="text-center sm:text-left bg-white hover:bg-stone-50 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
+          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
+            <span class="sm:hidden">全部</span><span class="hidden sm:inline">符合條件課程／梯次</span>
+            <i data-lucide="layers" class="hidden sm:block w-4 h-4 text-[#0891B2]"></i>
           </div>
-          <div id="kpiTotal" class="text-2xl font-extrabold text-stone-900 mt-1">0</div>
-          <div class="text-xs text-stone-400 mt-0.5">含自動蒐集與手動維護</div>
-        </div>
-        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
-          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
-            <span>公費補助／免費資源</span>
-            <i data-lucide="badge-check" class="w-4 h-4 text-emerald-600"></i>
+          <div id="kpiTotal" class="text-lg sm:text-2xl font-extrabold text-stone-900 mt-0.5 sm:mt-1 leading-tight">0</div>
+          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此重設篩選</div>
+        </button>
+        <button id="kpiCardSubsidy" type="button" title="快捷篩選：公費補助與免費" class="text-center sm:text-left bg-white hover:bg-emerald-50/70 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
+          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
+            <span class="sm:hidden">公費/免費</span><span class="hidden sm:inline">公費補助／免費資源</span>
+            <i data-lucide="badge-check" class="hidden sm:block w-4 h-4 text-emerald-600"></i>
           </div>
-          <div id="kpiSubsidy" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
-          <div class="text-xs text-stone-400 mt-0.5">最高補助 80%–100%</div>
-        </div>
-        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
-          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
-            <span>2027 年 1 月近期檔期</span>
-            <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-600"></i>
+          <div id="kpiSubsidy" class="text-lg sm:text-2xl font-extrabold text-emerald-700 mt-0.5 sm:mt-1 leading-tight">0</div>
+          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此篩選補助/免費</div>
+        </button>
+        <button id="kpiCardUpcoming" type="button" title="快捷篩選：2027年1月檔期" class="text-center sm:text-left bg-white hover:bg-amber-50/70 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
+          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
+            <span class="sm:hidden">1月檔期</span><span class="hidden sm:inline">2027 年 1 月近期檔期</span>
+            <i data-lucide="calendar-clock" class="hidden sm:block w-4 h-4 text-amber-600"></i>
           </div>
-          <div id="kpiUpcoming" class="text-2xl font-extrabold text-amber-700 mt-1">0</div>
-          <div class="text-xs text-stone-400 mt-0.5">把握報名截止期限</div>
-        </div>
-        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
-          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
-            <span>我的收藏清單</span>
-            <i data-lucide="bookmark" class="w-4 h-4 text-rose-500"></i>
+          <div id="kpiUpcoming" class="text-lg sm:text-2xl font-extrabold text-amber-700 mt-0.5 sm:mt-1 leading-tight">0</div>
+          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此只看 1 月開課</div>
+        </button>
+        <button id="kpiCardSaved" type="button" title="切換：只看我的收藏" class="text-center sm:text-left bg-white hover:bg-rose-50/70 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
+          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
+            <span class="sm:hidden">收藏</span><span class="hidden sm:inline">我的收藏清單</span>
+            <i data-lucide="bookmark" class="hidden sm:block w-4 h-4 text-rose-500"></i>
           </div>
-          <div id="kpiSaved" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
-          <div class="text-xs text-stone-400 mt-0.5">跨分區同步收藏</div>
-        </div>
+          <div id="kpiSaved" class="text-lg sm:text-2xl font-extrabold text-rose-600 mt-0.5 sm:mt-1 leading-tight">0</div>
+          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此只看收藏項目</div>
+        </button>
       </section>
 
-      <!-- 120點換證結構速查折疊面板 -->
-      <section class="bg-gradient-to-r from-[#ECFEFF] to-[#F0F9FF] border border-[#A5F3FC] rounded-xl overflow-hidden">
-        <button id="btnToggleGuide" type="button" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#CFFAFE]/60 transition">
-          <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500 text-white shrink-0">
-              <i data-lucide="info" class="w-4 h-4"></i>
-            </span>
-            <div>
-              <span class="font-bold text-stone-900 text-sm">長照小卡 6 年 120 點換證速查 ＆ 衛福部積分查詢入口</span>
-              <span class="hidden md:inline text-xs text-stone-600 ml-2">（含 115/7/1 起網路積分上限 80 點新制）</span>
+      <!-- 120點換證缺口試算器 ＆ 規則速查（合併單一卡片） -->
+      <section class="bg-white border-2 border-[#67E8F9] rounded-2xl overflow-hidden shadow-sm">
+        <div class="bg-gradient-to-r from-[#ECFEFF] to-[#F0F9FF]">
+          <button id="btnToggleCalc" type="button" class="w-full px-3.5 sm:px-4 py-3 flex items-center justify-between text-left hover:from-[#CFFAFE] hover:to-[#E0F2FE] transition gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#0E7490] text-white shrink-0 shadow-xs">
+                <i data-lucide="calculator" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-extrabold text-stone-900 text-sm sm:text-base">120 點換證缺口試算器</span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-[#0E7490] text-white">互動</span>
+                </div>
+                <p class="text-[11px] sm:text-xs text-stone-600 mt-0.5 truncate sm:whitespace-normal">查缺口・看配分規則・線上 80 點上限檢查（含衛福部查點數入口）</p>
+              </div>
             </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="calcQuickBadge" class="hidden sm:inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-[#CFFAFE] text-[#164E63] border border-[#A5F3FC]">點此試算</span>
+              <i id="calcChevron" data-lucide="chevron-down" class="w-5 h-5 text-[#0E7490] transition-transform"></i>
+            </div>
+          </button>
+          <div class="px-3.5 sm:px-4 pb-2.5 flex items-center gap-2 flex-wrap border-t border-[#CFFAFE]/70 pt-2">
+            <a href="https://ltcpap.mohw.gov.tw/molc/eg999/index" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-semibold transition">
+              <span>衛福部查個人積分</span>
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+            <button id="btnToggleGuide" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-[#CFFAFE]/70 border border-[#A5F3FC] text-[#0E7490] text-[11px] font-semibold transition">
+              <i data-lucide="info" class="w-3 h-3"></i>
+              <span>換證規則速查</span>
+              <i id="guideChevron" data-lucide="chevron-down" class="w-3 h-3 transition-transform"></i>
+            </button>
+            <button id="btnQuickOpenGuide" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-[#CFFAFE]/70 border border-[#A5F3FC] text-[#0E7490] text-[11px] font-semibold transition">
+              <span>資格地圖</span>
+              <i data-lucide="arrow-right" class="w-3 h-3"></i>
+            </button>
           </div>
-          <i id="guideChevron" data-lucide="chevron-down" class="w-5 h-5 text-[#164E63] transition-transform"></i>
-        </button>
-        <div id="guidePanel" class="hidden px-4 pb-4 pt-1 border-t border-[#A5F3FC]/80">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-2 text-xs sm:text-sm">
-            <div class="bg-white/90 rounded-lg p-3 border border-[#A5F3FC]/80">
-              <div class="font-bold text-[#0E7490] mb-1">1. 四大類別配分（總計 120 點）</div>
-              <p class="text-stone-700 leading-relaxed">專業課程佔 <strong>84–96 點</strong>；專業品質、專業倫理、專業法規三類合計需 <strong>24–36 點</strong>（每類至少 1 堂，逾 36 點不計）。</p>
-            </div>
-            <div class="bg-white/90 rounded-lg p-3 border border-[#A5F3FC]/80">
-              <div class="font-bold text-[#0E7490] mb-1">2. 必修特定主題（內含於 120 點）</div>
-              <p class="text-stone-700 leading-relaxed"><strong>四項必修合計 10 點</strong>（消防安全、緊急應變、感染管制、性別敏感度各至少 1 堂）；<strong>原民文化安全 6 點＋多元族群敏感度 6 點</strong>（共 12 點）。</p>
-            </div>
-            <div class="bg-white/90 rounded-lg p-3 border border-[#A5F3FC]/80 flex flex-col justify-between gap-2">
-              <div>
-                <div class="font-bold text-[#0E7490] mb-1">3. 線上採認上限與官方查詢</div>
+          <div id="guidePanel" class="hidden px-3.5 sm:px-4 pb-3.5 pt-1 border-t border-[#A5F3FC]/80">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 mt-2 text-xs sm:text-sm">
+              <div class="bg-white/95 rounded-lg p-3 border border-[#A5F3FC]/80">
+                <div class="font-bold text-[#0E7490] mb-1">1. 四大類別配分（總計 120 點）</div>
+                <p class="text-stone-700 leading-relaxed">專業課程佔 <strong>84–96 點</strong>；專業品質、專業倫理、專業法規三類合計需 <strong>24–36 點</strong>（每類至少 1 堂，逾 36 點不計）。</p>
+              </div>
+              <div class="bg-white/95 rounded-lg p-3 border border-[#A5F3FC]/80">
+                <div class="font-bold text-[#0E7490] mb-1">2. 必修特定主題（內含於 120 點）</div>
+                <p class="text-stone-700 leading-relaxed"><strong>四項必修合計 10 點</strong>（消防安全、緊急應變、感染管制、性別敏感度各至少 1 堂）；<strong>原民文化安全 6 點＋多元族群敏感度 6 點</strong>（共 12 點）。</p>
+              </div>
+              <div class="bg-white/95 rounded-lg p-3 border border-[#A5F3FC]/80">
+                <div class="font-bold text-[#0E7490] mb-1">3. 線上採認上限（115/7/1 新制）</div>
                 <p class="text-stone-700 leading-relaxed">預錄網路課上限已提高至 <strong>80 點</strong>；即時視訊直播（有簽到退與評量）比照實體，不占網路上限。</p>
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                <a href="https://ltcpap.mohw.gov.tw/molc/eg999/index" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">
-                  <span>前往衛福部查詢個人積分</span>
-                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                </a>
-                <button id="btnQuickOpenGuide" type="button" class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-[#0E7490] hover:bg-[#164E63] text-white text-xs font-semibold transition">
-                  <span>四大資格地圖＆防錯圖解</span>
-                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
             </div>
           </div>
         </div>
-      </section>
-
-      <!-- 120點換證缺口試算器（互動折疊面板） -->
-      <section class="bg-white border-2 border-[#67E8F9] rounded-2xl overflow-hidden shadow-sm">
-        <button id="btnToggleCalc" type="button" class="w-full px-4 py-3.5 flex items-center justify-between text-left bg-gradient-to-r from-[#ECFEFF] to-[#F0F9FF] hover:from-[#CFFAFE] hover:to-[#E0F2FE] transition">
-          <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#0E7490] text-white shrink-0 shadow-xs">
-              <i data-lucide="calculator" class="w-4 h-4"></i>
-            </span>
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-extrabold text-stone-900 text-sm sm:text-base">長照小卡 120 點換證缺口試算器</span>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#0E7490] text-white">互動工具</span>
-              </div>
-              <p class="text-xs text-stone-600 mt-0.5">輸入目前累積點數，自動檢查 115/7/1 線上 80 點上限、四項必修與原民多元缺口，並一鍵篩選補課</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="calcQuickBadge" class="hidden sm:inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-[#CFFAFE] text-[#164E63] border border-[#A5F3FC]">點此試算</span>
-            <i id="calcChevron" data-lucide="chevron-down" class="w-5 h-5 text-[#0E7490] transition-transform"></i>
-          </div>
-        </button>
 
         <div id="calcPanel" class="hidden p-4 sm:p-5 border-t border-[#CFFAFE] space-y-4">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -411,7 +400,7 @@
 
           <div class="lg:col-span-2">
             <select id="sortSelect" aria-label="排序方式" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">
-              <option value="date_asc">開課日：由近到遠</option>
+              <option value="date_asc">開課日：近期優先</option>
               <option value="date_desc">開課日：由遠到近</option>
               <option value="fee_asc">費用：由低到高</option>
             </select>
@@ -460,40 +449,40 @@
 
     <!-- ==================== 分區二：正規長照學歷／學分班 ==================== -->
     <div id="academicSection" class="hidden space-y-5">
-      <!-- 正規教育 KPI 列 -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
-          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
-            <span>符合條件校系／班別</span>
-            <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-600"></i>
+      <!-- 正規教育 KPI 列（手機單排精簡＋可點擊快捷篩選） -->
+      <section class="grid grid-cols-4 gap-1.5 sm:gap-3">
+        <button id="acadKpiCardTotal" type="button" title="顯示全部校系與班別" class="text-center sm:text-left bg-white hover:bg-stone-50 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
+          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
+            <span class="sm:hidden">全部</span><span class="hidden sm:inline">符合條件校系／班別</span>
+            <i data-lucide="graduation-cap" class="hidden sm:block w-4 h-4 text-indigo-600"></i>
           </div>
-          <div id="acadKpiTotal" class="text-2xl font-extrabold text-stone-900 mt-1">0</div>
-          <div class="text-xs text-stone-400 mt-0.5">涵蓋專科至碩專與學分班</div>
-        </div>
-        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
-          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
-            <span>碩士班／碩士在職專班</span>
-            <i data-lucide="award" class="w-4 h-4 text-violet-600"></i>
+          <div id="acadKpiTotal" class="text-lg sm:text-2xl font-extrabold text-stone-900 mt-0.5 sm:mt-1 leading-tight">0</div>
+          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此重設篩選</div>
+        </button>
+        <button id="acadKpiCardMaster" type="button" title="快捷篩選：研究所／碩專班" class="text-center sm:text-left bg-white hover:bg-violet-50/70 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
+          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
+            <span class="sm:hidden">碩士/專班</span><span class="hidden sm:inline">碩士班／碩士在職專班</span>
+            <i data-lucide="award" class="hidden sm:block w-4 h-4 text-violet-600"></i>
           </div>
-          <div id="acadKpiMaster" class="text-2xl font-extrabold text-violet-700 mt-1">0</div>
-          <div class="text-xs text-stone-400 mt-0.5">116 學年度招生檔期</div>
-        </div>
-        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
-          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
-            <span>在職友善（學分／進修）</span>
-            <i data-lucide="briefcase" class="w-4 h-4 text-emerald-600"></i>
+          <div id="acadKpiMaster" class="text-lg sm:text-2xl font-extrabold text-violet-700 mt-0.5 sm:mt-1 leading-tight">0</div>
+          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此只看研究所</div>
+        </button>
+        <button id="acadKpiCardWorking" type="button" title="快捷篩選：在職友善" class="text-center sm:text-left bg-white hover:bg-emerald-50/70 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
+          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
+            <span class="sm:hidden">在職友善</span><span class="hidden sm:inline">在職友善（學分／進修）</span>
+            <i data-lucide="briefcase" class="hidden sm:block w-4 h-4 text-emerald-600"></i>
           </div>
-          <div id="acadKpiWorking" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
-          <div class="text-xs text-stone-400 mt-0.5">推廣學分班、二技進修與碩專</div>
-        </div>
-        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
-          <div class="text-xs text-stone-500 font-medium flex items-center justify-between">
-            <span>我的收藏清單</span>
-            <i data-lucide="bookmark" class="w-4 h-4 text-rose-500"></i>
+          <div id="acadKpiWorking" class="text-lg sm:text-2xl font-extrabold text-emerald-700 mt-0.5 sm:mt-1 leading-tight">0</div>
+          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此只看在職班</div>
+        </button>
+        <button id="acadKpiCardSaved" type="button" title="切換：只看我的收藏" class="text-center sm:text-left bg-white hover:bg-rose-50/70 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
+          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
+            <span class="sm:hidden">收藏</span><span class="hidden sm:inline">我的收藏清單</span>
+            <i data-lucide="bookmark" class="hidden sm:block w-4 h-4 text-rose-500"></i>
           </div>
-          <div id="acadKpiSaved" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
-          <div class="text-xs text-stone-400 mt-0.5">跨分區同步收藏</div>
-        </div>
+          <div id="acadKpiSaved" class="text-lg sm:text-2xl font-extrabold text-rose-600 mt-0.5 sm:mt-1 leading-tight">0</div>
+          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此只看收藏項目</div>
+        </button>
       </section>
 
       <!-- 長照學歷進路與職涯資格對照折疊面板 -->
@@ -1811,6 +1800,7 @@
       sort: "date_asc",
       view: "card",
       savedOnly: false,
+      subsidyOnly: false,
       // 分區二篩選
       acadLevel: "全部學制",
       acadTrack: "全部進修型態",
@@ -1896,6 +1886,7 @@
         .filter(c => {
           if (state.category !== "全部類型" && c.category !== state.category) return false;
           if (state.funding !== "全部費用" && c.funding !== state.funding) return false;
+          if (state.subsidyOnly && !(c.funding === "公費補助" || c.funding === "免費")) return false;
           if (state.month !== "ALL" && c.month !== state.month) return false;
           if (state.city !== "ALL" && c.city !== state.city) return false;
           if (state.savedOnly && !state.savedIds.has(c.id)) return false;
@@ -1906,8 +1897,17 @@
           return true;
         })
         .sort((a, b) => {
-          if (state.sort === "date_desc") return b.sortDate.localeCompare(a.sortDate);
+          if (state.sort === "date_desc") {
+            const ay = a.month === "YEAR_ROUND" ? 1 : 0;
+            const by = b.month === "YEAR_ROUND" ? 1 : 0;
+            if (ay !== by) return ay - by;
+            return b.sortDate.localeCompare(a.sortDate);
+          }
           if (state.sort === "fee_asc") return (a.feeNum ?? 99999) - (b.feeNum ?? 99999);
+          // 預設 date_asc：確切開課日優先由近到遠，常態隨報隨上（YEAR_ROUND）置後
+          const ay = a.month === "YEAR_ROUND" ? 1 : 0;
+          const by = b.month === "YEAR_ROUND" ? 1 : 0;
+          if (ay !== by) return ay - by;
           return a.sortDate.localeCompare(b.sortDate);
         });
     }
@@ -2285,6 +2285,15 @@
       document.getElementById("kpiSubsidy").textContent = filtered.filter(c => c.funding === "公費補助" || c.funding === "免費").length;
       document.getElementById("kpiUpcoming").textContent = filtered.filter(c => c.month === "2027-01").length;
       document.getElementById("kpiSaved").textContent = state.savedIds.size;
+      const kcSub = document.getElementById("kpiCardSubsidy");
+      const kcUp = document.getElementById("kpiCardUpcoming");
+      const kcSav = document.getElementById("kpiCardSaved");
+      if (kcSub) kcSub.classList.toggle("ring-2", state.subsidyOnly);
+      if (kcSub) kcSub.classList.toggle("ring-emerald-500", state.subsidyOnly);
+      if (kcUp) kcUp.classList.toggle("ring-2", state.month === "2027-01");
+      if (kcUp) kcUp.classList.toggle("ring-amber-500", state.month === "2027-01");
+      if (kcSav) kcSav.classList.toggle("ring-2", state.savedOnly);
+      if (kcSav) kcSav.classList.toggle("ring-rose-500", state.savedOnly);
       document.getElementById("resultSummary").textContent = `顯示 ${filtered.length} 筆結果（職訓與積分資料庫共 ${state.courses.length} 筆）`;
 
       const btnCard = document.getElementById("btnViewCard");
@@ -2351,6 +2360,15 @@
       document.getElementById("acadKpiTotal").textContent = filtered.length;
       document.getElementById("acadKpiMaster").textContent = filtered.filter(a => a.category === "研究所／碩專班").length;
       document.getElementById("acadKpiWorking").textContent = filtered.filter(a => a.workingFriendly).length;
+      const akM = document.getElementById("acadKpiCardMaster");
+      const akW = document.getElementById("acadKpiCardWorking");
+      const akS = document.getElementById("acadKpiCardSaved");
+      if (akM) akM.classList.toggle("ring-2", state.acadLevel === "研究所／碩專班");
+      if (akM) akM.classList.toggle("ring-violet-500", state.acadLevel === "研究所／碩專班");
+      if (akW) akW.classList.toggle("ring-2", state.acadTrack === "在職友善");
+      if (akW) akW.classList.toggle("ring-emerald-500", state.acadTrack === "在職友善");
+      if (akS) akS.classList.toggle("ring-2", state.acadSavedOnly);
+      if (akS) akS.classList.toggle("ring-rose-500", state.acadSavedOnly);
       document.getElementById("acadKpiSaved").textContent = state.savedIds.size;
       document.getElementById("acadResultSummary").textContent = `顯示 ${filtered.length} 筆正規長照學歷／學分班資訊（共收錄 ${state.academic.length} 筆）`;
 
@@ -2516,6 +2534,7 @@
       state.search = "";
       state.sort = "date_asc";
       state.savedOnly = false;
+      state.subsidyOnly = false;
       document.getElementById("searchInput").value = "";
       document.getElementById("btnClearSearch").classList.add("hidden");
       document.getElementById("monthSelect").value = "ALL";
@@ -2605,6 +2624,47 @@
     document.getElementById("btnViewTimeline").addEventListener("click", () => { state.view = "timeline"; saveViewPrefs(); renderAll(); });
     document.getElementById("btnSavedOnly").addEventListener("click", () => { state.savedOnly = !state.savedOnly; renderAll(); });
     document.getElementById("btnResetFilters").addEventListener("click", resetFilters);
+
+    // KPI 快捷篩選點擊事件（Tab 1 & Tab 2）
+    const kpiCardTotal = document.getElementById("kpiCardTotal");
+    if (kpiCardTotal) kpiCardTotal.addEventListener("click", () => { resetFilters(); });
+    const kpiCardSubsidy = document.getElementById("kpiCardSubsidy");
+    if (kpiCardSubsidy) kpiCardSubsidy.addEventListener("click", () => {
+      state.subsidyOnly = !state.subsidyOnly;
+      renderAll();
+      showToast(state.subsidyOnly ? "已篩選：公費補助與免費資源" : "已取消公費／免費快捷篩選");
+    });
+    const kpiCardUpcoming = document.getElementById("kpiCardUpcoming");
+    if (kpiCardUpcoming) kpiCardUpcoming.addEventListener("click", () => {
+      state.month = state.month === "2027-01" ? "ALL" : "2027-01";
+      const ms = document.getElementById("monthSelect");
+      if (ms) ms.value = state.month;
+      renderAll();
+      showToast(state.month === "2027-01" ? "已篩選：2027 年 1 月檔期" : "已顯示全部月份");
+    });
+    const kpiCardSaved = document.getElementById("kpiCardSaved");
+    if (kpiCardSaved) kpiCardSaved.addEventListener("click", () => {
+      state.savedOnly = !state.savedOnly;
+      renderAll();
+    });
+
+    const acadKpiCardTotal = document.getElementById("acadKpiCardTotal");
+    if (acadKpiCardTotal) acadKpiCardTotal.addEventListener("click", () => { resetAcademicFilters(); });
+    const acadKpiCardMaster = document.getElementById("acadKpiCardMaster");
+    if (acadKpiCardMaster) acadKpiCardMaster.addEventListener("click", () => {
+      state.acadLevel = state.acadLevel === "研究所／碩專班" ? "全部學制" : "研究所／碩專班";
+      renderAll();
+    });
+    const acadKpiCardWorking = document.getElementById("acadKpiCardWorking");
+    if (acadKpiCardWorking) acadKpiCardWorking.addEventListener("click", () => {
+      state.acadTrack = state.acadTrack === "在職友善" ? "全部進修型態" : "在職友善";
+      renderAll();
+    });
+    const acadKpiCardSaved = document.getElementById("acadKpiCardSaved");
+    if (acadKpiCardSaved) acadKpiCardSaved.addEventListener("click", () => {
+      state.acadSavedOnly = !state.acadSavedOnly;
+      renderAll();
+    });
 
     // 分區二控制事件
     document.getElementById("acadSearchInput").addEventListener("input", (e) => {
