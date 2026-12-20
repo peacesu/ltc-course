@@ -198,5 +198,31 @@
     "defaultTopic": "日本／歐美介護新知",
     "minViews": 15000,
     "note": "日本自立支援介護示範，強調誘發長輩殘存能力而非硬抬"
+  },
+  {
+    "id": "ocw-pl-ncku-ltc",
+    "name": "國立成功大學教務處",
+    "playlistId": "PLSgLS7l5qvW07T0gD8z-35hExoBuz4sC9",
+    "replacesOcwId": "ocw-ncku-ltc-daily",
+    "region": "OCW",
+    "langLabel": "大學公開課",
+    "defaultTopic": "失智照護",
+    "minViews": 500,
+    "minDurationSec": 180,
+    "maxPick": 10,
+    "note": "成大《長期照護學堂_日常生活篇》25部官方清單，自動排除宣傳片並依4-20分精華長度、議題缺口與觀看數精選前10支逐支內嵌"
+  },
+  {
+    "id": "ocw-pl-aahm-2026",
+    "name": "社團法人亞洲華人醫務管理交流學會",
+    "playlistId": "PLAwKcwIHVTs0",
+    "replacesOcwId": "ocw-aahm-2026-rx",
+    "region": "OCW",
+    "langLabel": "大學公開課",
+    "defaultTopic": "高齡評估與老年學",
+    "minViews": 100,
+    "minDurationSec": 180,
+    "maxPick": 6,
+    "note": "2026《高齡健康處方：從需求洞察到介入設計》6部官方微課程，全數展開逐支內嵌並補強高齡評估與老年學主題"
   }
 ]

@@ -460,5 +460,71 @@
     "practicalTip": "點擊後將前往馬偕醫大長照所原平台觀看；部分場次標示未授權者依原站規範為準。",
     "targetAudience": "長照專業人員・機構主管・長照研究生",
     "url": "https://sites.google.com/mmc.edu.tw/mmcltcstudy/%E9%A6%96%E9%A0%81"
+  },
+  {
+    "id": "ocw-mmc-2026-frailty",
+    "mediaType": "ocw",
+    "videoId": "",
+    "title": "【馬偕長照所 2026】預見衰弱，守護幸福：社區培力行動指南（3 場專題）",
+    "channel": "馬偕醫學大學長期照護研究所",
+    "region": "OCW",
+    "langLabel": "大學專題・外部觀看",
+    "topic": "高齡評估與老年學",
+    "views": 0,
+    "viewsText": "原站免費觀看",
+    "publishedAt": "2026-06-29",
+    "summary": "成大張家銘主任、林昱宏理事長與台大蔡兆勳院長主講，完整解析衰弱老年病症候群、社區長照資源整合與高齡安寧臨床實踐。",
+    "keyPoints": [
+      "第一場：衰弱作為老年病症候群冰山一角的早期辨識與介入",
+      "第二場：社區長照網絡整合與高齡培力實務經驗",
+      "第三場：從衰弱到善終的高齡安寧照護臨床思考（外連原站觀看）"
+    ],
+    "practicalTip": "依原站授權聲明僅提供導流連結，不轉載影片與講義；點擊後跳轉回馬偕官方平台觀看。",
+    "targetAudience": "居督・A個管・社區據點人員・長照研究生",
+    "url": "https://sites.google.com/mmc.edu.tw/mmcltcstudy/%E5%85%A8%E9%83%A8%E5%BD%B1%E7%89%87/2026115%E5%B9%B4%E5%BA%A6%E5%BD%B1%E7%89%87/%E4%B8%BB%E9%A1%8C%E4%BA%8C%E9%A0%90%E8%A6%8B%E8%A1%B0%E5%BC%B1%E5%AE%88%E8%AD%B7%E5%B9%B8%E7%A6%8F%E7%A4%BE%E5%8D%80%E5%9F%B9%E5%8A%9B%E8%A1%8C%E5%8B%95%E6%8C%87%E5%8D%97"
+  },
+  {
+    "id": "ocw-mmc-2025-daycare",
+    "mediaType": "ocw",
+    "videoId": "",
+    "title": "【馬偕長照所 2025】北海岸老人日照中心經營與發展實務",
+    "channel": "馬偕醫學大學長期照護研究所",
+    "region": "OCW",
+    "langLabel": "大學專題・外部觀看",
+    "topic": "高齡評估與老年學",
+    "views": 0,
+    "viewsText": "原站免費觀看",
+    "publishedAt": "2025-07-01",
+    "summary": "馬偕醫大長照所 2025 暑期長照線上進修學院專題，分享偏鄉與社區型老人日間照顧中心的籌設、經營管理與在地永續發展經驗。",
+    "keyPoints": [
+      "剖析社區日照中心在地化經營痛點與人力配置實務",
+      "分享跨專業團隊協作與高齡者日常活動設計經驗",
+      "採純外部連結導流回馬偕長照所原平台免費瀏覽"
+    ],
+    "practicalTip": "適合計畫籌設或經營日照中心、社區據點的負責人與督導參考。",
+    "targetAudience": "日照主任・機構經營者・居督",
+    "url": "https://sites.google.com/mmc.edu.tw/mmcltcstudy/%E5%85%A8%E9%83%A8%E5%BD%B1%E7%89%87/2025114%E5%B9%B4%E5%BA%A6%E5%BD%B1%E7%89%87/%E4%B8%BB%E9%A1%8C%E4%BA%8C%E5%8C%97%E6%B5%B7%E5%B2%B8%E8%80%81%E4%BA%BA%E6%97%A5%E7%85%A7%E4%B8%AD%E5%BF%83%E7%B6%93%E7%87%9F%E8%88%87%E7%99%BC%E5%B1%95"
+  },
+  {
+    "id": "ocw-mmc-pt-reable",
+    "mediaType": "ocw",
+    "videoId": "",
+    "title": "【馬偕長照所】物理治療於復能與巴金森／認知障礙高齡者之創新應用",
+    "channel": "馬偕醫學大學長期照護研究所",
+    "region": "OCW",
+    "langLabel": "大學專題・外部觀看",
+    "topic": "移位與輔具",
+    "views": 0,
+    "viewsText": "原站免費觀看",
+    "publishedAt": "2021-08-01",
+    "summary": "由廖英壹副教授與劉昕璇物理治療師主講，介紹互動智慧科技在衰弱與認知障礙長輩的復能應用，以及運動對巴金森氏病平衡與認知的影響。",
+    "keyPoints": [
+      "互動智慧科技導入衰弱與認知障礙高齡者的居家／機構復能案例",
+      "針對巴金森氏病患者設計之平衡能力與認知功能運動訓練重點",
+      "連結原站免費瀏覽，未重製影片與簡報檔案"
+    ],
+    "practicalTip": "照顧巴金森氏病或衰弱長輩時，可結合復能目標與防跌環境檢視同步規劃。",
+    "targetAudience": "照服員・物理治療師・預防延緩失能指導員",
+    "url": "https://sites.google.com/mmc.edu.tw/mmcltcstudy/%E5%85%A8%E9%83%A8%E5%BD%B1%E7%89%87/2021110%E5%B9%B4%E5%BA%A6%E5%BD%B1%E7%89%87/%E4%B8%BB%E9%A1%8C%E5%9B%9B%E7%89%A9%E7%90%86%E6%B2%BB%E7%99%82%E6%96%BC%E5%BE%A9%E8%83%BD%E7%9A%84%E5%89%B5%E6%96%B0%E6%87%89%E7%94%A8"
   }
 ]
