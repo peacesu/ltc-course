@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-銀家長照課程「精選教學影音」自動化蒐集與繁中摘要腳本
-- 讀取 data/video_channels.json 精選國內外白名單頻道
-- 透過 YouTube Data API v3 (YOUTUBE_API_KEY) 篩選高觀看、高按讚率且非 Shorts (>=180秒) 之教學影片
+銀家長照課程「精選教學影音 ＆ 大學公開課」自動化蒐集與繁中摘要腳本（v5.6）
+- 讀取 data/video_channels.json 精選國內外白名單頻道與官方大學／學會播放清單（playlistId）
+- 透過 YouTube Data API v3 (YOUTUBE_API_KEY) 抓取高觀看、非 Shorts (>=180秒) 之教學影片
+- 播放清單模式支援：自動排除宣傳片、優先 4–25 分鐘精華長度、兼顧站上較缺主題（吞嚥管灌／高齡評估／失智照護）與觀看數排序
 - 透過 Gemini 3.5 Flash-Lite (GEMINI_API_KEY，純文字模式，不占 Search Grounding 額度) 產出繁中結構化摘要與實務提醒
-- 增量合併寫入 data/auto_videos.json（保留既有精選並更新觀看數）
+- 增量合併寫入 data/auto_videos.json，並完整保留所有非 YouTube 之大學公開課（OCW）外部導流卡片
 """
 import argparse
 import json
@@ -24,7 +25,22 @@ VIDEOS_PATH = ROOT / "data" / "auto_videos.json"
 TZ_TW = timezone(timedelta(hours=8))
 
 DEFAULT_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
-VALID_TOPICS = {"移位與輔具", "失智照護", "吞嚥與管灌", "翻身與基礎照護", "日本／歐美介護新知"}
+VALID_TOPICS = {
+    "移位與輔具",
+    "失智照護",
+    "吞嚥與管灌",
+    "翻身與基礎照護",
+    "高齡評估與老年學",
+    "日本／歐美介護新知",
+}
+
+PROMO_KEYWORDS = ("宣傳片", "預告", "片頭", "teaser", "trailer", "promo", "開幕致詞")
+# 站上較稀缺、優先補強之長照議題關鍵字
+GAP_TOPIC_HINTS = {
+    "吞嚥與管灌": ("吞嚥", "管灌", "鼻胃管", "嗆咳", "飲食", "進食", "營養", "口腔"),
+    "高齡評估與老年學": ("衰弱", "評估", "處方", "政策", "高齡", "老化", "老年", "復能", "運動處方"),
+    "失智照護": ("失智", "譫妄", "認知", "躁動", "幻覺", "溝通", "記憶"),
+}
 
 
 def yt_api_get(endpoint: str, params: dict, api_key: str) -> dict:
@@ -55,13 +71,103 @@ def fmt_views_zh(n: int) -> str:
     return f"{n}次觀看"
 
 
+def score_playlist_candidate(title: str, dur_sec: int, views: int, topic_counts: dict) -> float:
+    """
+    針對大學／學會播放清單進行綜合評分（用於精選前 N 支）：
+    1. 影片時長：4–20 分鐘最適合手機與碎片時間學習 (+25)，20–35 分鐘次之 (+10)，超過 45 分鐘略降 (-10)
+    2. 議題缺口補位：標題命中目前站上較少之主題（吞嚥管灌／高齡評估／失智照護）加分 (+30)
+    3. 觀看熱度：以對數尺度平滑納入觀看數，避免單一熱門集數壓過實用主題
+    """
+    import math
+    score = math.log10(max(views, 10)) * 12.0
+    if 240 <= dur_sec <= 1200:
+        score += 25.0
+    elif 1200 < dur_sec <= 2100:
+        score += 10.0
+    elif dur_sec > 2700:
+        score -= 10.0
+
+    for tp, kws in GAP_TOPIC_HINTS.items():
+        if any(k in title for k in kws):
+            # 該主題目前收錄越少，加權越高
+            cur = topic_counts.get(tp, 0)
+            score += max(8.0, 32.0 - cur * 2.5)
+            break
+    return score
+
+
+def resolve_playlist_videos(ch: dict, yt_key: str, topic_counts: dict):
+    playlist_id = ch["playlistId"]
+    vid_ids = []
+    page_token = None
+    while len(vid_ids) < 50:
+        params = {
+            "part": "contentDetails",
+            "playlistId": playlist_id,
+            "maxResults": 50,
+        }
+        if page_token:
+            params["pageToken"] = page_token
+        p_res = yt_api_get("playlistItems", params, yt_key)
+        for it in p_res.get("items", []):
+            vid = it.get("contentDetails", {}).get("videoId")
+            if vid and vid not in vid_ids:
+                vid_ids.append(vid)
+        page_token = p_res.get("nextPageToken")
+        if not page_token:
+            break
+
+    if not vid_ids:
+        return []
+
+    v_res = yt_api_get("videos", {
+        "part": "snippet,statistics,contentDetails",
+        "id": ",".join(vid_ids[:50]),
+    }, yt_key)
+
+    min_views = int(ch.get("minViews", 0))
+    min_dur = int(ch.get("minDurationSec", 180))
+    qualified = []
+    for v in v_res.get("items", []):
+        vid = v.get("id")
+        snip = v.get("snippet", {})
+        title = snip.get("title", "").strip()
+        if not title or title in ("Private video", "Deleted video"):
+            continue
+        if any(pk in title.lower() for pk in PROMO_KEYWORDS):
+            continue
+        stats = v.get("statistics", {})
+        dur_sec = parse_iso8601_duration(v.get("contentDetails", {}).get("duration", ""))
+        views = int(stats.get("viewCount", 0) or 0)
+        if dur_sec < min_dur or views < min_views:
+            continue
+
+        qualified.append({
+            "videoId": vid,
+            "title": title,
+            "description": snip.get("description", "")[:1200],
+            "channel": ch["name"],
+            "region": ch.get("region", "OCW"),
+            "langLabel": ch.get("langLabel", "大學公開課"),
+            "defaultTopic": ch.get("defaultTopic", "高齡評估與老年學"),
+            "views": views,
+            "viewsText": fmt_views_zh(views),
+            "publishedAt": (snip.get("publishedAt") or "")[:10],
+            "url": f"https://www.youtube.com/watch?v={vid}&list={playlist_id}",
+            "_score": score_playlist_candidate(title, dur_sec, views, topic_counts),
+        })
+
+    # 依綜合評分（時長適中＋議題缺口＋觀看數）排序
+    qualified.sort(key=lambda x: x["_score"], reverse=True)
+    return qualified
+
+
 def resolve_channel_videos(ch: dict, yt_key: str, max_results: int = 6):
-    # 若有 @handle，先查頻道 ID；否則直接用 query 搜尋
     search_params = {
         "part": "snippet",
         "type": "video",
         "order": "viewCount",
-        "videoDuration": "medium",  # 4-20 分鐘為主（排除 Shorts）
+        "videoDuration": "medium",
         "maxResults": max_results,
     }
     if ch.get("handle"):
@@ -99,7 +205,6 @@ def resolve_channel_videos(ch: dict, yt_key: str, max_results: int = 6):
         likes = int(stats.get("likeCount", 0) or 0)
         like_rate = (likes / views) if views > 0 else 0.0
 
-        # 過濾規則：>= 180 秒（排除 Shorts）、達觀看門檻、按讚率 >= 0.8%（若有公開按讚數）
         if dur_sec < 180 or views < min_views:
             continue
         if likes > 0 and like_rate < 0.008:
@@ -129,7 +234,7 @@ def summarize_with_gemini(video: dict, gemini_key: str) -> dict:
 影片簡介：{video['description']}
 
 請只輸出純 JSON 物件（不要加 markdown 圍欄），包含以下欄位：
-- topic: 只能從「移位與輔具」、「失智照護」、「吞嚥與管灌」、「翻身與基礎照護」、「日本／歐美介護新知」擇一（建議：{video['defaultTopic']}）
+- topic: 只能從「移位與輔具」、「失智照護」、「吞嚥與管灌」、「翻身與基礎照護」、「高齡評估與老年學」、「日本／歐美介護新知」擇一（建議：{video['defaultTopic']}）
 - summary: 1–2 句精簡摘要（若為外語影片，開頭加上【繁中摘要】）
 - keyPoints: 恰好 3 條實務操作重點（字串陣列，每條 18–45 字）
 - practicalTip: 1 句台灣照護現場安全提醒或輔具建議
@@ -190,16 +295,36 @@ def main():
 
     channels = json.loads(CHANNELS_PATH.read_text(encoding="utf-8"))
     existing = json.loads(VIDEOS_PATH.read_text(encoding="utf-8")) if VIDEOS_PATH.exists() else []
-    by_vid = {v["videoId"]: v for v in existing if v.get("videoId")}
+
+    # 保留所有非 YouTube 的大學公開課／外部導流卡片（mediaType == "ocw" 或無 videoId）
+    non_yt_by_id = {}
+    by_vid = {}
+    topic_counts = {}
+    for v in existing:
+        tp = v.get("topic")
+        if tp:
+            topic_counts[tp] = topic_counts.get(tp, 0) + 1
+        if v.get("videoId"):
+            by_vid[v["videoId"]] = v
+        else:
+            key = v.get("id") or v.get("url") or v.get("title")
+            if key:
+                non_yt_by_id[key] = v
 
     added_cnt = 0
     updated_cnt = 0
+    replaced_ocw_ids = set()
 
     for ch in channels:
+        is_playlist = bool(ch.get("playlistId"))
+        max_pick = int(ch.get("maxPick", args.max_per_channel))
         try:
-            candidates = resolve_channel_videos(ch, yt_key, max_results=6)
+            if is_playlist:
+                candidates = resolve_playlist_videos(ch, yt_key, topic_counts)
+            else:
+                candidates = resolve_channel_videos(ch, yt_key, max_results=6)
         except Exception as exc:
-            print(f"[fetch_videos] 頻道 {ch['name']} 抓取失敗：{exc}", file=sys.stderr)
+            print(f"[fetch_videos] 來源 {ch['name']} 抓取失敗：{exc}", file=sys.stderr)
             continue
 
         picked = 0
@@ -210,7 +335,7 @@ def main():
                 by_vid[vid]["viewsText"] = v["viewsText"]
                 updated_cnt += 1
                 continue
-            if picked >= args.max_per_channel:
+            if picked >= max_pick:
                 continue
             ai_data = summarize_with_gemini(v, gemini_key) if gemini_key else {
                 "topic": v["defaultTopic"],
@@ -236,13 +361,21 @@ def main():
                 "targetAudience": ai_data["targetAudience"],
                 "url": v["url"],
             }
+            topic_counts[ai_data["topic"]] = topic_counts.get(ai_data["topic"], 0) + 1
             added_cnt += 1
             picked += 1
             time.sleep(0.8)
 
-    merged = sorted(by_vid.values(), key=lambda x: x.get("views", 0), reverse=True)
+        # 若該播放清單已成功展開成逐支影片，移除原本的整包佔位卡片避免重複
+        if is_playlist and (picked > 0 or any(v.get("channel") == ch["name"] for v in by_vid.values())):
+            if ch.get("replacesOcwId"):
+                replaced_ocw_ids.add(ch["replacesOcwId"])
+
+    kept_non_yt = [v for k, v in non_yt_by_id.items() if k not in replaced_ocw_ids]
+    yt_sorted = sorted(by_vid.values(), key=lambda x: x.get("views", 0), reverse=True)
+    merged = yt_sorted + kept_non_yt
     VIDEOS_PATH.write_text(json.dumps(merged, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"[fetch_videos] 完成！共 {len(merged)} 部影片（本次新增 {added_cnt}、更新觀看數 {updated_cnt}）。")
+    print(f"[fetch_videos] 完成！共 {len(merged)} 筆（YouTube {len(yt_sorted)} 支 + 公開課外連 {len(kept_non_yt)} 筆；本次新增 {added_cnt}、更新觀看數 {updated_cnt}）。")
     return 0
 
 
