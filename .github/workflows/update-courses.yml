@@ -29,6 +29,13 @@ jobs:
       - name: Run QA gate & circuit breaker
         run: python3 scripts/merge_and_qa.py
 
+      - name: Fetch & summarize curated YouTube LTC videos
+        continue-on-error: true
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 scripts/fetch_videos.py
+
       - name: Generate weekly LINE/newsletter digest
         run: python3 scripts/export_weekly_digest.py
 
@@ -40,6 +47,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore(data): automated LTC courses update"
+            git commit -m "chore(data): automated LTC courses & videos update"
             git push
           fi
