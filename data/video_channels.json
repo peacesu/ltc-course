@@ -1,0 +1,202 @@
+[
+  {
+    "id": "tw-jubo",
+    "name": "Jubo Care 智齡照顧",
+    "handle": "@jubo-care",
+    "region": "TW",
+    "langLabel": "台灣繁中",
+    "defaultTopic": "移位與輔具",
+    "minViews": 8000,
+    "note": "與成大護理教授合作之科學性移位、翻身擺位系列，示範極清楚"
+  },
+  {
+    "id": "tw-xiangquan",
+    "name": "祥全健康照護體系",
+    "handle": "@祥全健康照護體系",
+    "region": "TW",
+    "langLabel": "台灣繁中",
+    "defaultTopic": "翻身與基礎照護",
+    "minViews": 5000,
+    "note": "照服員實務訓練系列（拍背、翻身、換床單、床上穿脫衣）"
+  },
+  {
+    "id": "tw-tada",
+    "name": "社團法人台灣失智症協會",
+    "query": "台灣失智症協會 瑞智照顧系列",
+    "region": "TW",
+    "langLabel": "台灣繁中",
+    "defaultTopic": "失智照護",
+    "minViews": 5000,
+    "note": "瑞智照顧系列專業講座，涵蓋失智吞嚥、溝通與末期照護"
+  },
+  {
+    "id": "tw-ilongtermcare",
+    "name": "愛長照",
+    "query": "愛長照 照顧技巧 移位",
+    "region": "TW",
+    "langLabel": "台灣繁中",
+    "defaultTopic": "移位與輔具",
+    "minViews": 8000,
+    "note": "台灣大型長照知識平台，含日本轉移位與居家照護實作"
+  },
+  {
+    "id": "tw-cch",
+    "name": "彰化基督教醫院",
+    "handle": "@cch",
+    "region": "TW",
+    "langLabel": "台灣繁中",
+    "defaultTopic": "吞嚥與管灌",
+    "minViews": 10000,
+    "note": "醫學中心級鼻胃管灌食、造口與出院準備衛教示範"
+  },
+  {
+    "id": "tw-csh",
+    "name": "中山醫學大學附設醫院",
+    "handle": "@CSH_HOSPITAL",
+    "region": "TW",
+    "langLabel": "台灣繁中",
+    "defaultTopic": "翻身與基礎照護",
+    "minViews": 10000,
+    "note": "翻身擺位、抽痰與基礎臨床照護高瀏覽量衛教影片"
+  },
+  {
+    "id": "tw-mohw",
+    "name": "中華民國衛生福利部",
+    "query": "衛生福利部 長照 失智照護",
+    "region": "TW",
+    "langLabel": "台灣繁中",
+    "defaultTopic": "失智照護",
+    "minViews": 10000,
+    "note": "官方長照政策、四包錢與失智照護資源解說"
+  },
+  {
+    "id": "tw-careonline",
+    "name": "照護線上",
+    "query": "照護線上 長照 失智 臥床",
+    "region": "TW",
+    "langLabel": "台灣繁中",
+    "defaultTopic": "翻身與基礎照護",
+    "minViews": 15000,
+    "note": "醫師群製作之高畫質疾病衛教與慢性病照護懶人包"
+  },
+  {
+    "id": "tw-littlenurse",
+    "name": "小護士不要跑",
+    "query": "小護士不要跑 鼻胃管 照護",
+    "region": "TW",
+    "langLabel": "台灣繁中",
+    "defaultTopic": "吞嚥與管灌",
+    "minViews": 10000,
+    "note": "臨床護理師講解鼻胃管護理、壓傷預防與實戰細節"
+  },
+  {
+    "id": "hk-ehs",
+    "name": "香港衛生署長者健康服務",
+    "query": "衞生署長者健康服務 扶抱及位置轉移",
+    "region": "TW",
+    "langLabel": "繁中示範",
+    "defaultTopic": "移位與輔具",
+    "minViews": 15000,
+    "note": "繁體中文字幕之物理治療師標準扶抱與轉移位教學"
+  },
+  {
+    "id": "us-teepasnow",
+    "name": "Teepa Snow's Positive Approach to Care",
+    "handle": "@teepasnowvideos",
+    "region": "INTL",
+    "langLabel": "歐美・繁中摘要",
+    "defaultTopic": "失智照護",
+    "minViews": 20000,
+    "note": "全球最具權威之失智症職能治療專家，溝通與移位技巧極具口碑"
+  },
+  {
+    "id": "us-bobandbrad",
+    "name": "Bob & Brad",
+    "handle": "@BobandBrad",
+    "region": "INTL",
+    "langLabel": "歐美・繁中摘要",
+    "defaultTopic": "移位與輔具",
+    "minViews": 50000,
+    "note": "百萬訂閱物理治療師，移位滑板、輪椅轉位與中風復健示範"
+  },
+  {
+    "id": "us-equipmeot",
+    "name": "EquipMeOT",
+    "handle": "@EquipMeOT",
+    "region": "INTL",
+    "langLabel": "歐美・繁中摘要",
+    "defaultTopic": "移位與輔具",
+    "minViews": 20000,
+    "note": "居家職能治療師示範輔具挑選、浴室安全與無障礙改裝"
+  },
+  {
+    "id": "us-hospicenursejulie",
+    "name": "Hospice Nurse Julie",
+    "handle": "@hospicenursejulie",
+    "region": "INTL",
+    "langLabel": "歐美・繁中摘要",
+    "defaultTopic": "失智照護",
+    "minViews": 50000,
+    "note": "安寧緩和護理師分享臨終照護知識與家屬心理調適"
+  },
+  {
+    "id": "us-caregiveraction",
+    "name": "Caregiver Action Network",
+    "query": "Caregiver Action Network dementia care tips",
+    "region": "INTL",
+    "langLabel": "歐美・繁中摘要",
+    "defaultTopic": "日本／歐美介護新知",
+    "minViews": 10000,
+    "note": "美國家庭照顧者聯盟，提供家屬減壓與照護實務指引"
+  },
+  {
+    "id": "jp-fukushiyogu",
+    "name": "福祉用具屋さんチャンネル",
+    "query": "福祉用具屋さんチャンネル 移乗介助",
+    "region": "JP",
+    "langLabel": "日本・繁中摘要",
+    "defaultTopic": "日本／歐美介護新知",
+    "minViews": 15000,
+    "note": "日本福祉用具專業頻道，示範滑移墊與不傷腰移乘技巧"
+  },
+  {
+    "id": "jp-kitakore",
+    "name": "☆介護チャンネル☆ KITAコレみなみ",
+    "query": "KITAコレみなみ 介護技術 移乗介助",
+    "region": "JP",
+    "langLabel": "日本・繁中摘要",
+    "defaultTopic": "日本／歐美介護新知",
+    "minViews": 20000,
+    "note": "日本第一線介護福祉士實拍床椅移乘、起立與排泄介助"
+  },
+  {
+    "id": "jp-yashinoki",
+    "name": "やしのきチャンネル（介護技術）",
+    "query": "やしのきチャンネル 介護技術",
+    "region": "JP",
+    "langLabel": "日本・繁中摘要",
+    "defaultTopic": "日本／歐美介護新知",
+    "minViews": 15000,
+    "note": "專業講師拆解身體力學（Body Mechanics）與省力介助法"
+  },
+  {
+    "id": "jp-carepianote",
+    "name": "ケアきょう（介護現場知識）",
+    "query": "ケアきょう 介護技術 認知症",
+    "region": "JP",
+    "langLabel": "日本・繁中摘要",
+    "defaultTopic": "日本／歐美介護新知",
+    "minViews": 20000,
+    "note": "日本最大介護人員社群頻道之一，涵蓋失智對應與職場技巧"
+  },
+  {
+    "id": "jp-kaigonokotsu",
+    "name": "介護のコツ・自立支援",
+    "query": "自立支援介護 移乗 立ち上がり 介助",
+    "region": "JP",
+    "langLabel": "日本・繁中摘要",
+    "defaultTopic": "日本／歐美介護新知",
+    "minViews": 15000,
+    "note": "日本自立支援介護示範，強調誘發長輩殘存能力而非硬抬"
+  }
+]
