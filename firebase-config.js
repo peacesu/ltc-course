@@ -9,3 +9,7 @@ window.ENJOY_FIREBASE_CONFIG = {
   messagingSenderId: "1086529650925",
   appId: "1:1086529650925:web:5217f622e4944e37704ce4"
 };
+
+// LINE Developers 的 LIFF ID（公開編號）。填了之後，手機按「LINE 登入」會在 LINE App 裡打開本站並自動登入。
+// 這個 LIFF app 要建在跟銀家樂活小鎮「同一個」LINE Login channel 底下，Endpoint URL 填 https://course.enjoycare.tw/
+window.ENJOY_LIFF_ID = "2013047300-DTnFRj3W";
