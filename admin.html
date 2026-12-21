@@ -3,202 +3,1140 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>銀家長照課程 CMS 管理後台 v2｜多代理人監控、隔離審核與全站維運</title>
   <meta name="robots" content="noindex, nofollow" />
-  <title>後台管理｜銀家長照課程雙軌維護系統</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body class="bg-stone-100 text-stone-900 min-h-screen font-sans">
-  <header class="bg-stone-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <h1 class="text-lg font-extrabold">銀家長照課程 — 雙軌維護後台（admin.html）</h1>
-      <p class="text-xs text-stone-400">編輯完成後匯出 <code>data/manual_courses.json</code> 並提交至 GitHub，永不被自動爬蟲覆蓋</p>
-    </div>
-    <div class="flex items-center gap-2">
-      <a href="./index.html" class="px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-600 text-xs font-semibold">返回前台看板</a>
-      <button id="btnDownloadJson" type="button" class="px-4 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-xs font-bold">下載 manual_courses.json</button>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- 頂部品牌列 -->
+  <header class="bg-[#0C3B4E] text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="enjoy-course-logo-bluehour-1024.png" alt="銀家長照課程" class="w-10 h-10 rounded-xl border border-cyan-300/60 bg-white/10 object-cover" onerror="this.style.display='none'" />
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">銀家長照課程 CMS 管理後台 v2</h1>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/40">Multi-Agent</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-cyan-100/80">多代理人監控 · 隔離與重複審核 · 覆寫鎖定 · GitHub API 直連發布</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <span id="connStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>唯讀預覽（未設定 PAT）</span>
+        </span>
+        <a href="https://course.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold inline-flex items-center gap-1 transition">
+          <span>前台首頁</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <!-- 左欄：新增／編輯表單 -->
-    <section class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 p-5 shadow-sm h-fit">
-      <h2 class="text-base font-extrabold mb-3">新增手動維護課程／學歷項目</h2>
-      <form id="manualForm" class="space-y-3 text-sm">
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-bold mb-1">目標分區</label>
-            <select id="mSection" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white">
-              <option value="training">職訓・積分・檢定</option>
-              <option value="academic">正規長照學歷／學分班</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">分類／學制</label>
-            <input id="mCategory" required type="text" placeholder="照服員資格訓練 / 研究所／碩專班" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">標題 *</label>
-          <input id="mTitle" required type="text" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-bold mb-1">費用別／管道 *</label>
-            <input id="mFunding" required type="text" placeholder="公費補助 / 自費 / 推廣學分班" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">縣市 *</label>
-            <input id="mCity" required type="text" placeholder="台北市 / 新北市 / 線上／不限" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-bold mb-1">月份鍵值 *</label>
-            <input id="mMonth" required type="text" value="2027-01" placeholder="2027-01 / YEAR_ROUND / SEMESTER" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">開課／報名日期 *</label>
-            <input id="mDateText" required type="text" placeholder="2027/02/10 – 02/28" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-bold mb-1">主辦單位／學校 *</label>
-            <input id="mOrganizer" required type="text" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">長照地圖 institution_id（選填）</label>
-            <input id="mInstId" type="text" placeholder="對應 map.enjoycare.tw" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-bold mb-1">費用說明 *</label>
-            <input id="mFeeText" required type="text" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">時數／學位／積分</label>
-            <input id="mHours" type="text" class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">官方連結 *</label>
-          <input id="mUrl" required type="url" placeholder="https://..." class="w-full px-2.5 py-2 rounded-lg border border-stone-300" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">摘要說明</label>
-          <textarea id="mSummary" rows="2" class="w-full px-2.5 py-2 rounded-lg border border-stone-300"></textarea>
-        </div>
-        <label class="flex items-center gap-2 text-xs font-semibold">
-          <input id="mPinned" type="checkbox" class="rounded" />
-          <span>置頂顯示（合作推廣／重點梯次）</span>
-        </label>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-stone-900 hover:bg-orange-600 text-white font-bold transition">加入 manual_courses.json</button>
-      </form>
-    </section>
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
 
-    <!-- 右欄：目前手動清單與即時 JSON 預覽 -->
-    <section class="lg:col-span-7 space-y-4">
-      <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-extrabold">已登錄手動維護清單（<span id="manualCount">0</span> 筆）</h2>
-          <button id="btnCopyJson" type="button" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold hover:bg-stone-50">複製 JSON</button>
+    <!-- 可折疊 GitHub PAT 授權與排程觸發列 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button id="btnToggleGhBar" type="button" class="inline-flex items-center gap-2 text-sm font-bold text-slate-800 hover:text-[#0E7490]">
+          <i data-lucide="github" class="w-4 h-4 text-[#0E7490]"></i>
+          <span>GitHub 儲存庫連線與排程控制台</span>
+          <i id="ghChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+        </button>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button id="btnTriggerFullRun" type="button" class="px-3 py-1.5 rounded-lg bg-[#0E7490] hover:bg-[#155E75] text-white font-bold inline-flex items-center gap-1.5 transition">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>立即觸發抓課＋QA</span>
+          </button>
+          <button id="btnTriggerQaOnly" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-[#0E7490] border border-cyan-200 font-bold inline-flex items-center gap-1.5 transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>僅執行去重與過期清理</span>
+          </button>
+          <a id="actionsLink" href="https://github.com/peacesu/ltc-course/actions" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 font-semibold inline-flex items-center gap-1">
+            <span>Actions 紀錄</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          </a>
         </div>
-        <div id="manualList" class="space-y-2 text-xs"></div>
       </div>
 
-      <div class="bg-stone-900 text-emerald-300 rounded-2xl p-4 shadow-sm">
-        <div class="text-xs text-stone-400 mb-2 font-mono">data/manual_courses.json 即時預覽</div>
-        <pre id="jsonPreview" class="text-xs overflow-x-auto max-h-80 font-mono">[]</pre>
+      <div id="ghConfigBody" class="p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <div class="sm:col-span-2">
+          <label for="ghOwner" class="block text-xs font-semibold text-slate-600 mb-1">GitHub 帳號</label>
+          <input id="ghOwner" type="text" value="peacesu" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-[#06B6D4]" />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="ghRepo" class="block text-xs font-semibold text-slate-600 mb-1">儲存庫名稱</label>
+          <input id="ghRepo" type="text" value="ltc-course" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-[#06B6D4]" />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="ghBranch" class="block text-xs font-semibold text-slate-600 mb-1">分支</label>
+          <input id="ghBranch" type="text" value="main" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-[#06B6D4]" />
+        </div>
+        <div class="sm:col-span-4">
+          <label for="ghToken" class="block text-xs font-semibold text-slate-600 mb-1">Personal Access Token（需 Contents + Actions 權限，僅存本機）</label>
+          <input id="ghToken" type="password" placeholder="ghp_... 或 github_pat_..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-[#06B6D4]" />
+        </div>
+        <div class="sm:col-span-2 flex gap-2">
+          <button id="btnSaveConnect" type="button" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 hover:bg-[#0E7490] text-white text-sm font-bold transition">儲存並連線</button>
+        </div>
       </div>
     </section>
+
+    <!-- 五大分頁導覽 -->
+    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="adminTabs">
+      <button type="button" data-tab="agents" class="admin-tab shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-[#0E7490] text-white shadow-xs inline-flex items-center gap-2">
+        <i data-lucide="cpu" class="w-4 h-4"></i>
+        <span>1. 多代理人監控</span>
+      </button>
+      <button type="button" data-tab="quarantine" class="admin-tab shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 inline-flex items-center gap-2">
+        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+        <span>2. 隔離與重複審核</span>
+        <span id="badgeQuarantine" class="px-1.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700">0</span>
+      </button>
+      <button type="button" data-tab="manage" class="admin-tab shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 inline-flex items-center gap-2">
+        <i data-lucide="database" class="w-4 h-4"></i>
+        <span>3. 全站課程總管</span>
+      </button>
+      <button type="button" data-tab="sources" class="admin-tab shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 inline-flex items-center gap-2">
+        <i data-lucide="list-checks" class="w-4 h-4"></i>
+        <span>4. 白名單與鎖定規則</span>
+      </button>
+      <button type="button" data-tab="digest" class="admin-tab shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 inline-flex items-center gap-2">
+        <i data-lucide="megaphone" class="w-4 h-4"></i>
+        <span>5. 週報與推播中心</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: 多代理人監控中心 ==================== -->
+    <section id="tab-agents" class="space-y-5">
+      <!-- 頂部 4 張關鍵指標 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs font-semibold text-slate-500">上架職訓與積分課程</div>
+          <div id="statTrainingCount" class="text-2xl font-extrabold text-[#0E7490] mt-1">-</div>
+          <div id="statLastUpdated" class="text-[11px] text-slate-400 mt-1">載入中...</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs font-semibold text-slate-500">最近去重合併 / 過期封存</div>
+          <div id="statDedupExpired" class="text-2xl font-extrabold text-emerald-700 mt-1">-</div>
+          <div class="text-[11px] text-slate-400 mt-1">自動防止重複與舊課置頂</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs font-semibold text-slate-500">待審隔離區項目</div>
+          <div id="statQuarantineCount" class="text-2xl font-extrabold text-rose-600 mt-1">-</div>
+          <div class="text-[11px] text-slate-400 mt-1">疑似重複／死連結／欄位異常</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs font-semibold text-slate-500">人工覆寫鎖定 / 黑名單</div>
+          <div id="statLocksCount" class="text-2xl font-extrabold text-indigo-700 mt-1">-</div>
+          <div class="text-[11px] text-slate-400 mt-1">排程永不覆蓋站長修正值</div>
+        </div>
+      </div>
+
+      <!-- 5 位代理人健康狀態卡 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">五代理人管線即時狀態（Multi-Agent v2.0）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">資料來源：<code>reports/agents_status.json</code> 與 <code>reports/qa_report.json</code></p>
+          </div>
+          <button id="btnRefreshAll" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>重新整理</span>
+          </button>
+        </div>
+        <div id="agentCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- 近 14 次 QA 趨勢 + 去重合併紀錄 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900">最近 QA 執行紀錄（<code>reports/qa_history.json</code>）</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-2">執行時間</th>
+                  <th class="py-2 px-2">上架</th>
+                  <th class="py-2 px-2">去重</th>
+                  <th class="py-2 px-2">過期</th>
+                  <th class="py-2 px-2">隔離</th>
+                  <th class="py-2 pl-2">狀態</th>
+                </tr>
+              </thead>
+              <tbody id="qaHistoryBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">Agent 2 最近自動去重合併紀錄</h3>
+            <span id="dedupLogBadge" class="text-xs font-bold text-[#0E7490]">0 筆</span>
+          </div>
+          <div id="dedupLogList" class="space-y-2 max-h-80 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 隔離區與重複審核匣 ==================== -->
+    <section id="tab-quarantine" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Agent 4 品質隔離區與疑似重複審核匣</h2>
+            <p class="text-xs text-slate-500 mt-0.5">經 Agent 2/3 攔截的疑似重複、連結異常或欄位缺漏項目會暫存於 <code>data/quarantine.json</code>，審核後可直接上架或拉黑封鎖。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" id="qFilterPills">
+            <button type="button" data-qf="ALL" class="qf-btn px-3 py-1.5 rounded-full text-xs font-bold bg-[#0E7490] text-white">全部</button>
+            <button type="button" data-qf="suspected_duplicate" class="qf-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">疑似重複</button>
+            <button type="button" data-qf="broken_url" class="qf-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">連結異常</button>
+            <button type="button" data-qf="invalid_fields" class="qf-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">欄位缺漏</button>
+          </div>
+        </div>
+        <div id="quarantineList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 全站課程總管 ==================== -->
+    <section id="tab-manage" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2" id="datasetTabs">
+            <button type="button" data-ds="courses" class="ds-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0E7490] text-white">職訓・積分 (<span id="cntCourses">0</span>)</button>
+            <button type="button" data-ds="academic" class="ds-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">正規學歷 (<span id="cntAcademic">0</span>)</button>
+            <button type="button" data-ds="videos" class="ds-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">教學影音 (<span id="cntVideos">0</span>)</button>
+            <button type="button" data-ds="manual" class="ds-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">手動專區 (<span id="cntManual">0</span>)</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnAddNewItem" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>新增單筆課程</span>
+            </button>
+            <button id="btnBatchJson" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="file-json" class="w-4 h-4"></i>
+              <span>貼上 JSON 匯入</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input id="manageSearch" type="text" placeholder="搜尋課名、單位、縣市、ID..." class="sm:col-span-5 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-[#06B6D4]" />
+          <select id="manageCatFilter" class="sm:col-span-3 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+            <option value="ALL">全部分類</option>
+          </select>
+          <select id="manageFlagFilter" class="sm:col-span-4 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+            <option value="ALL">全部狀態</option>
+            <option value="pinned">只看已置頂</option>
+            <option value="hidden">只看已隱藏</option>
+            <option value="locked">只看人工覆寫鎖定</option>
+          </select>
+        </div>
+
+        <div class="text-xs text-slate-500 flex items-center justify-between">
+          <span id="manageCountInfo">顯示 0 筆</span>
+          <span>提示：修改、置頂或隱藏任一自動課程時，會同步寫入 <code>manual_overrides.json</code> 鎖定，不怕下週爬蟲蓋掉。</span>
+        </div>
+
+        <div id="manageTableWrap" class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3">課程／資源名稱</th>
+                <th class="py-2.5 px-2">分類／費用</th>
+                <th class="py-2.5 px-2">日期／縣市</th>
+                <th class="py-2.5 px-2">狀態</th>
+                <th class="py-2.5 px-3 text-right">快捷操作</th>
+              </tr>
+            </thead>
+            <tbody id="manageTbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 白名單與鎖定規則 ==================== -->
+    <section id="tab-sources" class="hidden space-y-5">
+      <!-- YouTube 白名單頻道 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">教學影音白名單頻道管理（<code>data/video_channels.json</code>）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Agent 1 每週會依據此白名單抓取高觀看教學影片並產出繁中摘要。</p>
+          </div>
+          <button id="btnAddChannel" type="button" class="px-3.5 py-2 rounded-xl bg-[#0E7490] hover:bg-[#155E75] text-white text-xs font-bold inline-flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>新增白名單頻道</span>
+          </button>
+        </div>
+        <div id="channelsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- 人工覆寫鎖定 & 黑名單 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">人工覆寫鎖定清單（<code>data/manual_overrides.json</code>）</h3>
+            <span id="overridesCountBadge" class="text-xs font-bold text-indigo-700">0 筆</span>
+          </div>
+          <div id="overridesList" class="space-y-2 text-xs max-h-72 overflow-y-auto"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">永久封鎖黑名單（<code>data/blacklist_ids.json</code>）</h3>
+            <span id="blacklistCountBadge" class="text-xs font-bold text-rose-700">0 筆</span>
+          </div>
+          <div id="blacklistList" class="space-y-2 text-xs max-h-72 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 週報與推播中心 ==================== -->
+    <section id="tab-digest" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Agent 5 每週精選課程週報生成器</h2>
+            <p class="text-xs text-slate-500 mt-0.5">從已去重、無過期的最新職訓課程中自動挑出精選 5 堂課，一鍵複製貼至 LINE 社群或電子報。</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnGenLineDigest" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">產生 LINE 純文字週報</button>
+            <button id="btnGenHtmlDigest" type="button" class="px-3.5 py-2 rounded-xl bg-[#0E7490] hover:bg-[#155E75] text-white text-xs font-bold">產生電子報 HTML</button>
+            <button id="btnCopyDigest" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold">複製文案</button>
+          </div>
+        </div>
+        <textarea id="digestOutput" rows="14" class="w-full p-3.5 text-xs font-mono bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-[#06B6D4]"></textarea>
+      </div>
+    </section>
+
   </main>
 
-  <script>
-    let manualItems = [];
+  <!-- 編輯／新增課程 Modal -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="px-5 py-3.5 bg-[#0C3B4E] text-white flex items-center justify-between sticky top-0">
+        <h3 id="editModalTitle" class="text-sm font-extrabold">編輯課程</h3>
+        <button id="btnCloseEditModal" type="button" class="p-1 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="editForm" class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <input type="hidden" id="fMode" />
+        <input type="hidden" id="fOrigId" />
+        <input type="hidden" id="fQuarantineId" />
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-600 mb-1">課程／資源名稱 *</label>
+          <input id="fTitle" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">分類 *</label>
+          <select id="fCategory" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <option value="照服員資格訓練">照服員資格訓練</option>
+            <option value="長照小卡120點積分">長照小卡120點積分</option>
+            <option value="特殊訓練加給">特殊訓練加給</option>
+            <option value="技能檢定與衝刺班">技能檢定與衝刺班</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">費用類型 *</label>
+          <select id="fFunding" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <option value="公費補助">公費補助</option>
+            <option value="免費">免費</option>
+            <option value="自費">自費</option>
+            <option value="隨班附讀">隨班附讀</option>
+            <option value="官方檢定">官方檢定</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">縣市 *</label>
+          <input id="fCity" required placeholder="台北市 / 線上／不限" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">月份代碼 (YYYY-MM 或 YEAR_ROUND) *</label>
+          <input id="fMonth" required placeholder="2027-01" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">開課／排序日期 (YYYY-MM-DD) *</label>
+          <input id="fSortDate" required placeholder="2027-01-15" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">報名截止日 (YYYY-MM-DD，選填)</label>
+          <input id="fDeadlineDate" placeholder="2027-01-10" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">顯示時程文字</label>
+          <input id="fDateText" placeholder="2027/01/15 – 02/05" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">費用說明</label>
+          <input id="fFeeText" placeholder="NT$2,600 / 公費補助" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-600 mb-1">主辦單位 *</label>
+          <input id="fOrganizer" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-600 mb-1">官方簡章網址 (https://) *</label>
+          <input id="fUrl" type="url" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-600 mb-1">課程摘要</label>
+          <textarea id="fSummary" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+        </div>
+        <div class="sm:col-span-2 flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btnCancelEdit" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#0E7490] hover:bg-[#155E75] text-white text-xs font-bold">儲存並推送至 GitHub</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-    async function initAdmin() {
-      try {
-        const res = await fetch("./data/manual_courses.json", { cache: "no-store" });
-        if (res.ok) manualItems = await res.json();
-      } catch (e) {}
-      renderAdmin();
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const LS_KEY = "enjoycare_course_admin_gh_v2";
+    const appState = {
+      gh: { owner: "peacesu", repo: "ltc-course", branch: "main", token: "" },
+      connected: false,
+      activeTab: "agents",
+      activeDataset: "courses",
+      qFilter: "ALL",
+      data: {
+        courses: [], academic: [], videos: [], manual: [],
+        quarantine: [], overrides: {}, blacklist: [], channels: [],
+        agentsStatus: null, qaReport: null, qaHistory: [], dedupLog: null, manifest: null,
+      },
+      shas: {},
+    };
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    function renderAdmin() {
-      document.getElementById("manualCount").textContent = manualItems.length;
-      document.getElementById("jsonPreview").textContent = JSON.stringify(manualItems, null, 2);
-      const list = document.getElementById("manualList");
-      if (!manualItems.length) {
-        list.innerHTML = '<div class="text-stone-400 py-4 text-center">尚無手動維護項目，請由左側表單新增。</div>';
+    let toastTimer = null;
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold ${isErr ? "bg-rose-700 text-white" : "bg-slate-900 text-white"}`;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function loadGhConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+        if (saved.owner) appState.gh.owner = saved.owner;
+        if (saved.repo) appState.gh.repo = saved.repo;
+        if (saved.branch) appState.gh.branch = saved.branch;
+        if (saved.token) appState.gh.token = saved.token;
+      } catch (e) {}
+      document.getElementById("ghOwner").value = appState.gh.owner;
+      document.getElementById("ghRepo").value = appState.gh.repo;
+      document.getElementById("ghBranch").value = appState.gh.branch;
+      document.getElementById("ghToken").value = appState.gh.token;
+      document.getElementById("actionsLink").href = `https://github.com/${appState.gh.owner}/${appState.gh.repo}/actions`;
+    }
+
+    function saveGhConfigFromInputs() {
+      appState.gh.owner = document.getElementById("ghOwner").value.trim() || "peacesu";
+      appState.gh.repo = document.getElementById("ghRepo").value.trim() || "ltc-course";
+      appState.gh.branch = document.getElementById("ghBranch").value.trim() || "main";
+      appState.gh.token = document.getElementById("ghToken").value.trim();
+      localStorage.setItem(LS_KEY, JSON.stringify(appState.gh));
+      document.getElementById("actionsLink").href = `https://github.com/${appState.gh.owner}/${appState.gh.repo}/actions`;
+    }
+
+    function updateConnBadge(connected, label) {
+      appState.connected = connected;
+      const el = document.getElementById("connStatusPill");
+      if (connected) {
+        el.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 font-semibold";
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${escapeHtml(label || "已連線 GitHub（可寫入）")}</span>`;
+      } else {
+        el.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 font-semibold";
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>${escapeHtml(label || "唯讀預覽（未設定 PAT）")}</span>`;
+      }
+    }
+
+    async function ghFetchJson(filePath, fallbackDefault) {
+      if (appState.gh.token) {
+        const url = `https://api.github.com/repos/${encodeURIComponent(appState.gh.owner)}/${encodeURIComponent(appState.gh.repo)}/contents/${filePath}?ref=${encodeURIComponent(appState.gh.branch)}`;
+        const res = await fetch(url, {
+          headers: { Authorization: `Bearer ${appState.gh.token}`, Accept: "application/vnd.github+json" },
+        });
+        if (res.status === 404) {
+          delete appState.shas[filePath];
+          return fallbackDefault;
+        }
+        if (!res.ok) throw new Error(`讀取 ${filePath} 失敗 (${res.status})`);
+        const payload = await res.json();
+        appState.shas[filePath] = payload.sha;
+        return JSON.parse(base64ToUtf8(payload.content));
+      } else {
+        try {
+          const res = await fetch(`${filePath}?t=${Date.now()}`);
+          if (!res.ok) return fallbackDefault;
+          return await res.json();
+        } catch (e) {
+          return fallbackDefault;
+        }
+      }
+    }
+
+    async function ghPutJson(filePath, dataObj, commitMsg) {
+      if (!appState.gh.token) {
+        showToast("請先在上方輸入 GitHub PAT 才能直接推送修改！", true);
+        throw new Error("Missing PAT");
+      }
+      // 先取最新 sha 避免 409 conflict
+      const getUrl = `https://api.github.com/repos/${encodeURIComponent(appState.gh.owner)}/${encodeURIComponent(appState.gh.repo)}/contents/${filePath}?ref=${encodeURIComponent(appState.gh.branch)}`;
+      let sha = appState.shas[filePath];
+      const checkRes = await fetch(getUrl, {
+        headers: { Authorization: `Bearer ${appState.gh.token}`, Accept: "application/vnd.github+json" },
+      });
+      if (checkRes.ok) {
+        const info = await checkRes.json();
+        sha = info.sha;
+      }
+
+      const body = {
+        message: commitMsg,
+        content: utf8ToBase64(JSON.stringify(dataObj, null, 2) + "\n"),
+        branch: appState.gh.branch,
+      };
+      if (sha) body.sha = sha;
+
+      const putUrl = `https://api.github.com/repos/${encodeURIComponent(appState.gh.owner)}/${encodeURIComponent(appState.gh.repo)}/contents/${filePath}`;
+      const res = await fetch(putUrl, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${appState.gh.token}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `寫入 ${filePath} 失敗 (${res.status})`);
+      }
+      const saved = await res.json();
+      if (saved.content && saved.content.sha) appState.shas[filePath] = saved.content.sha;
+      return saved;
+    }
+
+    async function triggerWorkflow(skipFetch) {
+      if (!appState.gh.token) {
+        showToast("請先設定具備 Actions 權限的 GitHub PAT", true);
         return;
       }
-      list.innerHTML = manualItems.map((item, idx) => `
-        <div class="p-3 rounded-xl border border-stone-200 flex items-center justify-between gap-3">
-          <div>
-            <div class="font-bold text-stone-900">${item.pinned ? "📌 " : ""}${item.title}</div>
-            <div class="text-stone-500">${item.section} ｜ ${item.category} ｜ ${item.city} ｜ ${item.organizer}</div>
+      const url = `https://api.github.com/repos/${encodeURIComponent(appState.gh.owner)}/${encodeURIComponent(appState.gh.repo)}/actions/workflows/update-courses.yml/dispatches`;
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${appState.gh.token}`,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            ref: appState.gh.branch,
+            inputs: { skip_fetch: skipFetch ? "true" : "false", check_links: "true" },
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showToast(skipFetch ? "已觸發多代理人去重與過期清理排程！" : "已觸發完整多代理人抓課與 QA 排程！");
+      } catch (err) {
+        showToast(`觸發失敗：${err.message}（請確認 PAT 勾選 workflow / Actions 權限）`, true);
+      }
+    }
+
+    async function loadAllData() {
+      try {
+        const [courses, academic, videos, manual, quarantine, overrides, blacklist, channels, agentsStatus, qaReport, qaHistory, dedupLog, manifest] = await Promise.all([
+          ghFetchJson("data/auto_courses.json", []),
+          ghFetchJson("data/auto_academic.json", []),
+          ghFetchJson("data/auto_videos.json", []),
+          ghFetchJson("data/manual_courses.json", []),
+          ghFetchJson("data/quarantine.json", []),
+          ghFetchJson("data/manual_overrides.json", {}),
+          ghFetchJson("data/blacklist_ids.json", []),
+          ghFetchJson("data/video_channels.json", []),
+          ghFetchJson("reports/agents_status.json", null),
+          ghFetchJson("reports/qa_report.json", null),
+          ghFetchJson("reports/qa_history.json", []),
+          ghFetchJson("reports/dedup_log.json", null),
+          ghFetchJson("data/manifest.json", null),
+        ]);
+        Object.assign(appState.data, { courses, academic, videos, manual, quarantine, overrides, blacklist, channels, agentsStatus, qaReport, qaHistory, dedupLog, manifest });
+        updateConnBadge(Boolean(appState.gh.token), appState.gh.token ? `已連線 ${appState.gh.owner}/${appState.gh.repo}` : "唯讀預覽（未設定 PAT）");
+        renderEverything();
+      } catch (err) {
+        updateConnBadge(false, "連線失敗");
+        showToast(`讀取資料失敗：${err.message}`, true);
+      }
+    }
+
+    function renderEverything() {
+      renderAgentsTab();
+      renderQuarantineTab();
+      renderManageTab();
+      renderSourcesTab();
+      generateDigest("line");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAgentsTab() {
+      const { courses, quarantine, overrides, blacklist, agentsStatus, qaReport, qaHistory, dedupLog } = appState.data;
+      document.getElementById("statTrainingCount").textContent = courses.length;
+      document.getElementById("statLastUpdated").textContent = qaReport?.checked_at ? `最後巡檢：${qaReport.checked_at.replace("T", " ").slice(0, 16)}` : "尚未有巡檢紀錄";
+      document.getElementById("statDedupExpired").textContent = `${qaReport?.merged_duplicates ?? 0} / ${qaReport?.dropped_expired ?? 0}`;
+      document.getElementById("statQuarantineCount").textContent = quarantine.length;
+      document.getElementById("statLocksCount").textContent = `${Object.keys(overrides || {}).length} / ${(blacklist || []).length}`;
+      document.getElementById("badgeQuarantine").textContent = quarantine.length;
+
+      const grid = document.getElementById("agentCardsGrid");
+      const agents = agentsStatus?.agents || [];
+      if (!agents.length) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-6 text-center">尚無 <code>reports/agents_status.json</code>，請先觸發一次多代理人管線。</div>`;
+      } else {
+        grid.innerHTML = agents.map(a => {
+          const badge = a.status === "ok"
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">正常</span>`
+            : a.status === "warn"
+              ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">待關注</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">熔斷／異常</span>`;
+          return `
+            <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-sm font-extrabold text-slate-900">${escapeHtml(a.name)}</div>
+                ${badge}
+              </div>
+              <div class="text-xs text-slate-500">${escapeHtml(a.role)}</div>
+              <div class="text-xs font-bold text-[#0E7490] pt-1">${escapeHtml(a.metric)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const histBody = document.getElementById("qaHistoryBody");
+      const hist = [...(qaHistory || [])].reverse();
+      histBody.innerHTML = hist.length ? hist.map(h => `
+        <tr>
+          <td class="py-2 pr-2 font-mono text-slate-600">${escapeHtml(String(h.checked_at || "").replace("T", " ").slice(0, 16))}</td>
+          <td class="py-2 px-2 font-bold">${h.new_count}</td>
+          <td class="py-2 px-2 text-emerald-700 font-semibold">${h.merged_duplicates ?? 0}</td>
+          <td class="py-2 px-2 text-amber-700 font-semibold">${h.dropped_expired ?? 0}</td>
+          <td class="py-2 px-2 text-rose-600 font-semibold">${h.quarantined_count ?? 0}</td>
+          <td class="py-2 pl-2"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${h.status === "PASS" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${escapeHtml(h.status)}</span></td>
+        </tr>
+      `).join("") : `<tr><td colspan="6" class="py-6 text-center text-slate-400">尚無歷史趨勢紀錄</td></tr>`;
+
+      const dedupList = document.getElementById("dedupLogList");
+      const recs = dedupLog?.records || [];
+      document.getElementById("dedupLogBadge").textContent = `最近合併 ${recs.length} 筆`;
+      dedupList.innerHTML = recs.length ? recs.slice(0, 30).map(r => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="px-1.5 py-0.5 rounded bg-cyan-100 text-[#0E7490] font-bold text-[10px]">${escapeHtml(r.rule)}</span>
+            ${r.similarity ? `<span class="text-[10px] text-slate-400">相似度 ${Math.round(r.similarity * 100)}%</span>` : ""}
           </div>
-          <button type="button" data-idx="${idx}" class="btn-del px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold hover:bg-rose-100">刪除</button>
+          <div class="text-slate-800 font-semibold">保留：${escapeHtml(r.kept_title)}</div>
+          <div class="text-slate-500 line-through">合併：${escapeHtml(r.dropped_title)}</div>
         </div>
-      `).join("");
-      list.querySelectorAll(".btn-del").forEach(btn => {
+      `).join("") : `<div class="text-slate-400 py-6 text-center">最近無重複合併紀錄</div>`;
+    }
+
+    function renderQuarantineTab() {
+      const list = document.getElementById("quarantineList");
+      const items = (appState.data.quarantine || []).filter(q => appState.qFilter === "ALL" || q.reason === appState.qFilter);
+      if (!items.length) {
+        list.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">目前隔離區清空，沒有待審核項目 🎉</div>`;
+        return;
+      }
+      list.innerHTML = items.map(q => {
+        const it = q.item || {};
+        const matchBox = q.matched_with ? `
+          <div class="mt-2 p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-xs">
+            <div class="font-bold text-amber-800 mb-0.5">疑似與現有課程重複：</div>
+            <div class="text-slate-800 font-semibold">${escapeHtml(q.matched_with.title)}</div>
+            <div class="text-slate-500">${escapeHtml(q.matched_with.organizer)}｜${escapeHtml(q.matched_with.sortDate)}</div>
+          </div>` : "";
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">${escapeHtml(q.reason_label)}</span>
+                <h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(it.title || "(未命名)")}</h4>
+                <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(it.organizer || "")}｜${escapeHtml(it.city || "")}｜${escapeHtml(it.sortDate || "")}</div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-q-approve="${escapeHtml(q.quarantine_id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">編輯並放行</button>
+                <button type="button" data-q-drop="${escapeHtml(q.quarantine_id)}" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">確認重複／移除</button>
+                <button type="button" data-q-block="${escapeHtml(q.quarantine_id)}" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">拉黑永不再抓</button>
+              </div>
+            </div>
+            ${matchBox}
+          </div>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-q-approve]").forEach(btn => {
         btn.addEventListener("click", () => {
-          manualItems.splice(Number(btn.dataset.idx), 1);
-          renderAdmin();
+          const q = appState.data.quarantine.find(x => x.quarantine_id === btn.dataset.qApprove);
+          if (q) openEditModal("quarantine_approve", q.item, q.quarantine_id);
+        });
+      });
+      list.querySelectorAll("[data-q-drop]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const qid = btn.dataset.qDrop;
+          const next = appState.data.quarantine.filter(x => x.quarantine_id !== qid);
+          await ghPutJson("data/quarantine.json", next, `admin: dismiss quarantine item ${qid}`);
+          appState.data.quarantine = next;
+          showToast("已從隔離區移除該項目");
+          renderEverything();
+        });
+      });
+      list.querySelectorAll("[data-q-block]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const qid = btn.dataset.qBlock;
+          const target = appState.data.quarantine.find(x => x.quarantine_id === qid);
+          if (!target) return;
+          const nextQ = appState.data.quarantine.filter(x => x.quarantine_id !== qid);
+          const bl = Array.from(new Set([...(appState.data.blacklist || []), String(target.item?.id || qid)]));
+          await ghPutJson("data/blacklist_ids.json", bl, `admin: blacklist ${target.item?.id || qid}`);
+          await ghPutJson("data/quarantine.json", nextQ, `admin: remove blacklisted ${qid} from quarantine`);
+          appState.data.blacklist = bl;
+          appState.data.quarantine = nextQ;
+          showToast("已加入黑名單並從隔離區移除");
+          renderEverything();
         });
       });
     }
 
-    document.getElementById("manualForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const month = document.getElementById("mMonth").value.trim();
-      manualItems.unshift({
-        id: "m-" + Date.now(),
-        section: document.getElementById("mSection").value,
-        title: document.getElementById("mTitle").value.trim(),
-        category: document.getElementById("mCategory").value.trim(),
-        funding: document.getElementById("mFunding").value.trim(),
-        city: document.getElementById("mCity").value.trim(),
-        district: "手動登錄",
-        month,
-        sortDate: month.match(/^\d{4}-\d{2}$/) ? month + "-01" : "2027-01-01",
-        dateText: document.getElementById("mDateText").value.trim(),
-        deadline: "依官方簡章公告",
-        deadline_date: null,
-        feeNum: 0,
-        feeText: document.getElementById("mFeeText").value.trim(),
-        hoursOrCredits: document.getElementById("mHours").value.trim() || "詳見簡章",
-        organizer: document.getElementById("mOrganizer").value.trim(),
-        institution_id: document.getElementById("mInstId").value.trim() || null,
-        mode: "手動登錄",
-        status: "報名中",
-        sourceType: "manual",
-        pinned: document.getElementById("mPinned").checked,
-        hidden: false,
-        tags: ["手動維護"],
-        summary: document.getElementById("mSummary").value.trim() || "由管理員手動維護上架。",
-        url: document.getElementById("mUrl").value.trim(),
-        last_verified_at: new Date().toISOString().slice(0, 10)
+    function getCurrentDatasetList() {
+      return appState.data[appState.activeDataset] || [];
+    }
+
+    function renderManageTab() {
+      document.getElementById("cntCourses").textContent = appState.data.courses.length;
+      document.getElementById("cntAcademic").textContent = appState.data.academic.length;
+      document.getElementById("cntVideos").textContent = appState.data.videos.length;
+      document.getElementById("cntManual").textContent = appState.data.manual.length;
+
+      const list = getCurrentDatasetList();
+      const catSel = document.getElementById("manageCatFilter");
+      const prevCat = catSel.value || "ALL";
+      const cats = Array.from(new Set(list.map(x => x.category || x.topic || "").filter(Boolean)));
+      catSel.innerHTML = `<option value="ALL">全部分類 (${list.length})</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      catSel.value = cats.includes(prevCat) ? prevCat : "ALL";
+
+      const q = document.getElementById("manageSearch").value.trim().toLowerCase();
+      const cf = catSel.value;
+      const ff = document.getElementById("manageFlagFilter").value;
+      const ov = appState.data.overrides || {};
+
+      const filtered = list.filter(it => {
+        const cat = it.category || it.topic || "";
+        if (cf !== "ALL" && cat !== cf) return false;
+        if (ff === "pinned" && !it.pinned) return false;
+        if (ff === "hidden" && !it.hidden) return false;
+        if (ff === "locked" && !ov[it.id]) return false;
+        if (q) {
+          const hay = `${it.id} ${it.title} ${it.organizer || it.channel || ""} ${it.city || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
-      document.getElementById("manualForm").reset();
-      renderAdmin();
+
+      document.getElementById("manageCountInfo").textContent = `顯示 ${filtered.length} / ${list.length} 筆`;
+      const tbody = document.getElementById("manageTbody");
+      tbody.innerHTML = filtered.slice(0, 120).map(it => {
+        const isLocked = Boolean(ov[it.id]);
+        const badges = [
+          it.pinned ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-bold">置頂</span>` : "",
+          it.hidden ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-bold">已隱藏</span>` : "",
+          isLocked ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">鎖定</span>` : "",
+        ].filter(Boolean).join(" ") || `<span class="text-emerald-600 font-semibold">正常</span>`;
+
+        const canEditCourse = appState.activeDataset === "courses" || appState.activeDataset === "manual";
+        return `
+          <tr class="${it.hidden ? "opacity-60 bg-slate-50" : "hover:bg-slate-50/80"}">
+            <td class="py-2.5 px-3 max-w-xs">
+              <div class="font-bold text-slate-900 truncate" title="${escapeHtml(it.title)}">${escapeHtml(it.title)}</div>
+              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(it.organizer || it.channel || "")} · <code>${escapeHtml(it.id)}</code></div>
+            </td>
+            <td class="py-2.5 px-2 whitespace-nowrap">
+              <div class="font-semibold text-slate-700">${escapeHtml(it.category || it.topic || "-")}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(it.funding || it.langLabel || "")}</div>
+            </td>
+            <td class="py-2.5 px-2 whitespace-nowrap">
+              <div>${escapeHtml(it.sortDate || (it.publishedAt || "").slice(0, 10) || "-")}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(it.city || it.region || "")}</div>
+            </td>
+            <td class="py-2.5 px-2 whitespace-nowrap">${badges}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+              ${canEditCourse ? `<button type="button" data-act="edit" data-id="${escapeHtml(it.id)}" class="px-2 py-1 rounded-lg bg-cyan-50 text-[#0E7490] hover:bg-cyan-100 font-bold">編輯</button>` : ""}
+              ${appState.activeDataset === "courses" ? `
+                <button type="button" data-act="pin" data-id="${escapeHtml(it.id)}" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold">${it.pinned ? "取消置頂" : "置頂"}</button>
+                <button type="button" data-act="hide" data-id="${escapeHtml(it.id)}" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold">${it.hidden ? "顯示" : "隱藏"}</button>
+              ` : ""}
+              <button type="button" data-act="delete" data-id="${escapeHtml(it.id)}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold">刪除</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="5" class="py-8 text-center text-slate-400">查無符合條件的資料</td></tr>`;
+
+      tbody.querySelectorAll("[data-act]").forEach(btn => {
+        btn.addEventListener("click", () => handleRowAction(btn.dataset.act, btn.dataset.id));
+      });
+    }
+
+    async function handleRowAction(act, id) {
+      const ds = appState.activeDataset;
+      const fileMap = {
+        courses: "data/auto_courses.json",
+        academic: "data/auto_academic.json",
+        videos: "data/auto_videos.json",
+        manual: "data/manual_courses.json",
+      };
+      const list = appState.data[ds];
+      const idx = list.findIndex(x => String(x.id) === String(id));
+      if (idx < 0) return;
+
+      if (act === "edit") {
+        openEditModal(ds === "manual" ? "edit_manual" : "edit_course", list[idx]);
+        return;
+      }
+      if (act === "pin" || act === "hide") {
+        const field = act === "pin" ? "pinned" : "hidden";
+        const newVal = !list[idx][field];
+        list[idx][field] = newVal;
+        const ov = { ...(appState.data.overrides || {}) };
+        ov[id] = { ...(ov[id] || {}), [field]: newVal };
+        await ghPutJson("data/manual_overrides.json", ov, `admin: lock ${field}=${newVal} for ${id}`);
+        await ghPutJson(fileMap[ds], list, `admin: update ${field} for ${id}`);
+        appState.data.overrides = ov;
+        showToast(`已更新並鎖定 ${field === "pinned" ? (newVal ? "置頂" : "取消置頂") : (newVal ? "隱藏" : "顯示")}`);
+        renderEverything();
+        return;
+      }
+      if (act === "delete") {
+        if (!confirm(`確定要刪除「${list[idx].title}」嗎？${ds === "courses" ? "（同時加入黑名單防止下次爬蟲抓回）" : ""}`)) return;
+        const removed = list.splice(idx, 1)[0];
+        await ghPutJson(fileMap[ds], list, `admin: delete ${id} from ${ds}`);
+        if (ds === "courses") {
+          const bl = Array.from(new Set([...(appState.data.blacklist || []), String(removed.id)]));
+          await ghPutJson("data/blacklist_ids.json", bl, `admin: blacklist deleted course ${id}`);
+          appState.data.blacklist = bl;
+        }
+        showToast("已刪除並推送至 GitHub");
+        renderEverything();
+      }
+    }
+
+    function openEditModal(mode, item = {}, quarantineId = "") {
+      document.getElementById("fMode").value = mode;
+      document.getElementById("fOrigId").value = item.id || "";
+      document.getElementById("fQuarantineId").value = quarantineId;
+      document.getElementById("editModalTitle").textContent = mode === "new" ? "新增單筆課程" : mode === "quarantine_approve" ? "修正隔離項目並放行上架" : "編輯課程（自動覆寫鎖定）";
+      document.getElementById("fTitle").value = item.title || "";
+      document.getElementById("fCategory").value = item.category || "照服員資格訓練";
+      document.getElementById("fFunding").value = item.funding || "公費補助";
+      document.getElementById("fCity").value = item.city || "台北市";
+      document.getElementById("fMonth").value = item.month || "2027-01";
+      document.getElementById("fSortDate").value = item.sortDate || "2027-01-15";
+      document.getElementById("fDeadlineDate").value = item.deadline_date || "";
+      document.getElementById("fDateText").value = item.dateText || "";
+      document.getElementById("fFeeText").value = item.feeText || "";
+      document.getElementById("fOrganizer").value = item.organizer || "";
+      document.getElementById("fUrl").value = item.url || "";
+      document.getElementById("fSummary").value = item.summary || "";
+      document.getElementById("editModal").classList.remove("hidden");
+    }
+
+    function renderSourcesTab() {
+      const chWrap = document.getElementById("channelsList");
+      const channels = appState.data.channels || [];
+      chWrap.innerHTML = channels.map((ch, i) => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 flex items-start justify-between gap-2 text-xs">
+          <div>
+            <div class="font-extrabold text-slate-900">${escapeHtml(ch.name)} <span class="text-slate-400 font-normal">${escapeHtml(ch.handle || ch.playlistId || "")}</span></div>
+            <div class="text-[#0E7490] font-semibold mt-0.5">${escapeHtml(ch.defaultTopic || "")} · ${escapeHtml(ch.langLabel || ch.region || "")}</div>
+            <div class="text-slate-500 mt-1">${escapeHtml(ch.note || "")}</div>
+          </div>
+          <button type="button" data-del-ch="${i}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold shrink-0">移除</button>
+        </div>
+      `).join("") || `<div class="text-xs text-slate-400">尚無白名單頻道</div>`;
+
+      chWrap.querySelectorAll("[data-del-ch]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.dataset.delCh);
+          if (!confirm(`確定移除白名單頻道「${channels[idx].name}」？`)) return;
+          channels.splice(idx, 1);
+          await ghPutJson("data/video_channels.json", channels, "admin: remove video channel");
+          showToast("已更新影音白名單至 GitHub");
+          renderEverything();
+        });
+      });
+
+      const ov = appState.data.overrides || {};
+      const ovKeys = Object.keys(ov);
+      document.getElementById("overridesCountBadge").textContent = `${ovKeys.length} 筆`;
+      document.getElementById("overridesList").innerHTML = ovKeys.length ? ovKeys.map(k => `
+        <div class="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-200 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900"><code>${escapeHtml(k)}</code></div>
+            <div class="text-slate-600 truncate">${escapeHtml(JSON.stringify(ov[k]))}</div>
+          </div>
+          <button type="button" data-unlock-ov="${escapeHtml(k)}" class="px-2 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 font-bold shrink-0">解除鎖定</button>
+        </div>
+      `).join("") : `<div class="text-slate-400 py-4 text-center">目前尚無手動覆寫鎖定項目</div>`;
+
+      document.querySelectorAll("[data-unlock-ov]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const k = btn.dataset.unlockOv;
+          const nextOv = { ...appState.data.overrides };
+          delete nextOv[k];
+          await ghPutJson("data/manual_overrides.json", nextOv, `admin: unlock override ${k}`);
+          appState.data.overrides = nextOv;
+          showToast(`已解除 ${k} 的覆寫鎖定`);
+          renderEverything();
+        });
+      });
+
+      const bl = appState.data.blacklist || [];
+      document.getElementById("blacklistCountBadge").textContent = `${bl.length} 筆`;
+      document.getElementById("blacklistList").innerHTML = bl.length ? bl.map(id => `
+        <div class="p-2.5 rounded-xl bg-rose-50/60 border border-rose-200 flex items-center justify-between gap-2">
+          <code class="font-bold text-rose-800">${escapeHtml(id)}</code>
+          <button type="button" data-unblock="${escapeHtml(id)}" class="px-2 py-1 rounded-lg bg-white border border-rose-200 text-rose-700 font-bold">解除封鎖</button>
+        </div>
+      `).join("") : `<div class="text-slate-400 py-4 text-center">目前黑名單為空</div>`;
+
+      document.querySelectorAll("[data-unblock]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.unblock;
+          const nextBl = (appState.data.blacklist || []).filter(x => x !== id);
+          await ghPutJson("data/blacklist_ids.json", nextBl, `admin: unblock ${id}`);
+          appState.data.blacklist = nextBl;
+          showToast(`已將 ${id} 移出黑名單`);
+          renderEverything();
+        });
+      });
+    }
+
+    function generateDigest(format) {
+      const visible = (appState.data.courses || []).filter(c => !c.hidden);
+      const priority = visible.filter(c => ["公費補助", "免費", "官方檢定"].includes(c.funding));
+      const top5 = [...priority, ...visible.filter(c => !priority.includes(c))].slice(0, 5);
+      const today = new Date().toISOString().slice(0, 10).replace(/-/g, "/");
+      const out = document.getElementById("digestOutput");
+      if (format === "html") {
+        const rows = top5.map(c => `<li style="margin-bottom:10px;"><strong>[${escapeHtml(c.funding)}｜${escapeHtml(c.city)}] ${escapeHtml(c.title)}</strong><br/>時間：${escapeHtml(c.dateText || c.sortDate)}｜主辦：${escapeHtml(c.organizer)}<br/><a href="${escapeHtml(c.url)}">查看官方簡章 →</a></li>`).join("\n");
+        out.value = `<h3>【銀家長照課程週報｜${today}】</h3>\n<p>本週精選全台公費／免費長照訓、120點積分與技能檢定檔期：</p>\n<ol>\n${rows}\n</ol>\n<p><a href="https://course.enjoycare.tw/">查看完整全台長照課程與學歷進修看板 →</a></p>`;
+      } else {
+        const lines = [`【銀家長照課程週報｜${today}】`, "本週精選全台公費／免費長照訓、120點積分與技能檢定檔期：", ""];
+        top5.forEach((c, i) => {
+          lines.push(`${i + 1}. [${c.funding}｜${c.city}] ${c.title}`);
+          lines.push(`   時間：${c.dateText || c.sortDate}｜主辦：${c.organizer}`);
+          lines.push(`   簡章：${c.url}`);
+        });
+        lines.push("", "完整全台課程與學歷進修看板：https://course.enjoycare.tw/");
+        out.value = lines.join("\n");
+      }
+    }
+
+    // ── Event Wiring ──
+    document.getElementById("btnToggleGhBar").addEventListener("click", () => {
+      document.getElementById("ghConfigBody").classList.toggle("hidden");
+      document.getElementById("ghChevron").classList.toggle("rotate-180");
+    });
+    document.getElementById("btnSaveConnect").addEventListener("click", () => {
+      saveGhConfigFromInputs();
+      loadAllData();
+    });
+    document.getElementById("btnRefreshAll").addEventListener("click", loadAllData);
+    document.getElementById("btnTriggerFullRun").addEventListener("click", () => triggerWorkflow(false));
+    document.getElementById("btnTriggerQaOnly").addEventListener("click", () => triggerWorkflow(true));
+
+    document.querySelectorAll(".admin-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        appState.activeTab = btn.dataset.tab;
+        document.querySelectorAll(".admin-tab").forEach(b => {
+          const active = b.dataset.tab === appState.activeTab;
+          b.className = active
+            ? "admin-tab shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-[#0E7490] text-white shadow-xs inline-flex items-center gap-2"
+            : "admin-tab shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 inline-flex items-center gap-2";
+        });
+        ["agents", "quarantine", "manage", "sources", "digest"].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== appState.activeTab);
+        });
+      });
     });
 
-    document.getElementById("btnDownloadJson").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(manualItems, null, 2) + "\n"], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "manual_courses.json";
-      a.click();
-      URL.revokeObjectURL(a.href);
+    document.querySelectorAll(".qf-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        appState.qFilter = btn.dataset.qf;
+        document.querySelectorAll(".qf-btn").forEach(b => {
+          b.className = b.dataset.qf === appState.qFilter
+            ? "qf-btn px-3 py-1.5 rounded-full text-xs font-bold bg-[#0E7490] text-white"
+            : "qf-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        });
+        renderQuarantineTab();
+      });
     });
 
-    document.getElementById("btnCopyJson").addEventListener("click", () => {
-      navigator.clipboard?.writeText(JSON.stringify(manualItems, null, 2));
+    document.querySelectorAll(".ds-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        appState.activeDataset = btn.dataset.ds;
+        document.querySelectorAll(".ds-btn").forEach(b => {
+          b.className = b.dataset.ds === appState.activeDataset
+            ? "ds-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0E7490] text-white"
+            : "ds-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        });
+        renderManageTab();
+      });
     });
 
-    initAdmin();
+    ["manageSearch", "manageCatFilter", "manageFlagFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderManageTab);
+      document.getElementById(id).addEventListener("change", renderManageTab);
+    });
+
+    document.getElementById("btnAddNewItem").addEventListener("click", () => openEditModal("new"));
+    document.getElementById("btnCloseEditModal").addEventListener("click", () => document.getElementById("editModal").classList.add("hidden"));
+    document.getElementById("btnCancelEdit").addEventListener("click", () => document.getElementById("editModal").classList.add("hidden"));
+
+    document.getElementById("editForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const mode = document.getElementById("fMode").value;
+      const origId = document.getElementById("fOrigId").value;
+      const qid = document.getElementById("fQuarantineId").value;
+      const payload = {
+        id: origId || `m-${Date.now()}`,
+        section: "training",
+        title: document.getElementById("fTitle").value.trim(),
+        category: document.getElementById("fCategory").value,
+        funding: document.getElementById("fFunding").value,
+        city: document.getElementById("fCity").value.trim(),
+        month: document.getElementById("fMonth").value.trim(),
+        sortDate: document.getElementById("fSortDate").value.trim(),
+        deadline_date: document.getElementById("fDeadlineDate").value.trim() || null,
+        dateText: document.getElementById("fDateText").value.trim() || document.getElementById("fSortDate").value.trim(),
+        feeText: document.getElementById("fFeeText").value.trim(),
+        organizer: document.getElementById("fOrganizer").value.trim(),
+        url: document.getElementById("fUrl").value.trim(),
+        summary: document.getElementById("fSummary").value.trim(),
+        sourceType: mode === "new" || mode === "edit_manual" ? "manual" : "auto",
+        pinned: false,
+        hidden: false,
+      };
+
+      try {
+        if (mode === "new" || mode === "edit_manual") {
+          const list = [...appState.data.manual];
+          const idx = list.findIndex(x => x.id === payload.id);
+          if (idx >= 0) list[idx] = { ...list[idx], ...payload };
+          else list.unshift(payload);
+          await ghPutJson("data/manual_courses.json", list, `admin: save manual course ${payload.id}`);
+          appState.data.manual = list;
+        } else if (mode === "edit_course") {
+          const list = [...appState.data.courses];
+          const idx = list.findIndex(x => x.id === payload.id);
+          if (idx >= 0) list[idx] = { ...list[idx], ...payload };
+          const ov = { ...(appState.data.overrides || {}), [payload.id]: payload };
+          await ghPutJson("data/manual_overrides.json", ov, `admin: lock edited course ${payload.id}`);
+          await ghPutJson("data/auto_courses.json", list, `admin: edit course ${payload.id}`);
+          appState.data.courses = list;
+          appState.data.overrides = ov;
+        } else if (mode === "quarantine_approve") {
+          const list = [payload, ...appState.data.courses];
+          const nextQ = appState.data.quarantine.filter(x => x.quarantine_id !== qid);
+          await ghPutJson("data/auto_courses.json", list, `admin: approve quarantined course ${payload.id}`);
+          await ghPutJson("data/quarantine.json", nextQ, `admin: remove approved ${qid} from quarantine`);
+          appState.data.courses = list;
+          appState.data.quarantine = nextQ;
+        }
+        document.getElementById("editModal").classList.add("hidden");
+        showToast("已儲存並推送至 GitHub！");
+        renderEverything();
+      } catch (err) {
+        showToast(`儲存失敗：${err.message}`, true);
+      }
+    });
+
+    document.getElementById("btnBatchJson").addEventListener("click", async () => {
+      const raw = prompt("請貼上欲批次匯入至 manual_courses.json 的 JSON 陣列（[...]）：");
+      if (!raw) return;
+      try {
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) throw new Error("必須為 JSON 陣列");
+        const next = [...arr, ...appState.data.manual];
+        await ghPutJson("data/manual_courses.json", next, `admin: batch import ${arr.length} manual courses`);
+        appState.data.manual = next;
+        showToast(`已批次匯入 ${arr.length} 筆並推送至 GitHub`);
+        renderEverything();
+      } catch (err) {
+        showToast(`匯入失敗：${err.message}`, true);
+      }
+    });
+
+    document.getElementById("btnAddChannel").addEventListener("click", async () => {
+      const name = prompt("請輸入 YouTube 頻道或大學公開課名稱：");
+      if (!name) return;
+      const handle = prompt("請輸入頻道 Handle（例如 @jubo-care）或播放清單 ID：");
+      if (!handle) return;
+      const topic = prompt("預設主題（移位與輔具 / 失智照護 / 吞嚥與管灌 / 翻身與基礎照護 / 高齡評估與老年學 / 日本／歐美介護新知）：", "失智照護");
+      const next = [...(appState.data.channels || []), {
+        id: `ch-${Date.now()}`,
+        name: name.trim(),
+        handle: handle.trim(),
+        region: "TW",
+        langLabel: "台灣繁中",
+        defaultTopic: (topic || "失智照護").trim(),
+        minViews: 3000,
+        note: "透過 CMS 後台新增",
+      }];
+      await ghPutJson("data/video_channels.json", next, `admin: add video channel ${name.trim()}`);
+      appState.data.channels = next;
+      showToast("已新增白名單頻道並推送至 GitHub");
+      renderEverything();
+    });
+
+    document.getElementById("btnGenLineDigest").addEventListener("click", () => generateDigest("line"));
+    document.getElementById("btnGenHtmlDigest").addEventListener("click", () => generateDigest("html"));
+    document.getElementById("btnCopyDigest").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(document.getElementById("digestOutput").value);
+      showToast("已複製週報文案！");
+    });
+
+    loadGhConfig();
+    loadAllData();
   </script>
 </body>
 </html>
