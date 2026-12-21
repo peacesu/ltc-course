@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-20T21:28:55+08:00",
-  "prev_count": 69,
-  "staging_valid": 52,
-  "kept_existing": 69,
-  "new_count": 121,
+  "checked_at": "2026-12-21T09:00:37+08:00",
+  "prev_count": 121,
+  "staging_valid": 56,
+  "kept_existing": 116,
+  "new_count": 172,
   "dropped_invalid": 0,
-  "dropped_expired": 5,
-  "drop_ratio": -0.7536,
+  "dropped_expired": 1,
+  "drop_ratio": -0.4215,
   "circuit_tripped": false,
   "status": "PASS"
 }
