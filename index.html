@@ -101,32 +101,32 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- 跨站導流列 -->
-  <div class="bg-stone-900 text-stone-200 text-[13px] sm:text-xs py-2 px-3 sm:px-4">
+  <div class="bg-stone-900 text-stone-200 text-[13px] sm:text-sm py-2 sm:py-2.5 px-3 sm:px-5">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 whitespace-nowrap overflow-x-auto no-scrollbar">
-      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-        <span class="font-bold text-amber-300 tracking-wide shrink-0">銀家EnJoy</span>
-        <a href="https://peacesu.github.io/casual-mj/" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition inline-flex items-center gap-1 shrink-0">
+      <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+        <span class="font-extrabold text-amber-300 tracking-wide shrink-0 mr-0.5 sm:mr-1">銀家EnJoy</span>
+        <a href="https://peacesu.github.io/casual-mj/" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition inline-flex items-center gap-1.5 font-medium shrink-0">
           <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 inline-block"></span>
           <span class="sm:hidden">小鎮</span><span class="hidden sm:inline">樂活小鎮</span>
         </a>
-        <span class="text-stone-600">/</span>
-        <a href="https://news.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="hover:text-orange-300 transition inline-flex items-center gap-1 shrink-0">
+        <span class="text-stone-600 select-none">/</span>
+        <a href="https://news.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="hover:text-orange-300 transition inline-flex items-center gap-1.5 font-medium shrink-0">
           <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-orange-400 inline-block"></span>
           <span class="sm:hidden">日報</span><span class="hidden sm:inline">長照日報</span>
         </a>
-        <span class="text-stone-600">/</span>
-        <a href="https://map.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300 transition inline-flex items-center gap-1 shrink-0">
+        <span class="text-stone-600 select-none">/</span>
+        <a href="https://map.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300 transition inline-flex items-center gap-1.5 font-medium shrink-0">
           <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 inline-block"></span>
           <span class="sm:hidden">地圖</span><span class="hidden sm:inline">長照地圖</span>
         </a>
-        <span class="text-stone-600">/</span>
-        <span class="text-[#67E8F9] font-semibold inline-flex items-center gap-1 shrink-0">
+        <span class="text-stone-600 select-none">/</span>
+        <span class="px-2 sm:px-3 py-0.5 sm:py-1 rounded-lg bg-[#06B6D4]/15 border border-[#06B6D4]/40 text-[#67E8F9] font-bold inline-flex items-center gap-1.5 shrink-0">
           <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#06B6D4] inline-block"></span>
           <span class="sm:hidden">課程</span><span class="hidden sm:inline">長照課程</span>
         </span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <span class="text-stone-400 hidden sm:inline"><span id="lastUpdatedBadge">資料更新：2026-12-20</span></span>
+        <span class="text-stone-300 text-xs sm:text-sm hidden md:inline"><span id="lastUpdatedBadge">最後更新：2026-12-20</span></span>
       </div>
     </div>
   </div>
@@ -145,22 +145,21 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <button id="btnInstallApp" type="button" class="px-2.5 sm:px-3 py-2 rounded-lg border border-[#67E8F9] bg-[#ECFEFF] hover:bg-[#CFFAFE] text-[#0E7490] text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
-          <i data-lucide="smartphone" class="w-4 h-4 text-[#0E7490]"></i>
+      <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+        <button id="btnInstallApp" type="button" class="flex-1 sm:flex-initial justify-center px-2.5 sm:px-3.5 py-2 rounded-xl border border-[#67E8F9] bg-[#ECFEFF] hover:bg-[#CFFAFE] text-[#0E7490] text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap transition">
+          <i data-lucide="smartphone" class="w-4 h-4 text-[#0E7490] shrink-0"></i>
           <span>加入桌面</span>
         </button>
-        <button id="btnSeniorMode" type="button" class="px-2.5 sm:px-3 py-2 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
-          <i data-lucide="eye" class="w-4 h-4 text-[#0E7490]"></i>
-          <span id="seniorModeLabel">大字高對比</span>
+        <button id="btnSeniorMode" type="button" class="flex-1 sm:flex-initial justify-center px-2.5 sm:px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition">
+          <i data-lucide="eye" class="w-4 h-4 text-[#0E7490] shrink-0"></i>
+          <span id="seniorModeLabel">大字模式</span>
         </button>
-        <button id="btnAuthAction" type="button" class="px-2.5 sm:px-3 py-2 rounded-lg border border-stone-300 bg-white hover:bg-[#ECFEFF] hover:border-[#67E8F9] text-stone-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
-          <i data-lucide="user-circle-2" class="w-4 h-4 text-[#0E7490]"></i>
-          <span id="authBtnLabel">會員登入</span>
-        </button>
-        <button id="btnOpenAdmin" type="button" class="px-3 sm:px-3.5 py-2 rounded-lg bg-[#0E7490] hover:bg-[#155E75] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
-          <i data-lucide="plus-circle" class="w-4 h-4"></i>
-          <span>手動補登</span><span class="hidden sm:inline">課程</span>
+        <button id="btnAuthAction" type="button" class="flex-1 sm:flex-initial justify-center px-2.5 sm:px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-[#ECFEFF] hover:border-[#67E8F9] text-stone-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap transition">
+          <span id="authAvatarWrap" class="inline-flex items-center justify-center shrink-0">
+            <i data-lucide="user-circle-2" class="w-4 h-4 text-[#0E7490]"></i>
+          </span>
+          <span id="authBtnLabel" class="truncate max-w-[76px] sm:max-w-[110px]">會員登入</span>
+          <span id="authOnlineDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
         </button>
       </div>
     </div>
@@ -1194,6 +1193,7 @@
       <div>銀家 EnJoy 長照課程看板｜課程費用、補助資格、招生簡章與名額請以各官方／學校最新公告為準。</div>
       <div class="flex items-center gap-3">
         <span>資料管線：自動排程 ＋ 手動後台雙軌維護</span>
+        <button id="btnOpenAdmin" type="button" class="text-stone-400 hover:text-[#0E7490] underline underline-offset-2 transition">管理補登</button>
       </div>
     </div>
   </footer>
@@ -2504,6 +2504,8 @@
     function updateAuthUI() {
       const btn = document.getElementById("btnAuthAction");
       const lbl = document.getElementById("authBtnLabel");
+      const avatarWrap = document.getElementById("authAvatarWrap");
+      const onlineDot = document.getElementById("authOnlineDot");
       const gTitle = document.getElementById("guideMemberTitle");
       const gBadge = document.getElementById("guideMemberBadge");
       const gDesc = document.getElementById("guideMemberDesc");
@@ -2512,6 +2514,15 @@
       if (fbState.user) {
         const shortName = (fbState.user.displayName || "銀家會員").slice(0, 8);
         if (lbl) lbl.textContent = shortName;
+        if (avatarWrap) {
+          if (fbState.user.photoURL) {
+            avatarWrap.innerHTML = `<img src="${escapeHtml(fbState.user.photoURL)}" alt="" referrerpolicy="no-referrer" class="w-5 h-5 rounded-full object-cover border border-[#67E8F9] shadow-2xs" />`;
+          } else {
+            const initial = escapeHtml((fbState.user.displayName || "會")[0]);
+            avatarWrap.innerHTML = `<span class="w-5 h-5 rounded-full bg-[#0E7490] text-white text-[10px] font-black inline-flex items-center justify-center">${initial}</span>`;
+          }
+        }
+        if (onlineDot) onlineDot.classList.remove("hidden");
         if (btn) {
           btn.classList.add("border-[#06B6D4]", "bg-[#ECFEFF]", "text-[#0E7490]");
         }
@@ -2524,6 +2535,11 @@
         if (gBtnLbl) gBtnLbl.textContent = "開啟 120 點雲端試算";
       } else {
         if (lbl) lbl.textContent = "會員登入";
+        if (avatarWrap) {
+          avatarWrap.innerHTML = `<i data-lucide="user-circle-2" class="w-4 h-4 text-[#0E7490]"></i>`;
+          if (typeof lucide !== "undefined") lucide.createIcons();
+        }
+        if (onlineDot) onlineDot.classList.add("hidden");
         if (btn) {
           btn.classList.remove("border-[#06B6D4]", "bg-[#ECFEFF]", "text-[#0E7490]");
         }
@@ -2551,7 +2567,7 @@
       } else if (fbState.user) {
         body.innerHTML = `
           <div class="flex items-center gap-3 p-3.5 rounded-xl bg-[#ECFEFF] border border-[#A5F3FC]">
-            ${fbState.user.photoURL ? `<img src="${escapeHtml(fbState.user.photoURL)}" alt="" class="w-11 h-11 rounded-full border-2 border-white shadow-xs" />` : `<div class="w-11 h-11 rounded-full bg-[#0E7490] text-white font-black flex items-center justify-center">${escapeHtml((fbState.user.displayName || "U")[0])}</div>`}
+            ${fbState.user.photoURL ? `<img src="${escapeHtml(fbState.user.photoURL)}" alt="" referrerpolicy="no-referrer" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow-xs" />` : `<div class="w-11 h-11 rounded-full bg-[#0E7490] text-white font-black flex items-center justify-center">${escapeHtml((fbState.user.displayName || "U")[0])}</div>`}
             <div class="min-w-0">
               <div class="font-extrabold text-stone-900 truncate">${escapeHtml(fbState.user.displayName || "銀家會員")}</div>
               <div class="text-xs text-stone-500 truncate">${escapeHtml(fbState.user.email || getAuthProviderLabel(fbState.user))}</div>
@@ -3473,7 +3489,7 @@
     document.getElementById("btnSeniorMode").addEventListener("click", () => {
       state.seniorMode = !state.seniorMode;
       document.body.classList.toggle("senior-mode", state.seniorMode);
-      document.getElementById("seniorModeLabel").textContent = state.seniorMode ? "標準模式" : "大字高對比";
+      document.getElementById("seniorModeLabel").textContent = state.seniorMode ? "標準模式" : "大字模式";
       showToast(state.seniorMode ? "已切換為大字高對比模式" : "已恢復標準閱讀模式");
     });
     document.getElementById("btnToggleGuide").addEventListener("click", () => {
