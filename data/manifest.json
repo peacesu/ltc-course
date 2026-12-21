@@ -1,8 +1,8 @@
 {
   "site": "銀家長照課程",
   "domain": "https://course.enjoycare.tw/",
-  "updated_at": "2026-12-21T09:00:37+08:00",
-  "training_count": 172,
+  "updated_at": "2026-12-22T03:41:00+08:00",
+  "training_count": 129,
   "academic_count": 56,
   "manual_count": 0,
   "qa_status": "PASS",
@@ -14,5 +14,7 @@
     "台灣各大專校院五專／二技／碩專／推廣學分班簡章"
   ],
   "video_count": 39,
-  "videos_count": 39
+  "videos_count": 39,
+  "quarantine_count": 9,
+  "pipeline_version": "multi-agent-v2.0"
 }
