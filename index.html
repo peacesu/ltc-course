@@ -195,42 +195,6 @@
 
     <!-- ==================== 分區一：職訓・120點積分・檢定 ==================== -->
     <div id="trainingSection" class="space-y-5">
-      <!-- KPI 統計摘要列（手機單排精簡＋可點擊快捷篩選） -->
-      <section class="grid grid-cols-4 gap-1.5 sm:gap-3">
-        <button id="kpiCardTotal" type="button" title="顯示全部課程" class="text-center sm:text-left bg-white hover:bg-stone-50 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
-          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
-            <span class="sm:hidden">全部</span><span class="hidden sm:inline">符合條件課程／梯次</span>
-            <i data-lucide="layers" class="hidden sm:block w-4 h-4 text-[#0891B2]"></i>
-          </div>
-          <div id="kpiTotal" class="text-lg sm:text-2xl font-extrabold text-stone-900 mt-0.5 sm:mt-1 leading-tight">0</div>
-          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此重設篩選</div>
-        </button>
-        <button id="kpiCardSubsidy" type="button" title="快捷篩選：公費補助與免費" class="text-center sm:text-left bg-white hover:bg-emerald-50/70 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
-          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
-            <span class="sm:hidden">公費/免費</span><span class="hidden sm:inline">公費補助／免費資源</span>
-            <i data-lucide="badge-check" class="hidden sm:block w-4 h-4 text-emerald-600"></i>
-          </div>
-          <div id="kpiSubsidy" class="text-lg sm:text-2xl font-extrabold text-emerald-700 mt-0.5 sm:mt-1 leading-tight">0</div>
-          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此篩選補助/免費</div>
-        </button>
-        <button id="kpiCardUpcoming" type="button" title="快捷篩選：2027年1月檔期" class="text-center sm:text-left bg-white hover:bg-amber-50/70 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
-          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
-            <span class="sm:hidden">1月檔期</span><span class="hidden sm:inline">2027 年 1 月近期檔期</span>
-            <i data-lucide="calendar-clock" class="hidden sm:block w-4 h-4 text-amber-600"></i>
-          </div>
-          <div id="kpiUpcoming" class="text-lg sm:text-2xl font-extrabold text-amber-700 mt-0.5 sm:mt-1 leading-tight">0</div>
-          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此只看 1 月開課</div>
-        </button>
-        <button id="kpiCardSaved" type="button" title="切換：只看我的收藏" class="text-center sm:text-left bg-white hover:bg-rose-50/70 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
-          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
-            <span class="sm:hidden">收藏</span><span class="hidden sm:inline">我的收藏清單</span>
-            <i data-lucide="bookmark" class="hidden sm:block w-4 h-4 text-rose-500"></i>
-          </div>
-          <div id="kpiSaved" class="text-lg sm:text-2xl font-extrabold text-rose-600 mt-0.5 sm:mt-1 leading-tight">0</div>
-          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此只看收藏項目</div>
-        </button>
-      </section>
-
       <!-- 120點換證缺口試算器 ＆ 規則速查（合併單一卡片） -->
       <section class="bg-white border-2 border-[#67E8F9] rounded-2xl overflow-hidden shadow-sm">
         <div class="bg-gradient-to-r from-[#ECFEFF] to-[#F0F9FF]">
@@ -378,7 +342,12 @@
 
       <!-- 篩選與控制看板區 -->
       <section class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="categoryTabs"></div>
+        <!-- 手機版：課程類型下拉選單（一眼看全，不用橫向滑動） -->
+        <div class="sm:hidden">
+          <select id="categorySelect" aria-label="按課程類型篩選" class="w-full px-3 py-2.5 rounded-xl border-2 border-[#06B6D4]/70 bg-[#ECFEFF]/50 text-sm font-bold text-[#0E7490] focus:outline-none focus:ring-2 focus:ring-[#06B6D4]"></select>
+        </div>
+        <!-- 電腦版：課程類型按鈕列（寬螢幕自動換行全覽） -->
+        <div class="hidden sm:flex sm:flex-wrap items-center gap-2" id="categoryTabs"></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
           <div class="lg:col-span-4 relative">
@@ -467,41 +436,6 @@
     <!-- ==================== 分區二：正規長照學歷／學分班 ==================== -->
     <div id="academicSection" class="hidden space-y-5">
       <!-- 正規教育 KPI 列（手機單排精簡＋可點擊快捷篩選） -->
-      <section class="grid grid-cols-4 gap-1.5 sm:gap-3">
-        <button id="acadKpiCardTotal" type="button" title="顯示全部校系與班別" class="text-center sm:text-left bg-white hover:bg-stone-50 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
-          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
-            <span class="sm:hidden">全部</span><span class="hidden sm:inline">符合條件校系／班別</span>
-            <i data-lucide="graduation-cap" class="hidden sm:block w-4 h-4 text-indigo-600"></i>
-          </div>
-          <div id="acadKpiTotal" class="text-lg sm:text-2xl font-extrabold text-stone-900 mt-0.5 sm:mt-1 leading-tight">0</div>
-          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此重設篩選</div>
-        </button>
-        <button id="acadKpiCardMaster" type="button" title="快捷篩選：研究所／碩專班" class="text-center sm:text-left bg-white hover:bg-violet-50/70 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
-          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
-            <span class="sm:hidden">碩士/專班</span><span class="hidden sm:inline">碩士班／碩士在職專班</span>
-            <i data-lucide="award" class="hidden sm:block w-4 h-4 text-violet-600"></i>
-          </div>
-          <div id="acadKpiMaster" class="text-lg sm:text-2xl font-extrabold text-violet-700 mt-0.5 sm:mt-1 leading-tight">0</div>
-          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此只看研究所</div>
-        </button>
-        <button id="acadKpiCardWorking" type="button" title="快捷篩選：在職友善" class="text-center sm:text-left bg-white hover:bg-emerald-50/70 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
-          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
-            <span class="sm:hidden">在職友善</span><span class="hidden sm:inline">在職友善（學分／進修）</span>
-            <i data-lucide="briefcase" class="hidden sm:block w-4 h-4 text-emerald-600"></i>
-          </div>
-          <div id="acadKpiWorking" class="text-lg sm:text-2xl font-extrabold text-emerald-700 mt-0.5 sm:mt-1 leading-tight">0</div>
-          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此只看在職班</div>
-        </button>
-        <button id="acadKpiCardSaved" type="button" title="切換：只看我的收藏" class="text-center sm:text-left bg-white hover:bg-rose-50/70 active:scale-[0.98] rounded-xl border border-stone-200 px-1.5 py-2 sm:p-4 shadow-sm transition cursor-pointer">
-          <div class="text-[11px] sm:text-xs text-stone-500 font-medium flex items-center justify-center sm:justify-between leading-tight">
-            <span class="sm:hidden">收藏</span><span class="hidden sm:inline">我的收藏清單</span>
-            <i data-lucide="bookmark" class="hidden sm:block w-4 h-4 text-rose-500"></i>
-          </div>
-          <div id="acadKpiSaved" class="text-lg sm:text-2xl font-extrabold text-rose-600 mt-0.5 sm:mt-1 leading-tight">0</div>
-          <div class="hidden sm:block text-xs text-stone-400 mt-0.5">點此只看收藏項目</div>
-        </button>
-      </section>
-
       <!-- 長照學歷進路與職涯資格對照折疊面板 -->
       <section class="bg-gradient-to-r from-indigo-50 to-sky-50 border border-indigo-200 rounded-xl overflow-hidden">
         <button id="btnToggleAcadGuide" type="button" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-indigo-100/50 transition">
@@ -535,7 +469,12 @@
 
       <!-- 正規學歷篩選列 -->
       <section class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="acadLevelTabs"></div>
+        <!-- 手機版：學制類型下拉選單（一眼看全，不用橫向滑動） -->
+        <div class="sm:hidden">
+          <select id="acadLevelSelect" aria-label="按學制類型篩選" class="w-full px-3 py-2.5 rounded-xl border-2 border-indigo-400/80 bg-indigo-50/50 text-sm font-bold text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+        <!-- 電腦版：學制類型按鈕列 -->
+        <div class="hidden sm:flex sm:flex-wrap items-center gap-2" id="acadLevelTabs"></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
           <div class="lg:col-span-4 relative">
@@ -1390,6 +1329,12 @@
       <div id="authModalBody" class="p-5 space-y-4 text-sm text-stone-700 overflow-y-auto"></div>
     </div>
   </div>
+
+  <!-- Floating Back-to-Top Button (比照日報與地圖，高齡友善 >=48px 觸控目標) -->
+  <button id="btnBackToTop" type="button" aria-label="回到頁面頂端" class="hidden fixed right-4 sm:right-6 z-40 inline-flex items-center gap-1.5 min-h-[48px] px-4 py-2.5 rounded-full bg-[#0E7490] hover:bg-[#155E75] text-white font-bold text-xs sm:text-sm shadow-lg ring-2 ring-white/80 transition-all duration-200 cursor-pointer" style="bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));">
+    <i data-lucide="arrow-up" class="w-4 h-4 shrink-0"></i>
+    <span>回頂端</span>
+  </button>
 
   <!-- Toast 通知 -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-stone-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
@@ -3313,24 +3258,57 @@
       if (emptyReset) emptyReset.addEventListener("click", resetFn);
     }
 
-    function renderTrainingSection() {
-      const catContainer = document.getElementById("categoryTabs");
-      catContainer.innerHTML = CATEGORIES.map(cat => {
-        const count = cat === "全部類型" ? state.courses.length : state.courses.filter(c => c.category === cat).length;
-        const active = state.category === cat;
-        return `
-          <button type="button" data-cat="${escapeHtml(cat)}"
-            class="cat-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border ${
-              active ? "bg-[#0E7490] text-white border-[#06B6D4] shadow-sm" : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-[#ECFEFF] hover:text-[#0E7490]"
-            }">
-            <span>${escapeHtml(cat)}</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[11px] ${active ? "bg-white/20 text-white" : "bg-stone-200 text-stone-600"}">${count}</span>
-          </button>
-        `;
-      }).join("");
-      catContainer.querySelectorAll(".cat-tab").forEach(btn => {
-        btn.addEventListener("click", () => { state.category = btn.dataset.cat; renderAll(); });
+    function getCoursesMatchingOtherFilters() {
+      const q = state.search.trim().toLowerCase();
+      return state.courses.filter(c => {
+        if (state.funding !== "全部費用" && c.funding !== state.funding) return false;
+        if (state.subsidyOnly && !(c.funding === "公費補助" || c.funding === "免費")) return false;
+        if (state.month !== "ALL" && c.month !== state.month) return false;
+        if (state.city !== "ALL" && c.city !== state.city) return false;
+        if (state.savedOnly && !state.savedIds.has(c.id)) return false;
+        if (q) {
+          const hay = [c.title, c.organizer, c.city, c.district, c.category, c.funding, c.summary, ...(c.tags || [])].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
+    }
+
+    function renderTrainingSection() {
+      const baseForCats = getCoursesMatchingOtherFilters();
+      const catCounts = {};
+      CATEGORIES.forEach(cat => {
+        catCounts[cat] = cat === "全部類型" ? baseForCats.length : baseForCats.filter(c => c.category === cat).length;
+      });
+
+      const catSelect = document.getElementById("categorySelect");
+      if (catSelect) {
+        catSelect.innerHTML = CATEGORIES.map(cat => {
+          const label = cat === "全部類型" ? `全部課程類型（${catCounts[cat]} 筆）` : `${cat}（${catCounts[cat]} 筆）`;
+          return `<option value="${escapeHtml(cat)}"${state.category === cat ? " selected" : ""}>${escapeHtml(label)}</option>`;
+        }).join("");
+        catSelect.value = state.category;
+      }
+
+      const catContainer = document.getElementById("categoryTabs");
+      if (catContainer) {
+        catContainer.innerHTML = CATEGORIES.map(cat => {
+          const count = catCounts[cat];
+          const active = state.category === cat;
+          return `
+            <button type="button" data-cat="${escapeHtml(cat)}"
+              class="cat-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border ${
+                active ? "bg-[#0E7490] text-white border-[#06B6D4] shadow-sm" : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-[#ECFEFF] hover:text-[#0E7490]"
+              }">
+              <span>${escapeHtml(cat)}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[11px] ${active ? "bg-white/20 text-white" : "bg-stone-200 text-stone-600"}">${count}</span>
+            </button>
+          `;
+        }).join("");
+        catContainer.querySelectorAll(".cat-tab").forEach(btn => {
+          btn.addEventListener("click", () => { state.category = btn.dataset.cat; renderAll(); });
+        });
+      }
 
       const fundContainer = document.getElementById("fundingPills");
       fundContainer.innerHTML = FUNDINGS.map(f => {
@@ -3349,20 +3327,14 @@
       });
 
       const filtered = getFilteredCourses();
-      document.getElementById("kpiTotal").textContent = filtered.length;
-      document.getElementById("kpiSubsidy").textContent = filtered.filter(c => c.funding === "公費補助" || c.funding === "免費").length;
-      document.getElementById("kpiUpcoming").textContent = filtered.filter(c => c.month === "2027-01").length;
-      document.getElementById("kpiSaved").textContent = state.savedIds.size;
-      const kcSub = document.getElementById("kpiCardSubsidy");
-      const kcUp = document.getElementById("kpiCardUpcoming");
-      const kcSav = document.getElementById("kpiCardSaved");
-      if (kcSub) kcSub.classList.toggle("ring-2", state.subsidyOnly);
-      if (kcSub) kcSub.classList.toggle("ring-emerald-500", state.subsidyOnly);
-      if (kcUp) kcUp.classList.toggle("ring-2", state.month === "2027-01");
-      if (kcUp) kcUp.classList.toggle("ring-amber-500", state.month === "2027-01");
-      if (kcSav) kcSav.classList.toggle("ring-2", state.savedOnly);
-      if (kcSav) kcSav.classList.toggle("ring-rose-500", state.savedOnly);
-      document.getElementById("resultSummary").textContent = `顯示 ${filtered.length} 筆結果（職訓與積分資料庫共 ${state.courses.length} 筆）`;
+      const subsidyCount = filtered.filter(c => c.funding === "公費補助" || c.funding === "免費").length;
+      const summaryEl = document.getElementById("resultSummary");
+      if (summaryEl) {
+        const subsidyTag = subsidyCount > 0
+          ? ` <span class="inline-flex items-center px-2 py-0.5 ml-1.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">含公費／免費 ${subsidyCount} 筆</span>`
+          : "";
+        summaryEl.innerHTML = `共找到 <strong class="text-stone-900 text-sm sm:text-base">${filtered.length}</strong> 筆課程${subsidyTag}`;
+      }
 
       const btnCard = document.getElementById("btnViewCard");
       const btnComp = document.getElementById("btnViewCompact");
@@ -3377,6 +3349,8 @@
       btnSaved.className = state.savedOnly
         ? "px-3 py-1.5 rounded-lg border border-rose-400 bg-rose-50 text-xs font-bold text-rose-700 flex items-center gap-1.5 transition"
         : "px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 flex items-center gap-1.5 transition";
+      const btnSavedSpan = btnSaved.querySelector("span");
+      if (btnSavedSpan) btnSavedSpan.textContent = `只看收藏 (${state.savedIds.size})`;
 
       const container = document.getElementById("courseContainer");
       if (state.view === "compact") {
@@ -3389,24 +3363,58 @@
       bindListActions(container, resetFilters, "btnEmptyReset");
     }
 
-    function renderAcademicSection() {
-      const levelContainer = document.getElementById("acadLevelTabs");
-      levelContainer.innerHTML = ACAD_LEVELS.map(lv => {
-        const count = lv === "全部學制" ? state.academic.length : state.academic.filter(a => a.category === lv).length;
-        const active = state.acadLevel === lv;
-        return `
-          <button type="button" data-level="${escapeHtml(lv)}"
-            class="acad-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border ${
-              active ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-indigo-50 hover:text-indigo-700"
-            }">
-            <span>${escapeHtml(lv)}</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[11px] ${active ? "bg-white/20 text-white" : "bg-stone-200 text-stone-600"}">${count}</span>
-          </button>
-        `;
-      }).join("");
-      levelContainer.querySelectorAll(".acad-tab").forEach(btn => {
-        btn.addEventListener("click", () => { state.acadLevel = btn.dataset.level; renderAll(); });
+    function getAcademicMatchingOtherFilters() {
+      const q = state.acadSearch.trim().toLowerCase();
+      return state.academic.filter(a => {
+        if (state.acadMonth !== "ALL" && a.month !== state.acadMonth) return false;
+        if (state.acadCity !== "ALL" && a.city !== state.acadCity) return false;
+        if (state.acadSavedOnly && !state.savedIds.has(a.id)) return false;
+        if (state.acadTrack === "在職友善" && !a.workingFriendly) return false;
+        if (state.acadTrack === "國立校院" && !a.organizer.includes("國立")) return false;
+        if (state.acadTrack === "報名中／即將開始" && !(a.status === "報名中" || a.status === "即將開始")) return false;
+        if (q) {
+          const hay = [a.title, a.organizer, a.city, a.district, a.category, a.funding, a.summary, ...(a.tags || [])].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
+    }
+
+    function renderAcademicSection() {
+      const baseForLevels = getAcademicMatchingOtherFilters();
+      const levelCounts = {};
+      ACAD_LEVELS.forEach(lv => {
+        levelCounts[lv] = lv === "全部學制" ? baseForLevels.length : baseForLevels.filter(a => a.category === lv).length;
+      });
+
+      const levelSelect = document.getElementById("acadLevelSelect");
+      if (levelSelect) {
+        levelSelect.innerHTML = ACAD_LEVELS.map(lv => {
+          const label = lv === "全部學制" ? `全部學制類型（${levelCounts[lv]} 筆）` : `${lv}（${levelCounts[lv]} 筆）`;
+          return `<option value="${escapeHtml(lv)}"${state.acadLevel === lv ? " selected" : ""}>${escapeHtml(label)}</option>`;
+        }).join("");
+        levelSelect.value = state.acadLevel;
+      }
+
+      const levelContainer = document.getElementById("acadLevelTabs");
+      if (levelContainer) {
+        levelContainer.innerHTML = ACAD_LEVELS.map(lv => {
+          const count = levelCounts[lv];
+          const active = state.acadLevel === lv;
+          return `
+            <button type="button" data-level="${escapeHtml(lv)}"
+              class="acad-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border ${
+                active ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-indigo-50 hover:text-indigo-700"
+              }">
+              <span>${escapeHtml(lv)}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[11px] ${active ? "bg-white/20 text-white" : "bg-stone-200 text-stone-600"}">${count}</span>
+            </button>
+          `;
+        }).join("");
+        levelContainer.querySelectorAll(".acad-tab").forEach(btn => {
+          btn.addEventListener("click", () => { state.acadLevel = btn.dataset.level; renderAll(); });
+        });
+      }
 
       const trackContainer = document.getElementById("acadTrackPills");
       trackContainer.innerHTML = ACAD_TRACKS.map(tr => {
@@ -3425,20 +3433,14 @@
       });
 
       const filtered = getFilteredAcademic();
-      document.getElementById("acadKpiTotal").textContent = filtered.length;
-      document.getElementById("acadKpiMaster").textContent = filtered.filter(a => a.category === "研究所／碩專班").length;
-      document.getElementById("acadKpiWorking").textContent = filtered.filter(a => a.workingFriendly).length;
-      const akM = document.getElementById("acadKpiCardMaster");
-      const akW = document.getElementById("acadKpiCardWorking");
-      const akS = document.getElementById("acadKpiCardSaved");
-      if (akM) akM.classList.toggle("ring-2", state.acadLevel === "研究所／碩專班");
-      if (akM) akM.classList.toggle("ring-violet-500", state.acadLevel === "研究所／碩專班");
-      if (akW) akW.classList.toggle("ring-2", state.acadTrack === "在職友善");
-      if (akW) akW.classList.toggle("ring-emerald-500", state.acadTrack === "在職友善");
-      if (akS) akS.classList.toggle("ring-2", state.acadSavedOnly);
-      if (akS) akS.classList.toggle("ring-rose-500", state.acadSavedOnly);
-      document.getElementById("acadKpiSaved").textContent = state.savedIds.size;
-      document.getElementById("acadResultSummary").textContent = `顯示 ${filtered.length} 筆正規長照學歷／學分班資訊（共收錄 ${state.academic.length} 筆）`;
+      const workingCount = filtered.filter(a => a.workingFriendly).length;
+      const acadSummaryEl = document.getElementById("acadResultSummary");
+      if (acadSummaryEl) {
+        const workTag = workingCount > 0
+          ? ` <span class="inline-flex items-center px-2 py-0.5 ml-1.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">含在職友善 ${workingCount} 筆</span>`
+          : "";
+        acadSummaryEl.innerHTML = `共找到 <strong class="text-stone-900 text-sm sm:text-base">${filtered.length}</strong> 筆校系／學分班${workTag}`;
+      }
 
       const btnCard = document.getElementById("btnAcadViewCard");
       const btnComp = document.getElementById("btnAcadViewCompact");
@@ -3453,6 +3455,8 @@
       btnSaved.className = state.acadSavedOnly
         ? "px-3 py-1.5 rounded-lg border border-rose-400 bg-rose-50 text-xs font-bold text-rose-700 flex items-center gap-1.5 transition"
         : "px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 flex items-center gap-1.5 transition";
+      const btnAcadSavedSpan = btnSaved.querySelector("span");
+      if (btnAcadSavedSpan) btnAcadSavedSpan.textContent = `只看收藏 (${state.savedIds.size})`;
 
       const container = document.getElementById("academicContainer");
       if (state.acadView === "compact") {
@@ -3742,6 +3746,12 @@
       state.acadSavedOnly = !state.acadSavedOnly;
       renderAll();
     });
+
+    // 手機版類型／學制下拉選單事件
+    const catSelectEl = document.getElementById("categorySelect");
+    if (catSelectEl) catSelectEl.addEventListener("change", (e) => { state.category = e.target.value; renderAll(); });
+    const acadLevelSelectEl = document.getElementById("acadLevelSelect");
+    if (acadLevelSelectEl) acadLevelSelectEl.addEventListener("change", (e) => { state.acadLevel = e.target.value; renderAll(); });
 
     // 分區二控制事件
     document.getElementById("acadSearchInput").addEventListener("input", (e) => {
@@ -4645,6 +4655,26 @@
           }
         });
       }
+    })();
+
+
+    // ── Floating Back-to-Top Button ──
+    (function initBackToTop() {
+      const btn = document.getElementById("btnBackToTop");
+      if (!btn) return;
+      const toggleVisibility = () => {
+        if (window.scrollY > 300) {
+          btn.classList.remove("hidden");
+        } else {
+          btn.classList.add("hidden");
+        }
+      };
+      window.addEventListener("scroll", toggleVisibility, { passive: true });
+      btn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      toggleVisibility();
+      if (window.lucide) window.lucide.createIcons();
     })();
 
   </script>
