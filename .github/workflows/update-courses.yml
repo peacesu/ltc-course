@@ -1,10 +1,21 @@
-name: Update LTC Courses Dashboard
+name: Update LTC Courses Multi-Agent Pipeline
 
 on:
   schedule:
     # 每週一、四 06:00 Asia/Taipei (UTC 22:00 週日與週三)
     - cron: '0 22 * * 0,3'
   workflow_dispatch:
+    inputs:
+      skip_fetch:
+        description: '僅執行多代理人去重／過期清理與 QA（不重新抓課）'
+        required: false
+        default: 'false'
+        type: boolean
+      check_links:
+        description: '啟用 Agent 3 官方簡章連結存活巡檢'
+        required: false
+        default: 'true'
+        type: boolean
 
 permissions:
   contents: write
@@ -21,25 +32,32 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Fetch latest Taiwan LTC courses
+      - name: Agent 1 (Scout) - Fetch latest Taiwan LTC courses
+        if: ${{ inputs.skip_fetch != true }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python3 scripts/fetch_sources.py
 
-      - name: Run QA gate & circuit breaker
-        run: python3 scripts/merge_and_qa.py
+      - name: Agents 2-4 (Normalizer / Dedup / Lifecycle / Auditor)
+        run: |
+          if [ "${{ inputs.check_links }}" = "false" ]; then
+            python3 scripts/run_agents_pipeline.py
+          else
+            python3 scripts/run_agents_pipeline.py --check-links
+          fi
 
-      - name: Fetch & summarize curated YouTube LTC videos
+      - name: Agent 1 (Scout-Video) - Fetch & summarize curated YouTube LTC videos
+        if: ${{ inputs.skip_fetch != true }}
         continue-on-error: true
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python3 scripts/fetch_videos.py
 
-      - name: Generate weekly LINE/newsletter digest
+      - name: Agent 5 (Curator) - Generate weekly LINE/newsletter digest
         run: python3 scripts/export_weekly_digest.py
 
-      - name: Commit and push updated data
+      - name: Commit and push updated data & agent reports
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -47,6 +65,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore(data): automated LTC courses & videos update"
+            git commit -m "chore(agents): multi-agent LTC courses & reports update"
             git push
           fi
