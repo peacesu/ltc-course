@@ -2387,6 +2387,10 @@
         fbState.auth.onAuthStateChanged(async (user) => {
           const formalUser = (user && !user.isAnonymous) ? user : null;
           fbState.user = formalUser;
+          if (!formalUser && LINE_LIFF_ID && IN_LINE_APP && !fbState.liffAutoTried) {
+            fbState.liffAutoTried = true;
+            initLiffOnce().then(L => { if (L.isInClient() || L.isLoggedIn()) return signInLineViaLiff().then(r => { if (r === true) showToast("已透過 LINE 登入，雲端同步已啟用"); }); }).catch(e => console.warn("LIFF auto sign-in:", e));
+          }
           updateAuthUI();
           if (formalUser) {
             await loadUserCloudData(formalUser.uid);
@@ -2400,9 +2404,57 @@
       }
     }
 
+    // ===== 【請保留】LINE 登入（手機）：在 LINE App 裡開網站並自動登入，避免「missing initial state」 =====
+    // ⚠️ 更新 index.html 時一定要保留這整段與 LINE 登入按鈕裡呼叫它的部分。
+    // 手機瀏覽器若直接用 Firebase signInWithPopup／signInWithRedirect 做 LINE 登入，LINE App 按完同意常開在新分頁，
+    // 找不到出發時的狀態（missing initial state）而失敗。正確做法：
+    //   手機瀏覽器 → 叫起 LINE App 開本站（LIFF）；在 LINE 裡 → liff.getIDToken() → signInWithCredential；電腦 → 才用彈窗。
+    const LINE_LIFF_ID = (window.ENJOY_LIFF_ID || "").trim();   // 由 firebase-config.js 帶入
+    const UA_ = navigator.userAgent || "";
+    const IN_LINE_APP = /\bLine\//i.test(UA_);
+    const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(UA_);
+    let liffReady = null, liffAutoTried = false;
+    function loadScriptOnce(src) {
+      return new Promise((ok, no) => {
+        if (document.querySelector(`script[src="${src}"]`)) return ok();
+        const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el);
+      });
+    }
+    function initLiffOnce() {
+      if (!liffReady) liffReady = (async () => {
+        await loadScriptOnce("https://static.line-scdn.net/liff/edge/2/sdk.js");
+        await window.liff.init({ liffId: LINE_LIFF_ID });
+        return window.liff;
+      })();
+      return liffReady;
+    }
+    function openSiteInLineApp() {
+      const web = "https://liff.line.me/" + LINE_LIFF_ID;
+      if (/Android/i.test(UA_)) location.href = "intent://app/" + LINE_LIFF_ID + "#Intent;scheme=line;package=jp.naver.line.android;S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
+      else { location.href = "line://app/" + LINE_LIFF_ID; setTimeout(() => { if (!document.hidden) location.href = web; }, 1800); }
+    }
+    async function signInLineViaLiff() {
+      const L = await initLiffOnce();
+      if (!L.isLoggedIn()) { L.login({ redirectUri: location.href.split("#")[0] }); return "redirect"; }
+      const idToken = L.getIDToken();
+      if (!idToken) return false;
+      await fbState.auth.signInWithCredential(new firebase.auth.OAuthProvider("oidc.line").credential({ idToken }));
+      return true;
+    }
+
     async function signInWithLine() {
       if (!fbState.enabled || !fbState.auth) {
         openAuthModal();
+        return;
+      }
+      // 【請保留】手機 LINE 登入走 LIFF，不要改回 signInWithPopup／signInWithRedirect
+      if (LINE_LIFF_ID && (IN_LINE_APP || IS_MOBILE)) {
+        if (!IN_LINE_APP) { showToast("正在打開 LINE…課程會在 LINE 裡開啟並自動登入"); openSiteInLineApp(); return; }
+        try {
+          const r = await signInLineViaLiff();
+          if (r === true) { closeAuthModal(); showToast("已透過 LINE 登入，雲端同步已啟用"); }
+          else if (r === false) showToast("LINE 沒有提供登入憑證，請稍後再試一次");
+        } catch (err) { console.warn("LIFF sign-in error:", err); showToast("LINE 登入未完成，請稍後再試一次"); }
         return;
       }
       const provider = new firebase.auth.OAuthProvider("oidc.line");
