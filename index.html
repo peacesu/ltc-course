@@ -1372,21 +1372,22 @@
     </div>
   </div>
 
-  <!-- 會員帳號與雲端同步 Modal -->
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-stone-200 overflow-hidden">
-      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-xl bg-[#ECFEFF] text-[#0E7490] inline-flex items-center justify-center">
-            <i data-lucide="user-circle-2" class="w-5 h-5"></i>
-          </span>
-          <h3 class="font-extrabold text-stone-900 text-base">銀家會員帳號</h3>
+  <!-- 銀家 EnJoy 通行證與雲端同步 Modal -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-stone-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between gap-3 shrink-0 bg-gradient-to-r from-[#ECFEFF]/70 via-white to-white">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-[#0E7490] text-white font-black text-base inline-flex items-center justify-center shadow-xs shrink-0">銀</span>
+          <div class="min-w-0">
+            <h3 class="font-extrabold text-stone-900 text-base leading-tight">銀家 EnJoy 通行證</h3>
+            <p class="text-[11px] sm:text-xs text-stone-500 mt-0.5 truncate">日報・地圖・課程・小鎮 帳號互通｜查詢 100% 免費</p>
+          </div>
         </div>
-        <button id="btnCloseAuthModal" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500" aria-label="關閉">
+        <button id="btnCloseAuthModal" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500 shrink-0" aria-label="關閉">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div id="authModalBody" class="p-5 space-y-4 text-sm text-stone-700"></div>
+      <div id="authModalBody" class="p-5 space-y-4 text-sm text-stone-700 overflow-y-auto"></div>
     </div>
   </div>
 
@@ -2176,7 +2177,10 @@
       viewedSession: new Set(),
       statsMap: {},
       reviewsCache: {},
-      calcSyncTimer: null
+      calcSyncTimer: null,
+      lastSyncedAt: "",
+      passportTab: "course",
+      crossSiteCloud: { mapItems: [], newsItems: [] }
     };
 
     // 載入本機快取（離線或尚未貼上 Firebase 設定時亦可正常運作）
@@ -2383,11 +2387,6 @@
         fbState.auth.onAuthStateChanged(async (user) => {
           const formalUser = (user && !user.isAnonymous) ? user : null;
           fbState.user = formalUser;
-          // 從 LINE（LIFF 網址）打開本站、還沒登入：自動用 LINE 登入，長輩不用再按一次
-          if (!formalUser && LINE_LIFF_ID && IN_LINE_APP && !fbState.liffAutoTried) {
-            fbState.liffAutoTried = true;
-            initLiffOnce().then(L => { if (L.isInClient() || L.isLoggedIn()) return signInLineViaLiff().then(r => { if (r === true) showToast("已透過 LINE 登入，雲端同步已啟用"); }); }).catch(e => console.warn("LIFF auto sign-in:", e));
-          }
           updateAuthUI();
           if (formalUser) {
             await loadUserCloudData(formalUser.uid);
@@ -2401,59 +2400,9 @@
       }
     }
 
-    // ===== LINE 登入（手機）：在 LINE App 裡開網站並自動登入，避免「missing initial state」 =====
-    // 手機瀏覽器用 Firebase 彈窗／轉址做 LINE 登入時，LINE App 按完同意常開在新分頁，找不到出發時的狀態而失敗。
-    // 做法同銀家樂活小鎮：手機瀏覽器 → 叫起 LINE App 開本站（LIFF）；在 LINE 裡 → 用 LIFF 拿 ID token 登入 Firebase；電腦 → 維持彈窗。
-    const LINE_LIFF_ID = (window.ENJOY_LIFF_ID || "").trim();
-    const UA_ = navigator.userAgent || "";
-    const IN_LINE_APP = /\bLine\//i.test(UA_);
-    const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(UA_);
-    function loadScriptOnce(src) {
-      return new Promise((ok, no) => {
-        if (document.querySelector(`script[src="${src}"]`)) return ok();
-        const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el);
-      });
-    }
-    let liffReady = null;
-    function initLiffOnce() {
-      if (!liffReady) liffReady = (async () => {
-        await loadScriptOnce("https://static.line-scdn.net/liff/edge/2/sdk.js");
-        await window.liff.init({ liffId: LINE_LIFF_ID });
-        return window.liff;
-      })();
-      return liffReady;
-    }
-    function openSiteInLineApp() {
-      const web = "https://liff.line.me/" + LINE_LIFF_ID;
-      if (/Android/i.test(UA_)) location.href = "intent://app/" + LINE_LIFF_ID + "#Intent;scheme=line;package=jp.naver.line.android;S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
-      else { location.href = "line://app/" + LINE_LIFF_ID; setTimeout(() => { if (!document.hidden) location.href = web; }, 1800); }
-    }
-    // 回傳 true＝已登入；"redirect"＝正在跳去 LINE 授權；false＝拿不到憑證
-    async function signInLineViaLiff() {
-      const L = await initLiffOnce();
-      if (!L.isLoggedIn()) { L.login({ redirectUri: location.href.split("#")[0] }); return "redirect"; }
-      const idToken = L.getIDToken();
-      if (!idToken) return false;
-      const cred = new firebase.auth.OAuthProvider("oidc.line").credential({ idToken });
-      await fbState.auth.signInWithCredential(cred);
-      return true;
-    }
-
     async function signInWithLine() {
       if (!fbState.enabled || !fbState.auth) {
         openAuthModal();
-        return;
-      }
-      if (LINE_LIFF_ID && (IN_LINE_APP || IS_MOBILE)) {
-        if (!IN_LINE_APP) { showToast("正在打開 LINE…課程會在 LINE 裡開啟並自動登入"); openSiteInLineApp(); return; }
-        try {
-          const r = await signInLineViaLiff();
-          if (r === true) { closeAuthModal(); showToast("已透過 LINE 登入，雲端同步已啟用"); }
-          else if (r === false) showToast("LINE 沒有提供登入憑證，請稍後再試一次");
-        } catch (err) {
-          console.warn("LIFF sign-in error:", err);
-          showToast("LINE 登入未完成，請稍後再試一次");
-        }
         return;
       }
       const provider = new firebase.auth.OAuthProvider("oidc.line");
@@ -2505,14 +2454,67 @@
       showToast("已登出銀家會員帳號");
     }
 
+    function formatSyncTime(d) {
+      const dt = d || new Date();
+      const h = dt.getHours();
+      const m = String(dt.getMinutes()).padStart(2, "0");
+      const period = h < 12 ? "上午" : "下午";
+      const h12 = String(h % 12 || 12).padStart(2, "0");
+      return `${period}${h12}:${m}`;
+    }
+
+    function getSavedCreditTotal() {
+      try {
+        const c = JSON.parse(localStorage.getItem(CALC_STORAGE_KEY) || "{}");
+        const sum = (Number(c.pro) || 0) + (Number(c.law) || 0) + (Number(c.ethics) || 0) + (Number(c.quality) || 0)
+          + (Number(c.fire) || 0) + (Number(c.infection) || 0) + (Number(c.gender) || 0) + (Number(c.culture) || 0)
+          + (Number(c.total) || 0);
+        if (sum > 0) return sum;
+        return Object.values(c).reduce((acc, v) => acc + (typeof v === "number" && Number.isFinite(v) ? v : (typeof v === "string" && /^\d+(\.\d+)?$/.test(v) ? Number(v) : 0)), 0);
+      } catch (e) { return 0; }
+    }
+
+    function resolveSavedCourseItems() {
+      const list = [];
+      const allCourses = Array.isArray(state.courses) ? state.courses : [];
+      const allAcademic = Array.isArray(state.academic) ? state.academic : [];
+      const allVideos = Array.isArray(state.videos) ? state.videos : [];
+      state.savedIds.forEach(id => {
+        const c = allCourses.find(x => x.id === id);
+        if (c) { list.push({ id, title: c.title, sub: c.org || c.county || "職訓・積分", kind: "course", url: c.url || "" }); return; }
+        const a = allAcademic.find(x => x.id === id);
+        if (a) { list.push({ id, title: `${a.school || ""} ${a.dept || a.title || ""}`.trim(), sub: a.degree || "正規學歷", kind: "academic", url: a.url || "" }); return; }
+        const v = allVideos.find(x => x.id === id);
+        if (v) { list.push({ id, title: v.title, sub: v.channel || "精選影音", kind: "video", url: v.url || "" }); return; }
+      });
+      return list;
+    }
+
+    function normalizeCrossSiteList(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw.map(item => {
+        if (typeof item === "string") return { id: item, title: item, url: "" };
+        if (item && typeof item === "object") {
+          return {
+            id: item.id || item.url || "",
+            title: item.title || item.name || item.institutionName || item.id || "已收藏項目",
+            sub: item.county || item.category || item.source || item.date || "",
+            url: item.url || item.link || ""
+          };
+        }
+        return null;
+      }).filter(Boolean);
+    }
+
     async function loadUserCloudData(uid) {
       if (!fbState.enabled || !fbState.db || !uid) return;
       try {
         const doc = await fbState.db.collection("users").doc(uid).get();
         if (doc.exists) {
           const data = doc.data() || {};
-          if (Array.isArray(data.savedIds)) {
-            data.savedIds.forEach(id => state.savedIds.add(id));
+          const savedFromCourse = Array.isArray(data.savedIds) ? data.savedIds : (Array.isArray(data.courseData?.savedIds) ? data.courseData.savedIds : []);
+          if (savedFromCourse.length) {
+            savedFromCourse.forEach(id => state.savedIds.add(id));
             persistSaved();
           }
           if (Array.isArray(data.helpfulIds)) {
@@ -2524,25 +2526,51 @@
             if (typeof loadCalcInputs === "function") loadCalcInputs();
             if (typeof updateCreditCalc === "function") updateCreditCalc();
           }
+          // 讀取跨站收藏（長照地圖 mapData 與長照日報 newsData）
+          const mapRaw = data.mapData?.savedItems || data.mapData?.favorites || data.mapData?.savedIds || data.mapFavorites || [];
+          const newsRaw = data.newsData?.savedItems || data.newsData?.bookmarks || data.newsData?.savedIds || data.newsBookmarks || [];
+          fbState.crossSiteCloud = {
+            mapItems: normalizeCrossSiteList(mapRaw),
+            newsItems: normalizeCrossSiteList(newsRaw)
+          };
+          fbState.lastSyncedAt = formatSyncTime();
           renderAll();
         }
         // 回寫合併後的本機資料至雲端
-        syncUserCloudData();
+        await syncUserCloudData();
       } catch (e) {}
     }
 
-    function syncUserCloudData() {
+    async function syncUserCloudData(showNotify) {
       if (!fbState.enabled || !fbState.db || !fbState.user) return;
       try {
         const calcRaw = JSON.parse(localStorage.getItem(CALC_STORAGE_KEY) || "{}");
-        fbState.db.collection("users").doc(fbState.user.uid).set({
+        const savedSummary = resolveSavedCourseItems().slice(0, 30).map(x => ({
+          id: x.id, title: x.title, sub: x.sub, kind: x.kind, url: x.url
+        }));
+        await fbState.db.collection("users").doc(fbState.user.uid).set({
           displayName: fbState.user.displayName || "",
           savedIds: [...state.savedIds],
           helpfulIds: [...fbState.helpfulIds],
           creditCalc: calcRaw,
+          courseData: {
+            savedIds: [...state.savedIds],
+            savedItems: savedSummary,
+            creditTotal: getSavedCreditTotal(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          },
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true }).catch(() => {});
-      } catch (e) {}
+        }, { merge: true });
+        fbState.lastSyncedAt = formatSyncTime();
+        if (showNotify) {
+          showToast("雲端資料已同步完成");
+          if (!document.getElementById("authModal")?.classList.contains("hidden")) {
+            openAuthModal();
+          }
+        }
+      } catch (e) {
+        if (showNotify) showToast("同步未完成，請稍後再試");
+      }
     }
 
     function scheduleCloudCalcSync(data) {
@@ -2620,22 +2648,165 @@
           <p class="text-xs text-stone-500">未設定前，您的「收藏」與「👍 實用」仍會自動保存在目前裝置瀏覽器中。</p>
         `;
       } else if (fbState.user) {
+        const providerShort = getAuthProviderLabel(fbState.user).replace("帳號登入", "登入");
+        const subIdentity = fbState.user.email ? `${providerShort} · ${fbState.user.email}` : providerShort;
+        const syncLabel = fbState.lastSyncedAt ? `雲端已同步（${fbState.lastSyncedAt}）` : "雲端已連線";
+        const courseSavedList = resolveSavedCourseItems();
+        const mapSavedList = fbState.crossSiteCloud.mapItems || [];
+        const newsSavedList = fbState.crossSiteCloud.newsItems || [];
+        const creditTotal = getSavedCreditTotal();
+        const activeTab = fbState.passportTab || "course";
+
+        const renderPassportTabContent = () => {
+          if (activeTab === "course") {
+            if (!courseSavedList.length) {
+              return `<div class="py-5 px-3 text-center text-xs text-stone-500 bg-stone-50 rounded-xl border border-dashed border-stone-200">
+                尚無收藏課程或影音，點擊卡片上的 <strong>🔖 收藏</strong> 即可跨裝置同步。
+              </div>`;
+            }
+            return `<div class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">${courseSavedList.slice(0, 15).map(item => `
+              <button type="button" data-passport-open-kind="${escapeHtml(item.kind)}" data-passport-open-id="${escapeHtml(item.id)}" class="w-full text-left px-3 py-2 rounded-xl bg-white hover:bg-[#ECFEFF] border border-stone-200 hover:border-[#67E8F9] flex items-center justify-between gap-2 transition">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-stone-800 truncate">${escapeHtml(item.title)}</div>
+                  <div class="text-[11px] text-stone-500 truncate">${escapeHtml(item.sub)}</div>
+                </div>
+                <span class="text-[11px] font-bold text-[#0E7490] shrink-0">查看 →</span>
+              </button>`).join("")}</div>`;
+          }
+          if (activeTab === "map") {
+            if (!mapSavedList.length) {
+              return `<div class="py-5 px-3 text-center text-xs text-stone-500 bg-stone-50 rounded-xl border border-dashed border-stone-200 space-y-2">
+                <div>尚無收藏機構或養生村。</div>
+                <a href="https://map.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold hover:bg-emerald-100 transition">前往長照地圖探索 ↗</a>
+              </div>`;
+            }
+            return `<div class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">${mapSavedList.slice(0, 15).map(item => `
+              <a href="${escapeHtml(item.url || "https://map.enjoycare.tw/")}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-stone-200 hover:border-emerald-200 flex items-center justify-between gap-2 transition">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-stone-800 truncate">${escapeHtml(item.title)}</div>
+                  ${item.sub ? `<div class="text-[11px] text-stone-500 truncate">${escapeHtml(item.sub)}</div>` : ""}
+                </div>
+                <span class="text-[11px] font-bold text-emerald-700 shrink-0">開啟 ↗</span>
+              </a>`).join("")}</div>`;
+          }
+          if (!newsSavedList.length) {
+            return `<div class="py-5 px-3 text-center text-xs text-stone-500 bg-stone-50 rounded-xl border border-dashed border-stone-200 space-y-2">
+              <div>尚無收藏長照新聞，可至長照日報點擊文章書籤加入剪報夾。</div>
+              <a href="https://news.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-orange-700 font-bold hover:bg-orange-100 transition">前往長照日報瀏覽 ↗</a>
+            </div>`;
+          }
+          return `<div class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">${newsSavedList.slice(0, 15).map(item => `
+            <a href="${escapeHtml(item.url || "https://news.enjoycare.tw/")}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white hover:bg-orange-50 border border-stone-200 hover:border-orange-200 flex items-center justify-between gap-2 transition">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-stone-800 truncate">${escapeHtml(item.title)}</div>
+                ${item.sub ? `<div class="text-[11px] text-stone-500 truncate">${escapeHtml(item.sub)}</div>` : ""}
+              </div>
+              <span class="text-[11px] font-bold text-orange-700 shrink-0">閱讀 ↗</span>
+            </a>`).join("")}</div>`;
+        };
+
         body.innerHTML = `
-          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-[#ECFEFF] border border-[#A5F3FC]">
-            ${fbState.user.photoURL ? `<img src="${escapeHtml(fbState.user.photoURL)}" alt="" referrerpolicy="no-referrer" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow-xs" />` : `<div class="w-11 h-11 rounded-full bg-[#0E7490] text-white font-black flex items-center justify-center">${escapeHtml((fbState.user.displayName || "U")[0])}</div>`}
-            <div class="min-w-0">
-              <div class="font-extrabold text-stone-900 truncate">${escapeHtml(fbState.user.displayName || "銀家會員")}</div>
-              <div class="text-xs text-stone-500 truncate">${escapeHtml(fbState.user.email || getAuthProviderLabel(fbState.user))}</div>
+          <!-- 個人身分卡 -->
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#ECFEFF]/80 border border-[#A5F3FC]">
+            <div class="flex items-center gap-3 min-w-0">
+              ${fbState.user.photoURL ? `<img src="${escapeHtml(fbState.user.photoURL)}" alt="" referrerpolicy="no-referrer" class="w-12 h-12 rounded-full object-cover border-2 border-white shadow-xs shrink-0" />` : `<div class="w-12 h-12 rounded-full bg-[#0E7490] text-white font-black text-base flex items-center justify-center shrink-0">${escapeHtml((fbState.user.displayName || "銀")[0])}</div>`}
+              <div class="min-w-0">
+                <div class="font-extrabold text-stone-900 truncate">${escapeHtml(fbState.user.displayName || "銀家會員")}</div>
+                <div class="text-xs text-stone-600 truncate">${escapeHtml(subIdentity)}</div>
+                <div class="text-[11px] font-bold text-emerald-700 flex items-center gap-1.5 mt-0.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                  <span>${escapeHtml(syncLabel)}</span>
+                </div>
+              </div>
+            </div>
+            <button id="btnManualCloudSync" type="button" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white hover:bg-stone-50 border border-[#A5F3FC] text-[#0E7490] text-xs font-bold shadow-2xs transition">立即同步</button>
+          </div>
+
+          <!-- 本站個人儀表板 KPI -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <button id="btnPassportJumpSaved" type="button" class="p-3 rounded-xl bg-stone-50 hover:bg-rose-50/70 border border-stone-200 hover:border-rose-200 text-center transition">
+              <div class="text-xl font-black text-rose-600 leading-tight">${state.savedIds.size}</div>
+              <div class="text-[11px] font-semibold text-stone-600 mt-0.5">收藏項目</div>
+            </button>
+            <button id="btnPassportJumpCalc" type="button" class="p-3 rounded-xl bg-stone-50 hover:bg-[#ECFEFF] border border-stone-200 hover:border-[#67E8F9] text-center transition">
+              <div class="text-xl font-black text-[#0E7490] leading-tight">${creditTotal}<span class="text-xs font-bold text-stone-400">/120</span></div>
+              <div class="text-[11px] font-semibold text-stone-600 mt-0.5">換證積分</div>
+            </button>
+            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-center">
+              <div class="text-xl font-black text-amber-600 leading-tight">${fbState.helpfulIds.size}</div>
+              <div class="text-[11px] font-semibold text-stone-600 mt-0.5">實用推薦</div>
             </div>
           </div>
-          <ul class="space-y-1.5 text-xs text-stone-600">
-            <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> 雲端同步收藏清單（目前共 ${state.savedIds.size} 筆）</li>
-            <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> 120 點換證缺口試算進度自動雲端保存</li>
-            <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> 可於「影音・公開課」撰寫與修改星等評價</li>
-          </ul>
-          <button id="btnConfirmSignOut" type="button" class="w-full py-2.5 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-700 text-xs font-bold transition">登出帳號</button>
+
+          <!-- 跨站三合一收藏預覽 -->
+          <div class="space-y-2.5">
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-stone-100 text-xs font-bold">
+              <button type="button" data-passport-tab="course" class="py-1.5 rounded-lg transition ${activeTab === "course" ? "bg-white text-[#0E7490] shadow-xs" : "text-stone-600 hover:text-stone-900"}">收藏課程 ${courseSavedList.length}</button>
+              <button type="button" data-passport-tab="map" class="py-1.5 rounded-lg transition ${activeTab === "map" ? "bg-white text-emerald-700 shadow-xs" : "text-stone-600 hover:text-stone-900"}">收藏機構 ${mapSavedList.length}</button>
+              <button type="button" data-passport-tab="news" class="py-1.5 rounded-lg transition ${activeTab === "news" ? "bg-white text-orange-700 shadow-xs" : "text-stone-600 hover:text-stone-900"}">收藏新聞 ${newsSavedList.length}</button>
+            </div>
+            ${renderPassportTabContent()}
+          </div>
+
+          <!-- 跨站快速切換 ＋ 右下角低調登出 -->
+          <div class="pt-3 border-t border-stone-100 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-stone-500">快速前往銀家其他服務：</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <a href="https://news.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 text-xs font-bold transition">長照日報 ↗</a>
+                <a href="https://map.enjoycare.tw/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition">長照地圖 ↗</a>
+                <a href="https://peacesu.github.io/casual-mj/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition">樂活小鎮 ↗</a>
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button id="btnConfirmSignOut" type="button" class="text-xs font-semibold text-stone-400 hover:text-rose-600 underline underline-offset-2 transition">登出銀家帳號</button>
+            </div>
+          </div>
         `;
         setTimeout(() => {
+          document.getElementById("btnManualCloudSync")?.addEventListener("click", async () => {
+            await loadUserCloudData(fbState.user.uid);
+            await syncUserCloudData(true);
+          });
+          document.getElementById("btnPassportJumpSaved")?.addEventListener("click", () => {
+            closeAuthModal();
+            if (state.portal === "training") {
+              state.savedOnly = true;
+              renderAll();
+            } else if (state.portal === "academic") {
+              state.acadSavedOnly = true;
+              renderAll();
+            } else {
+              switchPortal("training");
+              state.savedOnly = true;
+              renderAll();
+            }
+          });
+          document.getElementById("btnPassportJumpCalc")?.addEventListener("click", () => {
+            closeAuthModal();
+            switchPortal("training");
+            document.getElementById("creditCalcCard")?.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+          body.querySelectorAll("[data-passport-tab]").forEach(tabBtn => {
+            tabBtn.addEventListener("click", () => {
+              fbState.passportTab = tabBtn.dataset.passportTab;
+              openAuthModal();
+            });
+          });
+          body.querySelectorAll("[data-passport-open-id]").forEach(openBtn => {
+            openBtn.addEventListener("click", () => {
+              const kind = openBtn.dataset.passportOpenKind;
+              const id = openBtn.dataset.passportOpenId;
+              closeAuthModal();
+              if (kind === "video" && typeof openVideoModal === "function") {
+                switchPortal("videos");
+                openVideoModal(id);
+              } else if (typeof openDetail === "function") {
+                switchPortal(kind === "academic" ? "academic" : "training");
+                openDetail(id, kind === "academic" ? "academic" : "training");
+              }
+            });
+          });
           document.getElementById("btnConfirmSignOut")?.addEventListener("click", signOutGoogle);
         }, 0);
       } else {
