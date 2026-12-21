@@ -1,0 +1,10 @@
+[
+  {
+    "checked_at": "2026-12-22T03:41:00+08:00",
+    "new_count": 129,
+    "merged_duplicates": 29,
+    "dropped_expired": 6,
+    "quarantined_count": 9,
+    "status": "PASS"
+  }
+]
