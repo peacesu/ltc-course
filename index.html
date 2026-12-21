@@ -92,7 +92,7 @@
       overflow: hidden;
     }
   </style>
-  <!-- Firebase v10 Compat SDK（Google 一鍵登入 ＋ 互動統計 ＋ Tab 4 學員評價） -->
+  <!-- Firebase v10 Compat SDK（LINE / Google 一鍵登入 ＋ 互動統計 ＋ Tab 4 學員評價） -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -660,14 +660,14 @@
               <span id="guideMemberBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">登入解鎖個人雲端存檔</span>
             </div>
             <p class="text-xs text-stone-600 leading-relaxed" id="guideMemberDesc">
-              所有 115 新制法規與資格路線皆免費公開瀏覽；使用 Google 一鍵登入即可<strong>雲端保存 120 點換證缺口進度</strong>、<strong>跨手機同步收藏清單</strong>，並在影音專區撰寫評價。
+              所有 115 新制法規與資格路線皆免費公開瀏覽；使用 LINE 或 Google 一鍵登入即可<strong>雲端保存 120 點換證缺口進度</strong>、<strong>跨手機同步收藏清單</strong>，並在影音專區撰寫評價。
             </p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button id="btnGuideLogin" type="button" class="px-3.5 py-2 rounded-xl bg-[#0E7490] hover:bg-[#155E75] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition">
             <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-            <span id="btnGuideLoginLabel">Google 一鍵登入解鎖</span>
+            <span id="btnGuideLoginLabel">LINE / Google 登入解鎖</span>
           </button>
         </div>
       </section>
@@ -2331,7 +2331,20 @@
       }
     }
 
-    // ==================== Firebase 初始化與 Google 一鍵登入 ====================
+    // ==================== Firebase 初始化與 LINE / Google 一鍵登入 ====================
+    function isInAppBrowser() {
+      const ua = navigator.userAgent || "";
+      return /\b(Line|FBAN|FBAV|Instagram)\b/i.test(ua);
+    }
+
+    function getAuthProviderLabel(user) {
+      if (!user || !Array.isArray(user.providerData)) return "銀家會員";
+      const ids = user.providerData.map(p => p && p.providerId).filter(Boolean);
+      if (ids.includes("oidc.line")) return "LINE 帳號登入";
+      if (ids.includes("google.com")) return "Google 帳號登入";
+      return "銀家會員";
+    }
+
     function initFirebaseV6() {
       const cfg = window.ENJOY_FIREBASE_CONFIG;
       if (!cfg || !cfg.apiKey || !cfg.projectId || typeof firebase === "undefined") {
@@ -2344,6 +2357,20 @@
         fbState.db = firebase.firestore();
         fbState.enabled = true;
 
+        // 處理 LINE / Google 重新導向登入回傳結果
+        fbState.auth.getRedirectResult().then(res => {
+          if (res && res.user && !res.user.isAnonymous) {
+            const label = getAuthProviderLabel(res.user);
+            showToast(`已透過 ${label.replace("帳號登入", "")} 登入，雲端同步已啟用`);
+          }
+        }).catch(err => {
+          if (err && err.code === "auth/account-exists-with-different-credential") {
+            showToast("此 Email 已綁定其他登入方式，請改用原帳號登入");
+          } else if (err && err.code && err.code !== "auth/popup-closed-by-user") {
+            console.warn("Redirect sign-in error:", err);
+          }
+        });
+
         // 一次載入所有公開互動統計
         fbState.db.collection("item_stats").get().then(snap => {
           snap.forEach(doc => {
@@ -2354,10 +2381,11 @@
         }).catch(() => {});
 
         fbState.auth.onAuthStateChanged(async (user) => {
-          fbState.user = user || null;
+          const formalUser = (user && !user.isAnonymous) ? user : null;
+          fbState.user = formalUser;
           updateAuthUI();
-          if (user) {
-            await loadUserCloudData(user.uid);
+          if (formalUser) {
+            await loadUserCloudData(formalUser.uid);
           }
           if (fbState.activeVideoId && !document.getElementById("videoModal").classList.contains("hidden")) {
             loadAndRenderVideoReviews(fbState.activeVideoId);
@@ -2368,22 +2396,49 @@
       }
     }
 
+    async function signInWithLine() {
+      if (!fbState.enabled || !fbState.auth) {
+        openAuthModal();
+        return;
+      }
+      const provider = new firebase.auth.OAuthProvider("oidc.line");
+      try {
+        if (isInAppBrowser()) {
+          await fbState.auth.signInWithRedirect(provider);
+          return;
+        }
+        await fbState.auth.signInWithPopup(provider);
+        closeAuthModal();
+        showToast("已透過 LINE 登入，雲端同步已啟用");
+      } catch (err) {
+        if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+          fbState.auth.signInWithRedirect(provider);
+        } else if (err && err.code === "auth/account-exists-with-different-credential") {
+          showToast("此 Email 已綁定 Google 帳號，請改點 Google 登入");
+        } else if (err && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
+          showToast("LINE 登入未完成，請稍後再試一次");
+        }
+      }
+    }
+
     async function signInWithGoogle() {
       if (!fbState.enabled || !fbState.auth) {
         openAuthModal();
         return;
       }
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
       try {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: "select_account" });
         await fbState.auth.signInWithPopup(provider);
         closeAuthModal();
         showToast("已透過 Google 登入，雲端同步已啟用");
       } catch (err) {
         if (err && err.code === "auth/popup-blocked") {
-          fbState.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
-        } else if (err && err.code !== "auth/popup-closed-by-user") {
-          showToast("登入未完成，請確認未使用 LINE 內建瀏覽器並再試一次");
+          fbState.auth.signInWithRedirect(provider);
+        } else if (err && err.code === "auth/account-exists-with-different-credential") {
+          showToast("此 Email 已綁定 LINE 帳號，請改點 LINE 登入");
+        } else if (err && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
+          showToast("Google 登入未完成，若在 LINE 內建瀏覽器請改用 LINE 一鍵登入");
         }
       }
     }
@@ -2477,8 +2532,8 @@
           gBadge.textContent = "登入解鎖個人雲端存檔";
           gBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800";
         }
-        if (gDesc) gDesc.innerHTML = "所有 115 新制法規與資格路線皆免費公開瀏覽；使用 Google 一鍵登入即可<strong>雲端保存 120 點換證缺口進度</strong>、<strong>跨手機同步收藏清單</strong>，並在影音專區撰寫評價。";
-        if (gBtnLbl) gBtnLbl.textContent = "Google 一鍵登入解鎖";
+        if (gDesc) gDesc.innerHTML = "所有 115 新制法規與資格路線皆免費公開瀏覽；使用 LINE 或 Google 一鍵登入即可<strong>雲端保存 120 點換證缺口進度</strong>、<strong>跨手機同步收藏清單</strong>，並在影音專區撰寫評價。";
+        if (gBtnLbl) gBtnLbl.textContent = "LINE / Google 登入解鎖";
       }
     }
 
@@ -2489,7 +2544,7 @@
         body.innerHTML = `
           <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1.5">
             <div class="font-extrabold">⚙️ Firebase 尚未完成設定</div>
-            <p class="leading-relaxed">網站管理員請將 Firebase 專案設定碼貼入根目錄的 <code class="px-1 py-0.5 bg-amber-100 rounded">firebase-config.js</code>，即可立即啟用 Google 一鍵登入、跨裝置收藏同步與 Tab 4 學員評價。</p>
+            <p class="leading-relaxed">網站管理員請將 Firebase 專案設定碼貼入根目錄的 <code class="px-1 py-0.5 bg-amber-100 rounded">firebase-config.js</code>，即可立即啟用 LINE / Google 一鍵登入、跨裝置收藏同步與 Tab 4 學員評價。</p>
           </div>
           <p class="text-xs text-stone-500">未設定前，您的「收藏」與「👍 實用」仍會自動保存在目前裝置瀏覽器中。</p>
         `;
@@ -2499,7 +2554,7 @@
             ${fbState.user.photoURL ? `<img src="${escapeHtml(fbState.user.photoURL)}" alt="" class="w-11 h-11 rounded-full border-2 border-white shadow-xs" />` : `<div class="w-11 h-11 rounded-full bg-[#0E7490] text-white font-black flex items-center justify-center">${escapeHtml((fbState.user.displayName || "U")[0])}</div>`}
             <div class="min-w-0">
               <div class="font-extrabold text-stone-900 truncate">${escapeHtml(fbState.user.displayName || "銀家會員")}</div>
-              <div class="text-xs text-stone-500 truncate">${escapeHtml(fbState.user.email || "")}</div>
+              <div class="text-xs text-stone-500 truncate">${escapeHtml(fbState.user.email || getAuthProviderLabel(fbState.user))}</div>
             </div>
           </div>
           <ul class="space-y-1.5 text-xs text-stone-600">
@@ -2514,19 +2569,29 @@
         }, 0);
       } else {
         body.innerHTML = `
-          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">使用 Google 帳號一鍵登入（免記密碼），即可立即解鎖：</p>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">使用 LINE 或 Google 帳號一鍵登入（免記密碼），即可立即解鎖：</p>
           <ul class="space-y-1.5 text-xs text-stone-700 bg-stone-50 p-3.5 rounded-xl border border-stone-200">
             <li class="flex items-center gap-2"><span class="text-[#0E7490] font-bold">★</span> 在「影音・公開課」給星評分與分享學習心得</li>
             <li class="flex items-center gap-2"><span class="text-[#0E7490] font-bold">☁️</span> 120 點換證試算進度雲端保存，換手機免重填</li>
             <li class="flex items-center gap-2"><span class="text-[#0E7490] font-bold">🔖</span> 職訓、學歷與影片收藏清單跨裝置同步</li>
           </ul>
-          <button id="btnTriggerGoogleLogin" type="button" class="w-full py-2.5 rounded-xl bg-[#0E7490] hover:bg-[#155E75] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition">
-            <i data-lucide="log-in" class="w-4 h-4"></i>
-            <span>使用 Google 一鍵登入</span>
-          </button>
-          <p class="text-[11px] text-stone-400 text-center">若在 LINE 內建瀏覽器無法彈出視窗，請點右下角改用 Chrome / Safari 開啟。</p>
+          <div class="space-y-2.5">
+            <button id="btnTriggerLineLogin" type="button" class="w-full py-2.5 rounded-xl bg-[#06C755] hover:bg-[#05B34C] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
+              <span>使用 LINE 一鍵登入</span>
+            </button>
+            <button id="btnTriggerGoogleLogin" type="button" class="w-full py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 text-sm font-extrabold flex items-center justify-center gap-2 shadow-xs transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+              <span>使用 Google 一鍵登入</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-stone-500 text-center leading-relaxed bg-[#ECFEFF] border border-[#A5F3FC] rounded-lg px-2.5 py-1.5">
+            曾玩過「銀家樂活小鎮」？請用<strong>同一個 LINE 或 Google 帳號</strong>登入，會員身分自動互通。
+          </p>
+          <p class="text-[11px] text-stone-400 text-center">若在 LINE 內建瀏覽器使用 Google 登入受阻，建議改點上方「LINE 一鍵登入」。</p>
         `;
         setTimeout(() => {
+          document.getElementById("btnTriggerLineLogin")?.addEventListener("click", signInWithLine);
           document.getElementById("btnTriggerGoogleLogin")?.addEventListener("click", signInWithGoogle);
           lucide.createIcons();
         }, 0);
@@ -2576,10 +2641,10 @@
         ? `<div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
              <div class="text-xs text-stone-600">
                <div class="font-bold text-stone-800">看過這部教學嗎？留下星等與心得幫助其他照顧者</div>
-               <div class="text-[11px] text-stone-500 mt-0.5">需註冊／Google 一鍵登入才可評價（每人限評 1 則，防灌水）</div>
+               <div class="text-[11px] text-stone-500 mt-0.5">需使用 LINE 或 Google 一鍵登入才可評價（每人限評 1 則，防灌水）</div>
              </div>
              <button id="btnReviewLogin" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#0E7490] hover:bg-[#155E75] text-white text-xs font-bold transition">
-               Google 登入撰寫評價
+               LINE / Google 登入評價
              </button>
            </div>`
         : `<form id="videoReviewForm" class="p-3.5 rounded-xl bg-[#F0FDFA] border border-[#99F6E4] space-y-2.5">
@@ -2630,7 +2695,7 @@
         <p class="text-[10px] text-stone-400">學員個人學習心得僅供參考，不代表銀家平台立場。</p>
       `;
 
-      document.getElementById("btnReviewLogin")?.addEventListener("click", signInWithGoogle);
+      document.getElementById("btnReviewLogin")?.addEventListener("click", openAuthModal);
 
       const picker = document.getElementById("reviewStarPicker");
       if (picker) {
