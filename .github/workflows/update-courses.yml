@@ -57,14 +57,17 @@ jobs:
       - name: Agent 5 (Curator) - Generate weekly LINE/newsletter digest
         run: python3 scripts/export_weekly_digest.py
 
-      - name: Commit and push updated data & agent reports
+      - name: Agent 6 (SEO Publisher) - Generate programmatic SEO pages & sitemap
+        run: python3 scripts/generate_seo_pages.py
+
+      - name: Commit and push updated data, agent reports & SEO pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ reports/
+          git add data/ reports/ seo/ sitemap.xml robots.txt
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore(agents): multi-agent LTC courses & reports update"
+            git commit -m "chore(agents): multi-agent LTC courses, reports & SEO update"
             git push
           fi
