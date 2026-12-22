@@ -1136,7 +1136,10 @@
   <footer class="bg-white border-t border-stone-200 mt-10 py-5 px-4 text-xs text-stone-500">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
       <div>銀家 EnJoy 長照課程看板｜課程費用、補助資格、招生簡章與名額請以各官方／學校最新公告為準。</div>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a href="./seo/" class="text-[#0E7490] font-semibold hover:underline">全台長照課程與公開課索引</a>
+        <a href="https://map.enjoycare.tw/seo/" class="hover:text-[#0E7490] hover:underline">長照地圖</a>
+        <a href="https://news.enjoycare.tw/" class="hover:text-[#0E7490] hover:underline">長照日報</a>
         <span>資料管線：自動排程 ＋ 手動後台雙軌維護</span>
         <button id="btnOpenAdmin" type="button" class="text-stone-400 hover:text-[#0E7490] underline underline-offset-2 transition">管理補登</button>
       </div>
@@ -4677,9 +4680,61 @@
       if (fbState.activeVideoId) toggleSave(fbState.activeVideoId);
     });
 
+    // ==================== v6.8 SEO 靜態落地頁網址參數聯動 ====================
+    function applySeoUrlParams() {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        if (![...sp.keys()].length) return;
+        const tab = (sp.get("tab") || "").toLowerCase();
+        if (tab === "training") state.portal = "training";
+        else if (tab === "degree" || tab === "academic") state.portal = "academic";
+        else if (tab === "rules" || tab === "guide") state.portal = "guide";
+        else if (tab === "videos" || tab === "video") state.portal = "videos";
+
+        const rawCounty = sp.get("county") || sp.get("city") || "";
+        if (rawCounty) {
+          const normCity = rawCounty.trim().replace(/臺/g, "台");
+          if (state.portal === "academic") state.acadCity = normCity;
+          else state.city = normCity;
+        }
+        const freeParam = sp.get("free") || "";
+        if (freeParam === "1" || freeParam === "true") {
+          state.subsidyOnly = true;
+        }
+        const catParam = sp.get("cat") || "";
+        if (catParam && state.portal === "training") {
+          state.category = catParam;
+        }
+        const topicParam = sp.get("topic") || "";
+        if (topicParam) {
+          state.portal = "videos";
+          state.videoTopic = topicParam;
+        }
+        const qParam = sp.get("q") || "";
+        if (qParam) {
+          if (state.portal === "videos") {
+            state.videoSearch = qParam;
+            const vs = document.getElementById("videoSearchInput");
+            if (vs) vs.value = qParam;
+            document.getElementById("btnClearVideoSearch")?.classList.remove("hidden");
+          } else if (state.portal === "academic") {
+            state.acadSearch = qParam;
+            const as = document.getElementById("acadSearchInput");
+            if (as) as.value = qParam;
+          } else {
+            state.search = qParam;
+            const si = document.getElementById("searchInput");
+            if (si) si.value = qParam;
+          }
+        }
+        renderAll();
+      } catch (e) {}
+    }
+
     initFirebaseV6();
-    loadLiveData();
-    loadLiveVideos();
+    applySeoUrlParams();
+    Promise.resolve(loadLiveData()).finally(applySeoUrlParams);
+    Promise.resolve(loadLiveVideos()).finally(applySeoUrlParams);
   
     // ==================== 加入桌面捷徑（PWA / 書籤引導） ====================
     let deferredInstallPrompt = null;

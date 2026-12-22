@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全台長照課程、照服員訓練與公開課索引｜銀家長照課程</title>
+  <meta name="description" content="一站瀏覽全台 162 筆職訓與 120 點積分課、56 筆長照學歷專班與 155 部免費教學影音與大學公開課。" />
+  <link rel="canonical" href="https://course.enjoycare.tw/seo/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="銀家長照課程" />
+  <meta property="og:title" content="全台長照課程、照服員訓練與公開課索引｜銀家長照課程" />
+  <meta property="og:description" content="一站瀏覽全台 162 筆職訓與 120 點積分課、56 筆長照學歷專班與 155 部免費教學影音與大學公開課。" />
+  <meta property="og:url" content="https://course.enjoycare.tw/seo/" />
+  <meta name="twitter:card" content="summary" />
+  <style>
+:root {
+  --brand: #0E7490;
+  --brand-light: #06B6D4;
+  --brand-bg: #ECFEFF;
+  --brand-border: #A5F3FC;
+  --text: #1C1917;
+  --muted: #57534E;
+  --line: #E7E5E4;
+  --surface: #FFFFFF;
+  --bg: #FAFAF9;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.eco-bar {
+  background: #0C2D3E;
+  color: #E2E8F0;
+  font-size: 13px;
+  padding: 8px 16px;
+}
+.eco-bar .wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.eco-links { display: flex; gap: 14px; flex-wrap: wrap; }
+.eco-links a { color: #CBD5E1; font-weight: 600; }
+.eco-links a.active { color: #67E8F9; }
+header.hero {
+  background: linear-gradient(135deg, #0E7490 0%, #0891B2 60%, #06B6D4 100%);
+  color: #FFFFFF;
+  padding: 28px 16px 32px;
+}
+header.hero .wrap { max-width: 1080px; margin: 0 auto; }
+.breadcrumb { font-size: 13px; color: #CFFAFE; margin-bottom: 10px; }
+.breadcrumb a { color: #FFFFFF; }
+h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 34px); line-height: 1.25; }
+.lead { margin: 0 0 18px; color: #ECFEFF; font-size: 15px; max-width: 780px; }
+.stats-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.stat-pill {
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.28);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.cta-btn {
+  display: inline-block;
+  background: #FFFFFF;
+  color: #0E7490;
+  font-weight: 800;
+  font-size: 14px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+.cta-btn:hover { background: #ECFEFF; text-decoration: none; }
+main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 40px; }
+h2 {
+  font-size: 20px;
+  margin: 28px 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--brand-border);
+  color: #164E63;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+}
+.card h3 { margin: 0; font-size: 16px; line-height: 1.4; }
+.card p { margin: 0; font-size: 13px; color: var(--muted); }
+.meta { font-size: 12.5px; color: #44403C; display: grid; gap: 3px; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--brand-bg);
+  color: var(--brand);
+  border: 1px solid var(--brand-border);
+}
+.badge-free { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+.badge-a { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+.badge-b { background: #F0F9FF; color: #075985; border-color: #BAE6FD; }
+.badge-c { background: #FFFBEB; color: #92400E; border-color: #FDE68A; }
+.card-link {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand);
+}
+.chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.chip:hover { border-color: var(--brand-light); background: var(--brand-bg); text-decoration: none; }
+.chip span {
+  background: var(--brand-bg);
+  color: var(--brand);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+}
+.notice {
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  color: #78350F;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  margin-top: 14px;
+}
+footer {
+  background: #FFFFFF;
+  border-top: 1px solid var(--line);
+  padding: 20px 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+footer .wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+footer .links { display: flex; flex-wrap: wrap; gap: 14px; }
+</style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "全台長照課程與免費公開課索引｜銀家長照課程", "url": "https://course.enjoycare.tw/seo/", "description": "彙整全台 162 筆職訓與積分課程、56 筆學歷學分班及 155 部精選影音與大學公開課。", "isPartOf": {"@type": "WebSite", "name": "銀家長照課程", "url": "https://course.enjoycare.tw/"}}</script>
+</head>
+<body>
+  <div class="eco-bar">
+    <div class="wrap">
+      <div><strong>銀家 EnJoy</strong>｜台灣長照資源生態系</div>
+      <nav class="eco-links" aria-label="銀家跨站導覽">
+        <a href="https://peacesu.github.io/casual-mj/">樂活小鎮</a>
+        <a href="https://news.enjoycare.tw/">長照日報</a>
+        <a href="https://map.enjoycare.tw/seo/">長照地圖</a>
+        <a href="https://course.enjoycare.tw/" class="active">長照課程</a>
+      </nav>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="breadcrumb"><a href="https://course.enjoycare.tw/">首頁</a> › <a href="https://course.enjoycare.tw/seo/">課程與公開課索引</a></div>
+      <h1>全台長照課程與免費公開課索引</h1>
+      <p class="lead">依需求專頁、縣市地區與 8 大影音主題整理常青靜態目錄，每週隨課程資料排程自動更新。</p>
+      <div class="stats-row"><span class="stat-pill">職訓積分 162 筆</span><span class="stat-pill">學歷專班 56 筆</span><span class="stat-pill">精選影音 155 部</span><span class="stat-pill">更新日期：<time datetime="2026-12-22T18:36:38+08:00">2026-12-22</time></span></div>
+      <a class="cta-btn" href="https://course.enjoycare.tw/">前往完整互動看板 →</a>
+    </div>
+  </header>
+
+  <main>
+    
+      <h2>熱門常青專頁</h2>
+      <div class="chip-grid">
+        <a class="chip" href="./free-courses.html">公費／免費長照課程 <span>52</span></a>
+        <a class="chip" href="./caregiver-training.html">照服員資格訓練班 <span>63</span></a>
+        <a class="chip" href="./ltc-credits-120.html">115 新制 120 點積分換證 <span>54</span></a>
+        <a class="chip" href="./ltc-degrees.html">全台長照學歷／學分班 <span>56</span></a>
+        <a class="chip" href="./dementia-courses.html">失智照護專門課程 <span>14</span></a>
+      </div>
+
+      <h2>依縣市查詢職訓與積分課程（17 個縣市）</h2>
+      <div class="chip-grid">
+        <a class="chip" href="./tpe-courses.html">台北市 <span>23</span></a><a class="chip" href="./ntp-courses.html">新北市 <span>22</span></a><a class="chip" href="./kee-courses.html">基隆市 <span>3</span></a><a class="chip" href="./tao-courses.html">桃園市 <span>7</span></a><a class="chip" href="./hsz-courses.html">新竹市 <span>1</span></a><a class="chip" href="./hsq-courses.html">新竹縣 <span>1</span></a><a class="chip" href="./mia-courses.html">苗栗縣 <span>1</span></a><a class="chip" href="./txg-courses.html">台中市 <span>19</span></a><a class="chip" href="./cha-courses.html">彰化縣 <span>6</span></a><a class="chip" href="./nan-courses.html">南投縣 <span>4</span></a><a class="chip" href="./cyi-courses.html">嘉義市 <span>3</span></a><a class="chip" href="./tnn-courses.html">台南市 <span>6</span></a><a class="chip" href="./khh-courses.html">高雄市 <span>10</span></a><a class="chip" href="./pif-courses.html">屏東縣 <span>4</span></a><a class="chip" href="./ila-courses.html">宜蘭縣 <span>1</span></a><a class="chip" href="./hua-courses.html">花蓮縣 <span>1</span></a><a class="chip" href="./ttt-courses.html">台東縣 <span>1</span></a>
+      </div>
+
+      <h2>8 大精選影音與大學公開課主題（155 部）</h2>
+      <div class="chip-grid">
+        <a class="chip" href="./video-transfer-assistive.html">移位與輔具 <span>24</span></a><a class="chip" href="./video-dementia-care.html">失智照護 <span>23</span></a><a class="chip" href="./video-swallowing-tube.html">吞嚥與管灌 <span>11</span></a><a class="chip" href="./video-basic-care.html">翻身與基礎照護 <span>21</span></a><a class="chip" href="./video-geriatric-assessment.html">高齡評估與老年學 <span>34</span></a><a class="chip" href="./video-policy-hospice.html">政策法規與安寧支持 <span>11</span></a><a class="chip" href="./video-management-ai.html">機構經營與 AI 轉型 <span>18</span></a><a class="chip" href="./video-international-care.html">日本／歐美介護新知 <span>13</span></a>
+      </div>
+    
+    <p class="notice">資訊提醒：各班次開課時間、費用、補助資格與報名期限請以主辦單位或衛福部／勞動部最新公告為準；點擊「前往官方報名」將導向原始來源網站。</p>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div>© 2026 銀家 EnJoy 長照課程（course.enjoycare.tw）</div>
+      <div class="links">
+        <a href="https://course.enjoycare.tw/seo/">課程索引總覽</a>
+        <a href="https://map.enjoycare.tw/seo/">全台長照機構地圖</a>
+        <a href="https://news.enjoycare.tw/">長照日報政策動態</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
