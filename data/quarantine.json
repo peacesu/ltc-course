@@ -1,51 +1,5 @@
 [
   {
-    "quarantine_id": "q-0fcc5c5c84",
-    "reason": "suspected_duplicate",
-    "reason_label": "疑似重複課程（相似度 40%）",
-    "detected_at": "2026-12-22T03:41:00+08:00",
-    "item": {
-      "id": "auto-b09-f9b89fcb",
-      "section": "training",
-      "title": "長期照顧共同訓練課程（Level 1）線上版",
-      "category": "特殊訓練加給",
-      "funding": "免費",
-      "city": "線上／不限",
-      "district": "長期照顧專業人員數位學習平台",
-      "month": "YEAR_ROUND",
-      "sortDate": "2026-12-21",
-      "dateText": "全年度常態開放線上修課",
-      "deadline": "常態開放",
-      "deadline_date": null,
-      "feeNum": 0,
-      "feeText": "免費修習",
-      "hoursOrCredits": "32小時",
-      "organizer": "衛生福利部長期照顧專業人員數位學習平台",
-      "institution_id": null,
-      "mode": "網路預錄課",
-      "status": "常態開放",
-      "sourceType": "auto",
-      "pinned": false,
-      "hidden": false,
-      "tags": [
-        "Level 1",
-        "長照共同訓練",
-        "線上課程"
-      ],
-      "summary": "新版長照共同訓練課程（Level 1）全面上線，提供有志投入長照服務者必修之基礎核心訓練。",
-      "url": "https://www.ltc-learning.org/",
-      "last_verified_at": "2026-12-21"
-    },
-    "matched_with": {
-      "id": "auto-b09-907e6c3b",
-      "title": "長期照顧專業人員數位學習平臺 Level 1 共同訓練課程（新版）",
-      "organizer": "衛生福利部",
-      "sortDate": "2026-12-20",
-      "url": "https://ltc-learning.org/mooc/index.php"
-    },
-    "similarity": 0.406
-  },
-  {
     "quarantine_id": "q-ff0168fcff",
     "reason": "suspected_duplicate",
     "reason_label": "疑似重複課程（相似度 43%）",
