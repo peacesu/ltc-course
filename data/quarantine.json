@@ -1,51 +1,5 @@
 [
   {
-    "quarantine_id": "q-fe54955d5b",
-    "reason": "suspected_duplicate",
-    "reason_label": "疑似重複課程（相似度 48%）",
-    "detected_at": "2026-12-22T03:41:00+08:00",
-    "item": {
-      "id": "auto-b04-de8b7f25",
-      "section": "training",
-      "title": "【116年1月原民-高雄】原住民族與多元族群文化敏感度及能力課程",
-      "category": "長照小卡120點積分",
-      "funding": "自費",
-      "city": "高雄市",
-      "district": "高雄市實體上課地點",
-      "month": "2027-01",
-      "sortDate": "2027-01-23",
-      "dateText": "2027年1月23日（報名至1/21）",
-      "deadline": "2027-01-21",
-      "deadline_date": "2027-01-21",
-      "feeNum": 800,
-      "feeText": "自費參訓",
-      "hoursOrCredits": "原住民及多元族群文化敏感度積分（每年必修）",
-      "organizer": "愛苗長照課程訓練中心",
-      "institution_id": null,
-      "mode": "實體訓練",
-      "status": "報名中",
-      "sourceType": "auto",
-      "pinned": false,
-      "hidden": false,
-      "tags": [
-        "多元族群",
-        "原住民文化",
-        "每年必修"
-      ],
-      "summary": "滿足長照人員每年須完成之原住民族與多元族群文化敏感度及能力規定時數。",
-      "url": "https://www.beclass.com/rid=30528156a908a8a19213",
-      "last_verified_at": "2026-12-20"
-    },
-    "matched_with": {
-      "id": "c-09",
-      "title": "【高雄實體】原住民族與多元族群文化敏感度及能力（每年必修）",
-      "organizer": "愛苗長照課程",
-      "sortDate": "2027-01-23",
-      "url": "https://www.beclass.com/default.php?name=Search&op=relation&v=XgpVUAg="
-    },
-    "similarity": 0.486
-  },
-  {
     "quarantine_id": "q-0fcc5c5c84",
     "reason": "suspected_duplicate",
     "reason_label": "疑似重複課程（相似度 40%）",
