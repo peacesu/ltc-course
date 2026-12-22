@@ -1,52 +1,5 @@
 [
   {
-    "quarantine_id": "q-b481eab882",
-    "reason": "suspected_duplicate",
-    "reason_label": "疑似重複課程（相似度 38%）",
-    "detected_at": "2026-12-22T03:41:00+08:00",
-    "item": {
-      "id": "tc_2027_03_001",
-      "section": "training",
-      "title": "116年身心障礙支持服務20小時核心訓練課程",
-      "category": "特殊訓練加給",
-      "funding": "自費",
-      "city": "台北市",
-      "district": "大安區",
-      "month": "2027-03",
-      "sortDate": "2027-03-13",
-      "dateText": "2027年3月13、14、20日",
-      "deadline": "2027年3月10日",
-      "deadline_date": "2027-03-10",
-      "feeNum": 2000,
-      "feeText": "NT$2,000",
-      "hoursOrCredits": "20小時",
-      "organizer": "良品學苑",
-      "institution_id": null,
-      "mode": "實體",
-      "status": "招生中",
-      "sourceType": "auto",
-      "pinned": false,
-      "hidden": false,
-      "tags": [
-        "特殊訓練加給",
-        "身障20h",
-        "身心障礙支持服務",
-        "長照積分"
-      ],
-      "summary": "培育照顧服務員具備服務未滿45歲失能且領有身心障礙證明者之專業資格，完成訓練並登錄後始得提供指定服務。",
-      "url": "https://www.beclass.com/",
-      "last_verified_at": "2026-12-20"
-    },
-    "matched_with": {
-      "id": "c-14",
-      "title": "【良品學苑】身心障礙支持服務核心課程 20 小時（假日班）",
-      "organizer": "良品學苑",
-      "sortDate": "2027-03-13",
-      "url": "https://www.beclass.com/default.php?name=Search&op=relation&order=date_up&page=1&v=VwFUVwlR"
-    },
-    "similarity": 0.387
-  },
-  {
     "quarantine_id": "q-fe54955d5b",
     "reason": "suspected_duplicate",
     "reason_label": "疑似重複課程（相似度 48%）",
