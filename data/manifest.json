@@ -1,7 +1,7 @@
 {
   "site": "銀家長照課程",
   "domain": "https://course.enjoycare.tw/",
-  "updated_at": "2026-12-22T03:41:00+08:00",
+  "updated_at": "2026-12-22T13:39:18+08:00",
   "training_count": 129,
   "academic_count": 56,
   "manual_count": 0,
@@ -13,8 +13,8 @@
     "BeClass／EventGo 公開長照積分與特殊訓練",
     "台灣各大專校院五專／二技／碩專／推廣學分班簡章"
   ],
-  "video_count": 39,
-  "videos_count": 39,
+  "video_count": 126,
+  "videos_count": 126,
   "quarantine_count": 9,
   "pipeline_version": "multi-agent-v2.0"
 }
