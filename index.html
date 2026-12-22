@@ -1091,17 +1091,23 @@
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="videoTopicTabs"></div>
         </div>
 
-        <!-- 權威來源一鍵快選膠囊（取代重複的來源與頻道雙下拉選單） -->
-        <div>
-          <div class="text-[11px] font-bold text-stone-400 mb-1.5 tracking-wide">權威來源快選</div>
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="videoSourcePills"></div>
+        <!-- 權威來源與適合對象一鍵快選 -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-7">
+            <div class="text-[11px] font-bold text-stone-400 mb-1.5 tracking-wide">權威來源快選</div>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="videoSourcePills"></div>
+          </div>
+          <div class="md:col-span-5">
+            <div class="text-[11px] font-bold text-stone-400 mb-1.5 tracking-wide">適合對象快選</div>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="videoAudiencePills"></div>
+          </div>
         </div>
 
         <!-- 精簡搜尋（支援頻道名與關鍵字）＋排序 -->
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1">
           <div class="sm:col-span-9 relative">
             <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input id="videoSearchInput" type="text" placeholder="搜尋議題、頻道名或平台（例：鼻胃管、失智、Teepa、ewant、哈佛）" class="w-full pl-9 pr-8 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#06B6D4]" />
+            <input id="videoSearchInput" type="text" placeholder="搜尋議題、頻道名或平台（例：長照3.0、AI、鼻胃管、失智、ICOPE、ewant）" class="w-full pl-9 pr-8 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#06B6D4]" />
             <button id="btnClearVideoSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700" aria-label="清除搜尋">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
@@ -1854,7 +1860,7 @@
 
     // 分區四：精選教學影音與大學免費公開課（內建已驗證種子資料，優先由 data/auto_videos.json 動態載入）
     const INITIAL_VIDEOS = [{"id": "yt-llGHy-ZbezI", "videoId": "llGHy-ZbezI", "title": "【科學性的移位技能】EP4：翻身側躺（成大許玉雲教授示範）", "channel": "Jubo Care 智齡照顧", "region": "TW", "langLabel": "台灣繁中", "topic": "移位與輔具", "views": 28000, "viewsText": "2.8萬次觀看", "publishedAt": "2023-02-20", "summary": "以生物力學拆解床上翻身與側躺步驟，教照顧者運用槓桿原理而非蠻力，保護腰椎同時減少長輩皮膚剪力與壓傷風險。", "keyPoints": ["翻身前先縮小接觸面積（雙手交疊胸前、遠側膝蓋彎曲），大幅降低阻力", "照顧者重心放低、以弓箭步水平施力，避免彎腰扭轉造成職業傷害", "側躺完成後須以枕頭支撐背部與雙膝間，維持骨突處減壓"], "practicalTip": "特別適合臥床長輩每 2 小時翻身拍背時套用，建議搭配減壓枕或滑移布。", "targetAudience": "照服員・家庭照顧者・外籍看護", "url": "https://www.youtube.com/watch?v=llGHy-ZbezI", "mediaType": "youtube"}, {"id": "yt-N2WZUCRMaks", "videoId": "N2WZUCRMaks", "title": "鼻胃管灌食標準衛教影片（國語版）", "channel": "彰化基督教醫院", "region": "TW", "langLabel": "台灣繁中", "topic": "吞嚥與管灌", "views": 162000, "viewsText": "16.2萬次觀看", "publishedAt": "2021-04-21", "summary": "醫學中心標準化示範居家鼻胃管灌食全流程，從洗手、反抽確認管路位置到灌食速度與半坐臥姿勢維持，防範吸入性肺炎。", "keyPoints": ["灌食前務必搖高床頭 30–60 度，並以空針反抽確認胃管在位且評估消化量", "灌食前後皆須以溫開水沖管防阻塞，灌食過程避免空氣進入造成腹脹", "灌食結束後維持半坐臥至少 30–60 分鐘，切忌立刻平躺或拍背抽痰"], "practicalTip": "反抽若出現咖啡色或鮮紅色液體，應立即暫停灌食並聯繫居家護理師或就醫。", "targetAudience": "居家照服員・出院準備家屬", "url": "https://www.youtube.com/watch?v=N2WZUCRMaks", "mediaType": "youtube"}, {"id": "yt-diZACBD3aHc", "videoId": "diZACBD3aHc", "title": "【瑞智照顧系列】EP6｜失智者的吞嚥照護（蕭麗君語言治療師）", "channel": "社團法人台灣失智症協會", "region": "TW", "langLabel": "台灣繁中", "topic": "失智照護", "views": 18000, "viewsText": "1.8萬次觀看", "publishedAt": "2023-10-13", "summary": "語言治療師深度解析失智症各階段的「認知期吞嚥障礙」與嗆咳警訊，並提供進食姿勢調整與晚期舒適餵食策略。", "keyPoints": ["失智者常出現「含飯不吞」或分心嗆咳，屬於認知期進食困難而非單純肌力退化", "運用餐具顏色對比、減少環境干擾與少量多餐，能有效提升自主進食安全", "完整探討重度失智晚期「舒適餵食」與鼻胃管之間的決策與照護原則"], "practicalTip": "可搭配進食前 3 分鐘口腔健口操，協助長輩喚醒吞嚥反射。", "targetAudience": "失智據點人員・照服員・失智家屬", "url": "https://www.youtube.com/watch?v=diZACBD3aHc", "mediaType": "youtube"}, {"id": "yt-p2BKzu98c0o", "videoId": "p2BKzu98c0o", "title": "照服員訓練系列：協助拍背（扣擊排痰實作）", "channel": "祥全健康照護體系", "region": "TW", "langLabel": "台灣繁中", "topic": "翻身與基礎照護", "views": 7600, "viewsText": "7.6千次觀看", "publishedAt": "2024-04-24", "summary": "居家護理所實拍示範正確空心掌拍背手勢、頻率與避開禁區（脊椎、腎臟與骨突處），幫助長期臥床長輩鬆動痰液。", "keyPoints": ["雙手併攏微彎成杯狀空心掌，扣擊時應發出低沉「啵啵」聲而非清脆拍打聲", "由下往上、由外往內均勻扣擊肺葉區，避開脊椎骨、胸骨與腰部腎臟區", "務必安排於飯前 1 小時或飯後 2 小時執行，防止嘔吐引發吸入性肺炎"], "practicalTip": "拍背前可先協助長輩微側躺，手腕放鬆運用腕力而非整支手臂用力。", "targetAudience": "新手照服員・居家照顧家屬", "url": "https://www.youtube.com/watch?v=p2BKzu98c0o", "mediaType": "youtube"}, {"id": "yt-vqrYYtKB5Lw", "videoId": "vqrYYtKB5Lw", "title": "照服員訓練系列：協助翻身（日常減壓示範）", "channel": "祥全健康照護體系", "region": "TW", "langLabel": "台灣繁中", "topic": "翻身與基礎照護", "views": 10000, "viewsText": "1萬次觀看", "publishedAt": "2024-04-20", "summary": "精簡俐落的照服員現場翻身標準動作教學，示範單人如何安全移動臥床長輩重心並檢視皮膚受壓狀況。", "keyPoints": ["先將長輩移向床緣一側，預留足夠翻身空間避免翻身後貼近護欄", "保護偏癱側手臂與肩膀，切勿直接拉扯患側上肢以免造成肩關節半脫位", "每次翻身順手檢查尾骶骨、髖部與腳跟皮膚是否發紅（壓傷早期警訊）"], "practicalTip": "單人操作時務必先拉起對側床欄，確保長輩翻身安全。", "targetAudience": "照服員・家庭照顧者", "url": "https://www.youtube.com/watch?v=vqrYYtKB5Lw", "mediaType": "youtube"}, {"id": "yt-1__XYZMJp0Y", "videoId": "1__XYZMJp0Y", "title": "日本長照轉移位完整版：向前彎身、誘發長輩自己出力", "channel": "日本自立支援實務精選", "region": "JP", "langLabel": "日本・繁中摘要", "topic": "移位與輔具", "views": 85000, "viewsText": "8.5萬次觀看", "publishedAt": "2012-03-15", "summary": "經典日本介護現場轉移位紀錄：核心不是「照顧者把人抱起來」，而是順應人體自然起立軌跡，透過「向前彎身」誘發長輩殘存下肢肌力。", "keyPoints": ["打破「往上拉起」的錯誤習慣，引導長輩先「點頭、上身前傾」將重心移至雙腳", "運用輕觸與口語鼓勵誘發主動參與，減少長輩抗拒與僵硬感", "配合台灣實務可再搭配移位腰帶或移位滑墊，對高體重長輩更省力安全"], "practicalTip": "轉位前先確認長輩雙腳平貼地面並微向後收，站起省力程度會差一倍以上。", "targetAudience": "居服員・日照人員・復能團隊", "url": "https://www.youtube.com/watch?v=1__XYZMJp0Y", "mediaType": "youtube"}, {"id": "yt-5V2F1qDDO90", "videoId": "5V2F1qDDO90", "title": "長照第4篇：失智照護服務與資源運用", "channel": "中華民國衛生福利部", "region": "TW", "langLabel": "台灣繁中", "topic": "失智照護", "views": 45000, "viewsText": "4.5萬次觀看", "publishedAt": "2020-09-08", "summary": "衛福部官方圖解失智症確診後的社區支持網絡，涵蓋失智共照中心、失智社區服務據點、日照與團體家屋的申請流程。", "keyPoints": ["疑似失智即可洽各縣市「失智共同照護中心」協助就醫確診與個案管理", "輕度失智長輩可參加「失智社區服務據點」延緩退化課程，家屬同步獲喘息", "直撥 1966 長照專線即可由照管專員到宅評估失能等級與長照四包錢額度"], "practicalTip": "新進 A 個管與居督可將此片作為初次家訪向家屬說明失智資源的標準素材。", "targetAudience": "失智家屬・A個管・居督・照服員", "url": "https://www.youtube.com/watch?v=5V2F1qDDO90", "mediaType": "youtube"}, {"id": "yt-WmzWxuksvq8", "videoId": "WmzWxuksvq8", "title": "Wheelchair To Bed Transfer: How To Do It Safely（輪椅到床安全移位）", "channel": "Teepa Snow's Positive Approach to Care", "region": "INTL", "langLabel": "歐美・繁中摘要", "topic": "失智照護", "views": 35000, "viewsText": "3.5萬次觀看", "publishedAt": "2025-11-15", "summary": "【繁中摘要】國際失智照護權威 Teepa Snow 親自示範如何引導認知退化長輩從輪椅安全轉移至床鋪，避免因驚嚇引發抗拒或跌倒。", "keyPoints": ["移位前先從視線正前方建立眼神接觸與簡短預告，切忌從背後突然抱起", "輪椅與床成 30–45 度夾角、煞車鎖死並移開腳踏板，縮短轉身半徑", "透過「手對手（Hand-under-Hand）」引導重心前傾與旋轉，讓長輩保有安全感"], "practicalTip": "台灣失智長輩抗拒移位時，80% 是因為視覺驚嚇或懸空感，放慢節奏比用力更有效。", "targetAudience": "失智專責照服員・職能治療師・家屬", "url": "https://www.youtube.com/watch?v=WmzWxuksvq8", "mediaType": "youtube"}, {"id": "yt-4wXk1DzaxnQ", "videoId": "4wXk1DzaxnQ", "title": "How to Complete a Slide Board Transfer（移位滑板標準操作教學）", "channel": "Bob & Brad", "region": "INTL", "langLabel": "歐美・繁中摘要", "topic": "移位與輔具", "views": 130000, "viewsText": "13萬次觀看", "publishedAt": "2021-03-13", "summary": "【繁中摘要】知名物理治療師雙人組詳解「移位滑板（Transfer Board）」從輪椅到床面的標準架設角度、手部擺放防夾傷與滑動節奏。", "keyPoints": ["移位板必須穩固塞入長輩臀部下方至少 1/3，且板面盡量保持水平或微下坡", "提醒長輩手指絕對不要扣住滑板底緣，避免滑動時壓傷手指", "分段小幅滑移而非一次猛推，照顧者膝蓋頂住長輩患側膝蓋防止滑落"], "practicalTip": "移位滑板屬於台灣長照輔具補助項目，可請治療師評估開立報告書申請補助。", "targetAudience": "照服員・中風復健家屬・輔具評估人員", "url": "https://www.youtube.com/watch?v=4wXk1DzaxnQ", "mediaType": "youtube"}, {"id": "yt--Ad9VNvZLuY", "videoId": "-Ad9VNvZLuY", "title": "ベッドから車いすの移乗介助・全介助（床到輪椅全協助移乘技巧）", "channel": "☆介護チャンネル☆ KITAコレみなみ", "region": "JP", "langLabel": "日本・繁中摘要", "topic": "日本／歐美介護新知", "views": 121000, "viewsText": "12.1萬次觀看", "publishedAt": "2025-08-10", "summary": "【繁中摘要】日本資深介護福祉士示範「全協助」狀態下如何運用身體力學完成床椅移乘，解決單人照顧高失能長輩最容易閃到腰的痛點。", "keyPoints": ["調整電動床高度與輪椅座面等高（或略高 2–3 公分），善用重力輔助移乘", "照顧者貼近長輩重心、雙腳張開擴大支撐基底，以大腿肌群取代腰部發力", "示範如何讓長輩上身自然前傾靠於照顧者肩側，順勢旋轉坐入輪椅深處"], "practicalTip": "若長輩體重超過照顧者負荷，務必改用移位滑墊或移位機，不可硬撐單人抱起。", "targetAudience": "機構照服員・居服員・日照團隊", "url": "https://www.youtube.com/watch?v=-Ad9VNvZLuY", "mediaType": "youtube"}, {"id": "yt-b2kJezgTms0", "videoId": "b2kJezgTms0", "title": "福祉用具を使用した移乗介助・臥位（運用移位輔具之臥姿移乘）", "channel": "福祉用具屋さんチャンネル", "region": "JP", "langLabel": "日本・繁中摘要", "topic": "日本／歐美介護新知", "views": 24000, "viewsText": "2.4萬次觀看", "publishedAt": "2026-01-08", "summary": "【繁中摘要】日本福祉用具專家實作「No-Lift Policy（零抬舉政策）」理念，示範如何使用低摩擦滑移布與移位板完成無痛水平移位。", "keyPoints": ["導入日本「不抬舉照護」觀念：善用滑移布消除床單摩擦力，大幅減輕雙手負荷", "示範滑移布的折疊塞入與抽出手法，不需大力拉扯長輩皮膚即可完成定位", "比較不同尺寸滑移輔具在居家狹小空間與機構雙人照護中的選配要點"], "practicalTip": "台灣長照機構評鑑近年也高度重視「省力輔具與移位安全」，此片極適合機構內訓。", "targetAudience": "機構主管・居督・照服員・輔具廠商", "url": "https://www.youtube.com/watch?v=b2kJezgTms0", "mediaType": "youtube"}, {"id": "ocw-ewant-17387", "mediaType": "ocw", "videoId": "", "title": "失智也有好人生（大學聯盟「長照復能，攜手前行」系列）", "channel": "ewant 育網開放教育平台", "region": "OCW", "langLabel": "大學公開課", "topic": "失智照護", "views": 0, "viewsText": "免費註冊修讀", "publishedAt": "2026-06-01", "summary": "教育部「大學聯盟深化數位學習推動與創新應用計畫」免費公開課，完整介紹失智症病程變化、各階段照護技巧、社區資源與照護法律權益。", "keyPoints": ["系統化認識失智症早期至晚期之認知與行為變化，建立正確照護觀念", "學習各階段實務溝通、日常復能與減輕家屬負荷的具體照護技巧", "涵蓋失智症相關法律議題（如監護／輔助宣告與照護責任權益）"], "practicalTip": "於 ewant 免費註冊帳號即可線上隨選觀看，適合新手照服員與失智家庭系統化打底。", "targetAudience": "照服員・失智家屬・長照相關系所學生", "url": "https://www.ewant.org/admin/tool/mooccourse/mnetcourseinfo.php?hostid=12&id=17387"}, {"id": "ocw-ewant-3372", "mediaType": "ocw", "videoId": "", "title": "高齡全人評估與照護（周全性老人評估 CGA 實務）", "channel": "ewant 育網開放教育平台", "region": "OCW", "langLabel": "大學公開課", "topic": "高齡評估與老年學", "views": 0, "viewsText": "免費註冊修讀", "publishedAt": "2025-09-01", "summary": "系統教學「周全性老人評估（CGA）」，涵蓋視力、肌力、營養、尿失禁、居家環境安全、老年憂鬱量表（GDS）與失智症初步篩檢工具。", "keyPoints": ["學會操作 ADL／IADL、肌力與營養風險評估，精準掌握長輩失能面向", "認識老年憂鬱量表與失智症評估工具，早期辨識身心共病風險", "結合居家安全檢核表，將評估結果轉化為可落地的個別化照顧計畫"], "practicalTip": "非常推薦給準備轉任「居督」或「A 個管」的人員先修，能快速熟悉家訪評估框架。", "targetAudience": "居督・A個管・護理師・社工・照服員", "url": "https://www.ewant.org/admin/tool/mooccourse/mnetcourseinfo.php?hostid=9&id=3372"}, {"id": "ocw-ewant-16896", "mediaType": "ocw", "videoId": "", "title": "老年學（教育部前瞻醫療聯盟免費公開課）", "channel": "ewant 育網開放教育平台", "region": "OCW", "langLabel": "大學公開課", "topic": "高齡評估與老年學", "views": 0, "viewsText": "免費註冊修讀", "publishedAt": "2025-10-01", "summary": "專為健康照護人員設計之大學老年學導論，系統釐清正常老化歷程與疾病之差異、高齡溝通心理與常見老化照護議題。", "keyPoints": ["精準區分「正常生理老化」與「病理變化」，避免延誤就醫或過度醫療", "掌握與高齡者溝通的語速、環境光線與同理技巧，降低照護摩擦", "建立跨專業高齡照護視野，作為銜接長照正規學歷或碩專班的敲門磚"], "practicalTip": "無須大學學籍即可免費旁聽，非常適合作為非本科轉職長照領域的第一堂理論課。", "targetAudience": "跨領域轉職者・照服員・長照在職人員", "url": "https://www.ewant.org/admin/tool/mooccourse/mnetcourseinfo.php?hostid=35&id=16896"}, {"id": "ocw-ewant-17069", "mediaType": "ocw", "videoId": "", "title": "高齡運動與健康（體適能評估與肌力訓練實作）", "channel": "ewant 育網開放教育平台", "region": "OCW", "langLabel": "大學公開課", "topic": "高齡評估與老年學", "views": 0, "viewsText": "免費註冊修讀", "publishedAt": "2026-03-01", "summary": "介紹高齡者生理老化變化與功能性體適能檢測方法，結合安全阻力與平衡運動實作練習，預防肌少症與跌倒。", "keyPoints": ["學會判讀高齡者體適能評估指標，量身調整運動強度與安全邊界", "掌握坐姿肌力、平衡訓練與伸展動作設計，直接應用於日照與據點帶團", "認識慢性病長輩運動禁忌症與不適徵兆，確保社區團體活動零意外"], "practicalTip": "計畫報考「預防及延緩失能指導員」或於 C 據點帶活動的人員，這門課 CP 值極高。", "targetAudience": "預防延緩失能指導員・日照／據點人員・照服員", "url": "https://www.ewant.org/admin/tool/mooccourse/mnetcourseinfo.php?hostid=34&id=17069"}, {"id": "ocw-openedu-17", "mediaType": "ocw", "videoId": "", "title": "【長照樂活 2.0】四部曲免費系列公開課（預防延緩失能專題）", "channel": "中華開放教育平台 OpenEdu", "region": "OCW", "langLabel": "大學公開課", "topic": "高齡評估與老年學", "views": 0, "viewsText": "免費開放瀏覽", "publishedAt": "2024-05-01", "summary": "呼應台灣長照預防及延緩失能政策之系列 MOOC，集結「老人健康生活大改造、銀髮心理與生活、活出健康第二人生、享受健康第三人生」四門完整大學課程。", "keyPoints": ["四大模組循序漸進，涵蓋生活型態再設計、銀髮心理與社會參與", "結合醫護、職治、心理與科技跨領域大學師資共同授課", "全系列可免費線上自學，適合作為社區據點志工與家屬進修教材"], "practicalTip": "建議從系列第一門依序看起，也可單獨挑選需要的章節作為機構早會短訓。", "targetAudience": "社區據點人員・長照從業人員・銀髮族與家屬", "url": "https://www.openedu.tw/series_course/?id=17"}, {"id": "ocw-openedu-734", "mediaType": "ocw", "videoId": "", "title": "銀髮健康與科技微學程：銀髮心理與生活（國立陽明交通大學）", "channel": "中華開放教育平台 OpenEdu", "region": "OCW", "langLabel": "大學公開課", "topic": "高齡評估與老年學", "views": 0, "viewsText": "免費開放瀏覽", "publishedAt": "2024-06-01", "summary": "國立陽明交通大學黃植懋老師開設之高齡跨領域微學程，探討老化生理心理轉變、失智保健、長照住宅與高齡輔助科技設計。", "keyPoints": ["解析生物老化帶來的認知、情緒與社會互動改變，破除老化刻板印象", "連結高齡化社會之醫療照護制度、無障礙住宅與智慧輔具設計思維", "適合醫護、社工與科技業跨界人士建立高齡產業與長照科技全局觀"], "practicalTip": "對高齡科技、智慧輔具或報考陽明交大長照碩士學程有興趣者必看先修課。", "targetAudience": "長照管理者・高齡科技從業者・研所備考者", "url": "https://www.openedu.tw/course.jsp?id=734"}, {"id": "ocw-openedu-725", "mediaType": "ocw", "videoId": "", "title": "享受健康第三人生（輔具應用・老人用藥安全・睡眠與職能）", "channel": "中華開放教育平台 OpenEdu", "region": "OCW", "langLabel": "大學公開課", "topic": "移位與輔具", "views": 0, "viewsText": "免費開放瀏覽", "publishedAt": "2024-06-01", "summary": "長照樂活 2.0 系列進階課，每週聚焦一項居家高頻實務：通用與特殊輔具挑選、長輩多重用藥安全、失眠改善與吞嚥飲食安全。", "keyPoints": ["前兩週完整解析「通用輔具」與「特殊輔具」挑選原則，減少買錯浪費", "獨立章節破解「老人＝藥罐子」迷思，教學居家用藥安全與交互作用檢視", "涵蓋高齡睡眠衛生、休閒職能安排與飲食安全等居家照護日常痛點"], "practicalTip": "章節切分明確，居督與照服員遇到個案用藥或睡眠困擾時可直接回查對應週次。", "targetAudience": "照服員・居督・家庭照顧者", "url": "https://www.openedu.tw/course?id=725"}];
-    const VIDEO_TOPICS = ["全部主題", "移位與輔具", "失智照護", "吞嚥與管灌", "翻身與基礎照護", "高齡評估與老年學", "日本／歐美介護新知"];
+    const VIDEO_TOPICS = ["全部主題", "移位與輔具", "失智照護", "吞嚥與管灌", "翻身與基礎照護", "高齡評估與老年學", "政策法規與安寧支持", "機構經營與 AI 轉型", "日本／歐美介護新知"];
 
     const VIDEO_TOPIC_SHORT = {
       "全部主題": "全部",
@@ -1863,8 +1869,16 @@
       "吞嚥與管灌": "吞嚥管灌",
       "翻身與基礎照護": "基礎照護",
       "高齡評估與老年學": "高齡老年學",
+      "政策法規與安寧支持": "政策安寧",
+      "機構經營與 AI 轉型": "經營與AI",
       "日本／歐美介護新知": "日歐新知"
     };
+
+    const VIDEO_AUDIENCE_PILLS = [
+      { key: "ALL", label: "全部對象", short: "全部" },
+      { key: "practice", label: "🩺 照護實務與家屬", short: "🩺 照護實務" },
+      { key: "management", label: "🏢 機構經營與主管", short: "🏢 機構經營" }
+    ];
 
     const VIDEO_SOURCE_PILLS = [
       { key: "ALL", label: "全部來源", short: "全部" },
@@ -1901,6 +1915,7 @@
       videos: [...INITIAL_VIDEOS],
       videoTopic: "全部主題",
       videoRegion: "ALL",
+      videoAudience: "ALL",
       videoChannel: "ALL",
       videoSearch: "",
       videoSort: "views_desc",
@@ -4256,15 +4271,65 @@
       });
     }
 
+    function getVideoAuthorityInfo(v) {
+      let level = (v.authorityLevel || "").toUpperCase();
+      if (!["A", "B", "C"].includes(level)) {
+        const ch = String(v.channel || "");
+        const isOcw = v.mediaType === "ocw" || v.region === "OCW" || !v.videoId;
+        if (isOcw || /衛生福利部|國民健康署|國健署|疾管署|勞動部|消防局|厚勞省|厚生労働省|醫院|大學|科大|學院|AGE-WELL|ewant|OpenEdu|Harvard|Stanford|Johns Hopkins|WHO/i.test(ch)) {
+          level = "A";
+        } else if (/協會|學會|基金會|家總|失智症|老人福祉|公視|大愛|台視|元照|Digital Care Hub|Teepa Snow|Bob & Brad|介護|福祉|祥全/i.test(ch)) {
+          level = "B";
+        } else {
+          level = "C";
+        }
+      }
+      if (level === "A") {
+        return {
+          level: "A",
+          label: v.authorityLabel || "A 級・官方／學界",
+          badgeClass: "bg-emerald-50 text-emerald-800 border border-emerald-200"
+        };
+      }
+      if (level === "B") {
+        return {
+          level: "B",
+          label: v.authorityLabel || "B 級・專業團體",
+          badgeClass: "bg-sky-50 text-sky-800 border border-sky-200"
+        };
+      }
+      return {
+        level: "C",
+        label: v.authorityLabel || "C 級・產業實務",
+        badgeClass: "bg-amber-50 text-amber-800 border border-amber-200"
+      };
+    }
+
+    function matchesVideoAudience(v, target) {
+      if (!target || target === "ALL") return true;
+      const track = v.audienceTrack || "";
+      if (track === "both") return true;
+      if (track === target) return true;
+      if (track) return false;
+      const aud = String(v.targetAudience || "") + " " + String(v.topic || "");
+      const isMgmt = /機構經營|主管|負責人|管理者|居督|個管|行政|財務|創業|高齡科技/.test(aud);
+      const isPrac = /照服員|家屬|照顧者|看護|日照|據點|護理|失智|長輩|銀髮|轉職/.test(aud);
+      if (target === "management") return isMgmt;
+      if (target === "practice") return isPrac || !isMgmt;
+      return true;
+    }
+
     function getFilteredVideos() {
       const q = state.videoSearch.trim().toLowerCase();
       return getDedupedVideos()
         .filter(v => {
           if (state.videoTopic !== "全部主題" && v.topic !== state.videoTopic) return false;
           if (state.videoRegion !== "ALL" && v.region !== state.videoRegion) return false;
+          if (state.videoAudience !== "ALL" && !matchesVideoAudience(v, state.videoAudience)) return false;
           if (state.videoChannel !== "ALL" && v.channel !== state.videoChannel) return false;
           if (q) {
-            const hay = [v.title, v.channel, v.topic, v.langLabel, v.summary, ...(v.keyPoints || []), v.practicalTip, v.targetAudience].join(" ").toLowerCase();
+            const auth = getVideoAuthorityInfo(v);
+            const hay = [v.title, v.channel, v.topic, v.langLabel, auth.label, v.summary, ...(v.keyPoints || []), v.practicalTip, v.targetAudience].join(" ").toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -4285,6 +4350,7 @@
     function renderVideoSection() {
       const topicEl = document.getElementById("videoTopicTabs");
       const sourceEl = document.getElementById("videoSourcePills");
+      const audienceEl = document.getElementById("videoAudiencePills");
       const container = document.getElementById("videoContainer");
       if (!topicEl || !container) return;
 
@@ -4331,6 +4397,29 @@
         sourceEl.querySelectorAll(".vregion-pill").forEach(btn => {
           btn.addEventListener("click", () => {
             state.videoRegion = btn.dataset.vregion;
+            renderAll();
+          });
+        });
+      }
+
+      // 適合對象一鍵快選膠囊
+      if (audienceEl) {
+        audienceEl.innerHTML = VIDEO_AUDIENCE_PILLS.map(ap => {
+          const cnt = ap.key === "ALL" ? allVideos.length : allVideos.filter(v => matchesVideoAudience(v, ap.key)).length;
+          const active = state.videoAudience === ap.key;
+          return `
+            <button type="button" data-vaudience="${escapeHtml(ap.key)}"
+              class="vaudience-pill px-2.5 py-1 rounded-full text-xs font-semibold transition flex items-center gap-1 border ${
+                active ? "bg-[#0E7490] text-white border-[#0E7490] shadow-xs" : "bg-white text-stone-600 border-stone-300 hover:border-[#0E7490] hover:text-[#0E7490]"
+              }">
+              <span class="sm:hidden">${escapeHtml(ap.short)}</span><span class="hidden sm:inline">${escapeHtml(ap.label)}</span>
+              <span class="text-[10px] ${active ? "text-cyan-100" : "text-stone-400"}">${cnt}</span>
+            </button>
+          `;
+        }).join("");
+        audienceEl.querySelectorAll(".vaudience-pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.videoAudience = btn.dataset.vaudience;
             renderAll();
           });
         });
@@ -4383,14 +4472,18 @@
                  </div>`;
 
             const pts = (v.keyPoints || []).slice(0, 3);
+            const authInfo = getVideoAuthorityInfo(v);
             return `
               <article class="course-card bg-white rounded-2xl border border-stone-200 hover:border-[#67E8F9] shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between">
                 <div>
                   ${thumbHtml}
                   <div class="p-4 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2 text-[11px]">
-                      <span class="font-bold text-[#0E7490]">${escapeHtml(v.topic)}</span>
-                      <span class="text-stone-400">不計 120 點積分</span>
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-bold text-[#0E7490]">${escapeHtml(v.topic)}</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${authInfo.badgeClass}">${escapeHtml(authInfo.label)}</span>
+                      </div>
+                      <span class="text-stone-400 shrink-0">不計 120 點積分</span>
                     </div>
                     <h3 class="font-extrabold text-stone-900 text-sm sm:text-base leading-snug line-clamp-2 cursor-pointer hover:text-[#0E7490] btn-video-open" data-vid-id="${escapeHtml(v.id)}">${escapeHtml(v.title)}</h3>
                     <p class="text-xs text-stone-600 leading-relaxed line-clamp-2">${escapeHtml(v.summary)}</p>
@@ -4446,8 +4539,10 @@
       if (!v) return;
       const isOcw = v.mediaType === "ocw" || !v.videoId;
 
+      const modalAuth = getVideoAuthorityInfo(v);
       document.getElementById("videoModalBadges").innerHTML = `
         <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${isOcw ? "bg-[#CFFAFE] text-[#0E7490]" : "bg-rose-100 text-rose-700"}">${escapeHtml(v.langLabel)}</span>
+        <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${modalAuth.badgeClass}">${escapeHtml(modalAuth.label)}</span>
         <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-stone-100 text-stone-700">${escapeHtml(v.topic)}</span>
         <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-50 text-amber-800">${escapeHtml(v.channel)}</span>
       `;
@@ -4458,7 +4553,7 @@
              <p class="leading-relaxed">本課程由 <strong>${escapeHtml(v.channel)}</strong> 提供免費線上修讀，請點擊下方按鈕前往官方平台瀏覽完整章節影片。</p>
            </div>`
         : `<div class="aspect-video w-full rounded-xl overflow-hidden bg-black shadow-inner">
-             <iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/${escapeHtml(v.videoId)}" title="${escapeHtml(v.title)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+             <iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/${escapeHtml(v.videoId)}" title="${escapeHtml(v.title)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
            </div>`;
 
       document.getElementById("videoModalBody").innerHTML = `
@@ -4503,6 +4598,7 @@
     function resetVideoFilters() {
       state.videoTopic = "全部主題";
       state.videoRegion = "ALL";
+      state.videoAudience = "ALL";
       state.videoChannel = "ALL";
       state.videoSearch = "";
       state.videoSort = "views_desc";
