@@ -6,5 +6,13 @@
     "dropped_expired": 6,
     "quarantined_count": 9,
     "status": "PASS"
+  },
+  {
+    "checked_at": "2026-12-22T16:54:14+08:00",
+    "new_count": 162,
+    "merged_duplicates": 18,
+    "dropped_expired": 13,
+    "quarantined_count": 3,
+    "status": "PASS"
   }
 ]

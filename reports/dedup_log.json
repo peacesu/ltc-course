@@ -1,30 +1,30 @@
 {
-  "checked_at": "2026-12-22T03:40:59+08:00",
-  "merged_count": 29,
+  "checked_at": "2026-12-22T16:53:59+08:00",
+  "merged_count": 18,
   "records": [
     {
       "rule": "national_exam_key",
       "key": "national-exam:116:batch-1",
       "kept_id": "c-15",
       "kept_title": "116年照顧服務員單一級技術士技能檢定（全國第 1 梯次）",
-      "dropped_id": "auto-b10-04e6ef31",
-      "dropped_title": "116年第一梯次照顧服務員單一級技術士全國技能檢定"
+      "dropped_id": "auto-b10-abcb86fa",
+      "dropped_title": "116年度第一梯次照顧服務員單一級技術士全國技能檢定"
     },
     {
-      "rule": "national_exam_key",
-      "key": "national-exam:116:batch-1",
-      "kept_id": "c-15",
-      "kept_title": "116年照顧服務員單一級技術士技能檢定（全國第 1 梯次）",
-      "dropped_id": "auto-b10-46d4ad7e",
-      "dropped_title": "116年度全國技術士技能檢定第一梯次：照顧服務員單一級"
+      "rule": "same_org_and_date",
+      "similarity": 0.556,
+      "kept_id": "tc_2027_02_001",
+      "kept_title": "116年失智症照顧服務20小時訓練課程（假日班）",
+      "dropped_id": "auto-b07-2167dfd6",
+      "dropped_title": "116年良品學苑：失智症照顧服務訓練課程（假日班）"
     },
     {
-      "rule": "national_exam_key",
-      "key": "national-exam:116:batch-1",
-      "kept_id": "c-15",
-      "kept_title": "116年照顧服務員單一級技術士技能檢定（全國第 1 梯次）",
-      "dropped_id": "auto-b10-3268918a",
-      "dropped_title": "116年度照顧服務員技術士技能檢定（第一梯次）"
+      "rule": "same_org_and_date",
+      "similarity": 0.564,
+      "kept_id": "auto-b06-e7f9202f",
+      "kept_title": "116年3月【長照積分課程】原住民族及多元族群文化敏感度及能力線上直播課程",
+      "dropped_id": "auto-b06-ebb254f1",
+      "dropped_title": "【長照積分課程】原住民族及多元族群文化敏感度及能力（雙和醫院場次）"
     },
     {
       "rule": "same_city_and_date",
@@ -36,14 +36,6 @@
     },
     {
       "rule": "same_org_and_date",
-      "similarity": 0.667,
-      "kept_id": "auto-b06-e7f9202f",
-      "kept_title": "116年3月【長照積分課程】原住民族及多元族群文化敏感度及能力線上直播課程",
-      "dropped_id": "auto-b06-65debb7a",
-      "dropped_title": "【長照積分課程】原住民族及多元族群文化敏感度及能力"
-    },
-    {
-      "rule": "same_org_and_date",
       "similarity": 0.7,
       "kept_id": "auto-b04-1fecfad4",
       "kept_title": "【116年高雄01月CPR】急救急症之處理與實作練習CPR+AED【愛苗長照積分課程】K11601期",
@@ -52,187 +44,107 @@
     },
     {
       "rule": "same_org_and_date",
-      "similarity": 0.65,
-      "kept_id": "auto-b04-fead1b4b",
-      "kept_title": "【116年1月原民-高雄】原住民族與多元族群文化敏感度及能力",
-      "dropped_id": "auto-b04-7117e306",
-      "dropped_title": "【116年1月原民-高雄】原住民族與多元族群文化敏感度及能力【長照積分課程】Y11601W6-K期"
-    },
-    {
-      "rule": "same_org_and_date",
-      "similarity": 0.704,
-      "kept_id": "c-16",
-      "kept_title": "116年度照顧服務員單一級技術士衝刺班（第 1 梯・即測即評）",
-      "dropped_id": "tc_2027_01_002",
-      "dropped_title": "116年度照顧服務員單一級技術士考前衝刺班（第一梯）"
-    },
-    {
-      "rule": "same_org_and_date",
-      "similarity": 0.833,
-      "kept_id": "c-16",
-      "kept_title": "116年度照顧服務員單一級技術士衝刺班（第 1 梯・即測即評）",
-      "dropped_id": "auto-b03-4f09f765",
-      "dropped_title": "116年度照顧服務員/單一級技術士衝刺班(第一梯)"
-    },
-    {
-      "rule": "national_exam_key",
-      "key": "national-exam:116:batch-1",
-      "kept_id": "c-15",
-      "kept_title": "116年照顧服務員單一級技術士技能檢定（全國第 1 梯次）",
-      "dropped_id": "auto-b02-a9b7583c",
-      "dropped_title": "116年照顧服務員技術士技能檢定（全國檢定第一梯次）"
-    },
-    {
-      "rule": "same_org_and_date",
-      "similarity": 0.833,
-      "kept_id": "c-16",
-      "kept_title": "116年度照顧服務員單一級技術士衝刺班（第 1 梯・即測即評）",
-      "dropped_id": "auto-b03-a9ad7a70",
-      "dropped_title": "116年度照顧服務員單一級技術士衝刺班（第一梯）"
-    },
-    {
-      "rule": "same_org_and_date",
-      "similarity": 0.6,
-      "kept_id": "auto-b08-7b0ec8a8",
-      "kept_title": "衛生福利部預防及延緩失能指導員培訓管理系統-線上培訓專區",
-      "dropped_id": "auto-b08-8f4b6cff",
-      "dropped_title": "衛生福利部國民健康署預防及延緩失能指導員培訓管理系統常態線上培訓班"
-    },
-    {
-      "rule": "same_city_and_date",
-      "similarity": 0.769,
-      "kept_id": "c-10",
-      "kept_title": "116年長期照顧服務人員「六合一課程」第一梯次（1月班）",
-      "dropped_id": "auto-b04-447edb40",
-      "dropped_title": "116年長期照顧服務人員~六合一課程-第一梯次(1月班)"
-    },
-    {
-      "rule": "high_title_similarity",
-      "similarity": 1.0,
-      "kept_id": "c-04",
-      "kept_title": "(自費班) 照顧服務員假日班 第 1 期",
-      "dropped_id": "auto-b03-10d346ac",
-      "dropped_title": "（自費班）照顧服務員假日班第1期"
-    },
-    {
-      "rule": "same_org_and_date",
-      "similarity": 0.812,
-      "kept_id": "c-04",
-      "kept_title": "(自費班) 照顧服務員假日班 第 1 期",
-      "dropped_id": "auto-b03-4552bae9",
-      "dropped_title": "(自費班)照顧服務員假日班第1期（屏東場）"
-    },
-    {
-      "rule": "same_org_and_date",
-      "similarity": 0.72,
-      "kept_id": "auto-b06-5f0fe4c6",
-      "kept_title": "長期照顧專業人員數位學習平臺：客家族群文化通論",
-      "dropped_id": "auto-b06-ef28d3de",
-      "dropped_title": "長期照顧專業人員數位學習平臺：新住民族群文化通論"
-    },
-    {
-      "rule": "same_org_and_date",
-      "similarity": 0.769,
-      "kept_id": "c-10",
-      "kept_title": "116年長期照顧服務人員「六合一課程」第一梯次（1月班）",
-      "dropped_id": "auto-b05-d8c2e01f",
-      "dropped_title": "116年長期照顧服務人員~六合一課程-第一梯次(1月班)"
-    },
-    {
-      "rule": "high_title_similarity",
-      "similarity": 1.0,
-      "kept_id": "auto-b05-560c6df4",
-      "kept_title": "116.03/28 長照必修四合一+護理人員專業課程【線上同步課程】",
-      "dropped_id": "auto-b04-2609f427",
-      "dropped_title": "116.03/28-長照必修四合一+護理人員專業課程【線上同步課程】"
-    },
-    {
-      "rule": "same_org_and_date",
-      "similarity": 0.636,
-      "kept_id": "auto-b06-4c7982c3",
-      "kept_title": "文化安全與原住民族長期照顧（數位線上課程）",
-      "dropped_id": "auto-b06-e02b626b",
-      "dropped_title": "文化安全與原住民族長期照顧 (數位繼續教育)"
+      "similarity": 0.515,
+      "kept_id": "c-09",
+      "kept_title": "【高雄實體】原住民族與多元族群文化敏感度及能力（每年必修）",
+      "dropped_id": "auto-b04-529bb1b9",
+      "dropped_title": "【116年1月原民-高雄】原住民族與多元族群文化敏感度及能力"
     },
     {
       "rule": "same_org_and_date",
       "similarity": 0.742,
-      "kept_id": "auto-b09-6800708a",
-      "kept_title": "長期照顧居家督導人員專業課程(Level Ⅱ)培訓計畫-2027年第一梯次",
-      "dropped_id": "auto-b04-36666657",
-      "dropped_title": "長期照顧居家督導人員專業課程(Level Ⅱ)培訓計畫"
+      "kept_id": "auto-b09-36666657",
+      "kept_title": "長期照顧居家督導人員專業課程(Level Ⅱ)培訓計畫",
+      "dropped_id": "auto-b09-6800708a",
+      "dropped_title": "長期照顧居家督導人員專業課程(Level Ⅱ)培訓計畫-2027年第一梯次"
     },
     {
-      "rule": "same_city_and_date",
-      "similarity": 0.838,
-      "kept_id": "auto-b04-32c5899b",
-      "kept_title": "【線上】1/27 長照機構勞動法規實務（上）：雇主常見勞動法規誤區與勞資爭議案例解析｜長照積分課程",
-      "dropped_id": "auto-b04-ac95f489",
-      "dropped_title": "【線上】1/27 長照機構勞動法規實務（上）：雇主常見勞動法規誤區與勞資爭議案例解析"
+      "rule": "same_org_and_date",
+      "similarity": 0.552,
+      "kept_id": "c-10",
+      "kept_title": "116年長期照顧服務人員「六合一課程」第一梯次（1月班）",
+      "dropped_id": "auto-b02-230ead8c",
+      "dropped_title": "116年長期照顧服務人員六合一積分課程-第一梯次"
+    },
+    {
+      "rule": "same_org_and_date",
+      "similarity": 0.514,
+      "kept_id": "auto-b07-581a8b94",
+      "kept_title": "【齡活長照】116年1月台北西門教室失智症照顧服務20小時訓練課程",
+      "dropped_id": "auto-b07-2250a48f",
+      "dropped_title": "2027年1月台北場：失智症照顧服務20小時訓練課程"
+    },
+    {
+      "rule": "same_org_and_date",
+      "similarity": 0.515,
+      "kept_id": "auto-b07-edec7301",
+      "kept_title": "116年一月身心障礙支持服務20小時核心課程（新莊實體班）",
+      "dropped_id": "auto-b07-aa823b45",
+      "dropped_title": "2027年1月台北場：身心障礙支持服務20小時核心課程"
     },
     {
       "rule": "same_org_and_date",
       "similarity": 0.833,
       "kept_id": "c-16",
       "kept_title": "116年度照顧服務員單一級技術士衝刺班（第 1 梯・即測即評）",
-      "dropped_id": "auto-b09-982bb81b",
-      "dropped_title": "116年度照顧服務員單一級技術士衝刺班(第一梯)"
-    },
-    {
-      "rule": "same_city_and_date",
-      "similarity": 0.838,
-      "kept_id": "auto-b04-32c5899b",
-      "kept_title": "【線上】1/27 長照機構勞動法規實務（上）：雇主常見勞動法規誤區與勞資爭議案例解析｜長照積分課程",
-      "dropped_id": "auto-b04-91327651",
-      "dropped_title": "【線上】1/27 長照機構勞動法規實務（上）：雇主常見勞動法規誤區與勞資爭議案例解析"
-    },
-    {
-      "rule": "same_city_and_date",
-      "similarity": 0.625,
-      "kept_id": "c-08",
-      "kept_title": "【台中實體】長照服務人員暴力預防、危機應變與防身術",
-      "dropped_id": "auto-b04-eac6d29e",
-      "dropped_title": "【台中實體】1/17 長照服務人員暴力預防、危機應變與防身術課程｜長照積分課程"
-    },
-    {
-      "rule": "same_city_and_date",
-      "similarity": 0.741,
-      "kept_id": "c-08",
-      "kept_title": "【台中實體】長照服務人員暴力預防、危機應變與防身術",
-      "dropped_id": "auto-b04-34849e20",
-      "dropped_title": "【台中實體】1/17 長照服務人員暴力預防、危機應變與防身術課程"
-    },
-    {
-      "rule": "high_title_similarity",
-      "similarity": 0.88,
-      "kept_id": "auto-b04-9d934817",
-      "kept_title": "116年肢體關節活動與居家轉移位照顧技巧-第一梯次(1月班)",
-      "dropped_id": "auto-b09-6a83d6dc",
-      "dropped_title": "116年肢體關節活動與居家轉移位照顧技巧-第一梯次"
-    },
-    {
-      "rule": "high_title_similarity",
-      "similarity": 1.0,
-      "kept_id": "auto-b04-e16db8f1",
-      "kept_title": "116年芳香舒緩照護與長照身心支持技巧-第一梯次(4月班)",
-      "dropped_id": "auto-b04-79dbe63f",
-      "dropped_title": "116年芳香舒緩照護與長照身心支持技巧-第一梯次(4月班)"
-    },
-    {
-      "rule": "same_city_and_date",
-      "similarity": 0.741,
-      "kept_id": "c-08",
-      "kept_title": "【台中實體】長照服務人員暴力預防、危機應變與防身術",
-      "dropped_id": "auto-b04-b363b9ff",
-      "dropped_title": "【台中實體】1/17 長照服務人員暴力預防、危機應變與防身術課程"
+      "dropped_id": "auto-b10-a9ad7a70",
+      "dropped_title": "116年度照顧服務員單一級技術士衝刺班（第一梯）"
     },
     {
       "rule": "high_title_similarity",
       "similarity": 1.0,
       "kept_id": "auto-b05-560c6df4",
       "kept_title": "116.03/28 長照必修四合一+護理人員專業課程【線上同步課程】",
-      "dropped_id": "auto-b04-ae49683c",
+      "dropped_id": "auto-b04-a7b42163",
       "dropped_title": "116.03/28-長照必修四合一+護理人員專業課程【線上同步課程】"
+    },
+    {
+      "rule": "same_org_and_date",
+      "similarity": 0.688,
+      "kept_id": "auto-b10-1ae29361",
+      "kept_title": "照顧服務員單一級技術士檢定術科加強班(即測即評-美和科大第1期)",
+      "dropped_id": "auto-b10-2ff6ab28",
+      "dropped_title": "照顧服務員單一級技術士檢定術科加強班（美和科大考場）第1期"
+    },
+    {
+      "rule": "high_title_similarity",
+      "similarity": 1.0,
+      "kept_id": "auto-b04-9197e6eb",
+      "kept_title": "116年長期照顧服務人員~六合一課程-第一梯次(1月班)",
+      "dropped_id": "auto-b04-447edb40",
+      "dropped_title": "116年長期照顧服務人員~六合一課程-第一梯次(1月班)"
+    },
+    {
+      "rule": "same_city_and_date",
+      "similarity": 0.838,
+      "kept_id": "auto-b04-32c5899b",
+      "kept_title": "【線上】1/27 長照機構勞動法規實務（上）：雇主常見勞動法規誤區與勞資爭議案例解析｜長照積分課程",
+      "dropped_id": "auto-b04-5b5a7f52",
+      "dropped_title": "【線上】1/27 長照機構勞動法規實務（上）：雇主常見勞動法規誤區與勞資爭議案例解析"
+    },
+    {
+      "rule": "same_org_and_date",
+      "similarity": 0.852,
+      "kept_id": "auto-b06-a67d3537",
+      "kept_title": "2027☆齡活☆ 二合一(原住民族+多元族群)課程（台北場）",
+      "dropped_id": "auto-b06-39733126",
+      "dropped_title": "2027☆齡活☆ 二合一(原住民族+多元族群)課程（台北西門場）"
+    },
+    {
+      "rule": "same_org_and_date",
+      "similarity": 0.552,
+      "kept_id": "auto-b10-4551f1f8",
+      "kept_title": "高雄場：照顧服務員單一級技術士考前術科衝刺班",
+      "dropped_id": "auto-b10-f1829886",
+      "dropped_title": "116年度照顧服務員單一級技術士術科衝刺班(高雄場第一梯)"
+    },
+    {
+      "rule": "same_city_and_date",
+      "similarity": 0.714,
+      "kept_id": "c-02",
+      "kept_title": "116/1【台中2】照顧服務員訓練自費假日班",
+      "dropped_id": "auto-b02-a07efb60",
+      "dropped_title": "116/1(六日)台中照顧服務員訓練自費假日班"
     }
   ]
 }

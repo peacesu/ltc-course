@@ -1,71 +1,25 @@
 [
   {
-    "quarantine_id": "q-ff0168fcff",
+    "quarantine_id": "q-16500af969",
     "reason": "suspected_duplicate",
-    "reason_label": "疑似重複課程（相似度 43%）",
-    "detected_at": "2026-12-22T03:41:00+08:00",
+    "reason_label": "疑似重複課程（相似度 39%）",
+    "detected_at": "2026-12-22T16:54:14+08:00",
     "item": {
-      "id": "auto-b05-4dc69825",
+      "id": "auto-b09-f1db0436",
       "section": "training",
-      "title": "衛福部116年度長期照顧專業人員數位學習平臺：失智症照顧課程",
-      "category": "長照小卡120點積分",
+      "title": "長照共同訓練課程（Level 1）數位學習認證",
+      "category": "特殊訓練加給",
       "funding": "免費",
       "city": "線上／不限",
-      "district": "衛福部長照專業人員數位學習平臺",
+      "district": "長期照顧專業人員數位學習平臺",
       "month": "YEAR_ROUND",
-      "sortDate": "2026-12-20",
-      "dateText": "全年度隨時上線學習",
-      "deadline": "常態開放，隨時可註冊選課",
-      "deadline_date": null,
-      "feeNum": 0,
-      "feeText": "完全免費，無須繳費",
-      "hoursOrCredits": "長照積分 1.14 點",
-      "organizer": "衛生福利部",
-      "institution_id": null,
-      "mode": "網路預錄課",
-      "status": "常態開放",
-      "sourceType": "auto",
-      "pinned": false,
-      "hidden": false,
-      "tags": [
-        "免費課程",
-        "失智症照顧",
-        "網路數位積分"
-      ],
-      "summary": "由衛福部官方建置的線上數位課程，提供長照人員便利且免付費的遠距進修管道，不佔實體積分上限。",
-      "url": "https://www.ltc-learning.org/",
-      "last_verified_at": "2026-12-20"
-    },
-    "matched_with": {
-      "id": "auto-b05-63ba1434",
-      "title": "長期照顧專業人員數位學習平臺：115-116年長期照顧繼續教育網路課程（溝通與協調）",
-      "organizer": "衛生福利部",
-      "sortDate": "2026-12-21",
-      "url": "https://www.ltc-learning.org/lib/app_show_course_picture.php?courseId=MTAwMDA2NDI="
-    },
-    "similarity": 0.439
-  },
-  {
-    "quarantine_id": "q-e9cf107f51",
-    "reason": "suspected_duplicate",
-    "reason_label": "疑似重複課程（相似度 38%）",
-    "detected_at": "2026-12-22T03:41:00+08:00",
-    "item": {
-      "id": "auto-b06-2b93ec65",
-      "section": "training",
-      "title": "長期照顧專業人員數位學習平臺：性別敏感度議題",
-      "category": "長照小卡120點積分",
-      "funding": "免費",
-      "city": "線上／不限",
-      "district": "長期照顧專業人員數位學習平臺（網路線上課程）",
-      "month": "YEAR_ROUND",
-      "sortDate": "2026-12-20",
-      "dateText": "全年度常態開放線上修讀",
-      "deadline": "無限制",
+      "sortDate": "2026-12-22",
+      "dateText": "全年度常態開放線上修課",
+      "deadline": "常態開放無期限",
       "deadline_date": null,
       "feeNum": 0,
       "feeText": "免費線上學習",
-      "hoursOrCredits": "長照積分 1.1 點",
+      "hoursOrCredits": "核心課程時數",
       "organizer": "衛生福利部長期照顧司",
       "institution_id": null,
       "mode": "網路預錄課",
@@ -74,13 +28,13 @@
       "pinned": false,
       "hidden": false,
       "tags": [
-        "性別敏感度",
-        "四項必修",
-        "免費數位課程"
+        "Level 1",
+        "長照共同訓練",
+        "數位學習"
       ],
-      "summary": "衛福部官方建置之性別敏感度議題線上課程，協助長照人員輕鬆取得專業倫理指定必修學分。",
-      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF2q_DrMAvknD8z96eMeoJ8U10Q1YA48-48CgWnpwlO_3Ri9nWJUCUEKhC2FZE526dD5K-FurRDNoD7bJ_kCZb55N_PfMyNLMvsPfznOdwzGDxcNFNU_cZDEzBLqWOqR3U=",
-      "last_verified_at": "2026-12-20"
+      "summary": "新版長照Level 1共同訓練課程全面配合政策更新，提供從事長照服務人員必修之基礎政策與法規訓練。",
+      "url": "https://www.ltc-learning.org/mooc/index.php",
+      "last_verified_at": "2026-12-22"
     },
     "matched_with": {
       "id": "auto-b09-907e6c3b",
@@ -89,29 +43,29 @@
       "sortDate": "2026-12-20",
       "url": "https://ltc-learning.org/mooc/index.php"
     },
-    "similarity": 0.382
+    "similarity": 0.394
   },
   {
-    "quarantine_id": "q-15309f86b1",
+    "quarantine_id": "q-ddcc049d02",
     "reason": "suspected_duplicate",
     "reason_label": "疑似重複課程（相似度 43%）",
-    "detected_at": "2026-12-22T03:41:00+08:00",
+    "detected_at": "2026-12-22T16:54:14+08:00",
     "item": {
-      "id": "auto-b08-0a2f854d",
+      "id": "auto-b08-23b6d182",
       "section": "training",
-      "title": "衛生福利部國民健康署「預防及延緩失能指導員線上培訓」常態班",
+      "title": "衛福部預防及延緩失能指導員線上培訓課程",
       "category": "特殊訓練加給",
       "funding": "免費",
       "city": "線上／不限",
-      "district": "預防及延緩失能指導員培訓管理系統",
+      "district": "衛生福利部預防及延緩失能指導員培訓管理系統",
       "month": "YEAR_ROUND",
-      "sortDate": "2026-12-20",
-      "dateText": "全年度常態線上開課",
-      "deadline": "常態開放",
+      "sortDate": "2026-12-22",
+      "dateText": "全年度常態線上開放",
+      "deadline": "無明確截止日",
       "deadline_date": null,
       "feeNum": 0,
-      "feeText": "免費（需符合指定師資或指導員資格）",
-      "hoursOrCredits": "ICOPE與高齡運動指導員認證",
+      "feeText": "免費（需符合指定身分資格）",
+      "hoursOrCredits": "線上非同步課程及測驗",
       "organizer": "衛生福利部國民健康署",
       "institution_id": null,
       "mode": "網路預錄課",
@@ -120,13 +74,13 @@
       "pinned": false,
       "hidden": false,
       "tags": [
-        "預防及延緩失能",
+        "延緩失能",
         "ICOPE",
         "線上培訓"
       ],
-      "summary": "運用世界衛生組織ICOPE與長者活力體能訓練手冊，提供線上非同步培訓與測驗機制。",
-      "url": "https://healthtraining.hpa.gov.tw/",
-      "last_verified_at": "2026-12-20"
+      "summary": "運用世界衛生組織ICOPE評估與Vivifrail運動手冊辦理之官方常態線上培訓。",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEvLV7qpb5JneIl1n3TXPtQLWa4LRU-MuXabT_7gZtZjuvxP8yGd717iXTZxvktVYAY4OsS9JIXY4h9Vl5TRnmOTngF0qtL_Rh_6nsnl5D278CQg6TNhjKYYX2Tc-zkT0fT4F13CBYgRZ1n",
+      "last_verified_at": "2026-12-22"
     },
     "matched_with": {
       "id": "auto-b08-7b0ec8a8",
@@ -135,29 +89,29 @@
       "sortDate": "2026-12-20",
       "url": "https://healthtraining.hpa.gov.tw/"
     },
-    "similarity": 0.432
+    "similarity": 0.433
   },
   {
-    "quarantine_id": "q-d1010710ca",
+    "quarantine_id": "q-3149657d6f",
     "reason": "suspected_duplicate",
-    "reason_label": "疑似重複課程（相似度 46%）",
-    "detected_at": "2026-12-22T03:41:00+08:00",
+    "reason_label": "疑似重複課程（相似度 41%）",
+    "detected_at": "2026-12-22T16:54:14+08:00",
     "item": {
-      "id": "auto-b02-10cb41cf",
+      "id": "auto-b02-5b158445",
       "section": "training",
-      "title": "116/01/16-01/30照顧服務員實習實作(台中西屯假日班)",
+      "title": "116/01/16-01/30照顧服務員實習實作(假日班)",
       "category": "照服員資格訓練",
       "funding": "自費",
       "city": "台中市",
       "district": "西屯區福雅路550號",
       "month": "2027-01",
       "sortDate": "2027-01-16",
-      "dateText": "2027年1月16日至1月30日",
+      "dateText": "116/01/16 - 01/30 (假日班)",
       "deadline": "額滿為止",
       "deadline_date": null,
       "feeNum": 4000,
-      "feeText": "自費NT$4,000（限六個月內已完成線上55小時核心課程者報名）",
-      "hoursOrCredits": "實習實作與術科訓練",
+      "feeText": "自費NT$4,000整",
+      "hoursOrCredits": "40小時",
       "organizer": "社團法人全國照顧服務聯盟暨照顧品質協進會",
       "institution_id": null,
       "mode": "實體訓練",
@@ -166,114 +120,21 @@
       "pinned": false,
       "hidden": false,
       "tags": [
-        "台中照服員",
+        "台中西屯",
         "假日班",
-        "隨班附讀實習"
+        "照服員實作"
       ],
-      "summary": "針對已完成線上55小時核心課程之學員開設的假日實習實作班，迅速取得結業證書。",
-      "url": "https://www.beclass.com/rid=31529126b01b6e41b079",
-      "last_verified_at": "2026-12-20"
+      "summary": "提供平日忙碌、需利用假日完成照服員實習與實作的學員彈性進修管道。",
+      "url": "https://www.beclass.com/rid=31528f8674d89659cd37",
+      "last_verified_at": "2026-12-22"
     },
     "matched_with": {
-      "id": "c-03",
-      "title": "【台中西屯】照顧服務員實習實作（隨班附讀假日班）",
-      "organizer": "全國照顧服務聯盟",
-      "sortDate": "2027-01-16",
-      "url": "https://course.bobomo.org.tw/course/detail/644"
+      "id": "auto-b03-cab49fba",
+      "title": "116/1/14-01/21照顧服務員實習實作平日班（台南場）",
+      "organizer": "社團法人全國照顧服務聯盟暨照顧品質協進會",
+      "sortDate": "2027-01-14",
+      "url": "https://course.bobomo.org.tw/"
     },
-    "similarity": 0.464
-  },
-  {
-    "quarantine_id": "q-2d29499e26",
-    "reason": "suspected_duplicate",
-    "reason_label": "疑似重複課程（相似度 46%）",
-    "detected_at": "2026-12-22T03:41:00+08:00",
-    "item": {
-      "id": "auto-b06-a802bb1d",
-      "section": "training",
-      "title": "長期照顧專業人員數位學習平臺：文化安全與原住民族長期照顧",
-      "category": "長照小卡120點積分",
-      "funding": "免費",
-      "city": "線上／不限",
-      "district": "長期照顧專業人員數位學習平臺（網路線上課程）",
-      "month": "YEAR_ROUND",
-      "sortDate": "2026-12-20",
-      "dateText": "全年度常態開放線上修讀",
-      "deadline": "無限制",
-      "deadline_date": null,
-      "feeNum": 0,
-      "feeText": "免費線上學習",
-      "hoursOrCredits": "長照積分 1.17 點",
-      "organizer": "衛生福利部長期照顧司",
-      "institution_id": null,
-      "mode": "網路預錄課",
-      "status": "常態開放",
-      "sourceType": "auto",
-      "pinned": false,
-      "hidden": false,
-      "tags": [
-        "原住民文化安全",
-        "免費線上學分",
-        "衛福部平臺"
-      ],
-      "summary": "提供長照從業人員免費修習原住民族文化安全與照顧政策之指定數位課程。",
-      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH_xsxIwZYN8cbVwjBryj6DN13-rDtbvOd6Gbzf2w7sVlWCMi-9nqs033089TNct4uSd6oGdUwV5Y5v8ktL0Zg5GKwwq1YfQAR8yxe-SZzqFjR-fcK6yYMzTwSn1Joarwc=",
-      "last_verified_at": "2026-12-20"
-    },
-    "matched_with": {
-      "id": "auto-b06-5f0fe4c6",
-      "title": "長期照顧專業人員數位學習平臺：客家族群文化通論",
-      "organizer": "衛生福利部長期照顧司",
-      "sortDate": "2026-12-20",
-      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFRGn65Fc91Kf-IZDPNpyYPBkzLMWxsuL19l-Jjd8_dDvBj83GFxslgZ-BZkdaHm2oZ9GMO28edPgCxJh3zLOnbl1L7oTDT9iwiJDWu0Di_bw-9dNfjHx2zHFAvGobL7IZusmxZg3p9xVjl-lY3uuDIIaFlWJaJqIzAdC5g7Pf7Ng=="
-    },
-    "similarity": 0.467
-  },
-  {
-    "quarantine_id": "q-bfbd0299a9",
-    "reason": "suspected_duplicate",
-    "reason_label": "疑似重複課程（相似度 38%）",
-    "detected_at": "2026-12-22T03:41:00+08:00",
-    "item": {
-      "id": "auto-b04-2cf993ae",
-      "section": "training",
-      "title": "116年居家安寧照護課程-第一梯次(1月班)【長照積分課程】",
-      "category": "長照小卡120點積分",
-      "funding": "自費",
-      "city": "線上／不限",
-      "district": "線上同步直播",
-      "month": "2027-01",
-      "sortDate": "2027-01-03",
-      "dateText": "2027年1月3日",
-      "deadline": "額滿為止",
-      "deadline_date": null,
-      "feeNum": 1200,
-      "feeText": "依簡章規定收費",
-      "hoursOrCredits": "長照專業積分",
-      "organizer": "長照教育訓練中心",
-      "institution_id": null,
-      "mode": "線上同步直播",
-      "status": "報名中",
-      "sourceType": "auto",
-      "pinned": false,
-      "hidden": false,
-      "tags": [
-        "居家安寧",
-        "末期照顧",
-        "長照積分",
-        "線上課程"
-      ],
-      "summary": "探討末期安寧緩和照護原則與居家實務陪伴技巧，提升照護品質。",
-      "url": "https://www.beclass.com/rid=30501a3674681f212346",
-      "last_verified_at": "2026-12-20"
-    },
-    "matched_with": {
-      "id": "auto-b04-aacbc961",
-      "title": "116年甘油球使用、用藥安全、居家血糖測量教學-第一梯次(1月班)【長照積分課程】",
-      "organizer": "長照教育訓練中心",
-      "sortDate": "2027-01-02",
-      "url": "https://www.beclass.com/rid=30501a3674681f212345"
-    },
-    "similarity": 0.385
+    "similarity": 0.414
   }
 ]
