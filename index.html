@@ -1357,7 +1357,7 @@
 
   <!-- Toast 通知 -->
   <div id="toast" role="status" aria-live="polite" style="z-index:70" class="hidden fixed inset-x-4 bottom-8 mx-auto w-fit max-w-md bg-stone-900 text-white text-base font-bold px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-2">
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastIcon" aria-hidden="true">✅</span>
     <span id="toastMsg">已完成</span>
   </div>
 
@@ -1952,8 +1952,10 @@
     }
 
     let toastTimer = null;
-    function showToast(msg) {
+    // bad＝true：失敗或提醒，圖示用 ⚠️，不要配打勾
+    function showToast(msg, bad) {
       const el = document.getElementById("toast");
+      document.getElementById("toastIcon").textContent = bad ? "⚠️" : "✅";
       document.getElementById("toastMsg").textContent = msg;
       el.classList.remove("hidden");
       if (toastTimer) clearTimeout(toastTimer);
@@ -2370,6 +2372,7 @@
           }
           updateAuthUI();
           if (formalUser) {
+            siteOffReason(true);
             await loadUserCloudData(formalUser.uid);
           }
           if (fbState.activeVideoId && !document.getElementById("videoModal").classList.contains("hidden")) {
@@ -2598,7 +2601,7 @@
           }
         }
       } catch (e) {
-        if (showNotify) showToast("同步未完成，請稍後再試");
+        if (showNotify) showToast(e && e.code === "permission-denied" && await siteOffReason(true) ? "帳號停用中，資料不會同步" : "同步未完成，請稍後再試", true);
       }
     }
 
@@ -2877,9 +2880,24 @@
     }
 
     // ==================== Tab 4 影音・公開課：Google Review 風格評價系統 ====================
+    // 【請保留】帳號是否被管理員停用（ctrl/{uid}.siteBan）：回傳原因，沒停用回傳空字串；讀不到就當作沒停用（資料庫規則仍會擋）
+    async function siteOffReason(fresh) {
+      const uid = fbState.user && fbState.user.uid;
+      if (!uid || !fbState.db) return "";
+      if (!fresh && fbState.siteOff && fbState.siteOff.uid === uid) return fbState.siteOff.why;
+      let why = "";
+      try {
+        const c = await fbState.db.collection("ctrl").doc(uid).get(), d = c.exists ? c.data() : null;
+        if (d && d.siteBan) why = d.siteWhy || "違反使用規範";
+      } catch (e) { return ""; }
+      fbState.siteOff = { uid, why };
+      return why;
+    }
+
     async function loadAndRenderVideoReviews(vidId, notice) {
       const box = document.getElementById("videoReviewSection");
       if (!box) return;
+      const offWhy = await siteOffReason();
       let reviews = fbState.reviewsCache[vidId] || [];
 
       if (fbState.enabled && fbState.db) {
@@ -2918,6 +2936,11 @@
              <button id="btnReviewLogin" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#0E7490] hover:bg-[#155E75] text-white text-xs font-bold transition">
                LINE / Google 登入評價
              </button>
+           </div>`
+        : offWhy ? `<div id="reviewOff" role="alert" class="p-3.5 rounded-xl bg-rose-50 border-2 border-rose-200 text-rose-900 text-base leading-relaxed space-y-1">
+             <div class="font-bold">你的帳號目前不能寫評價</div>
+             <div>原因：${escapeHtml(offWhy)}</div>
+             <div>影片和其他人的評價還是可以看。有疑問請寫信到 <a class="font-bold underline" href="mailto:peacesu@muse.ai">peacesu@muse.ai</a></div>
            </div>`
         : `<form id="videoReviewForm" class="p-3.5 rounded-xl bg-[#F0FDFA] border border-[#99F6E4] space-y-2.5">
              <div class="flex items-center gap-2.5">
@@ -3013,7 +3036,7 @@
             const box = document.getElementById("reviewStarBox"), w = document.getElementById("reviewStarWord");
             if (w) { w.textContent = "請先評分！"; w.className = "whitespace-nowrap text-base font-bold text-rose-700"; }
             box?.scrollIntoView({ block: "center", behavior: "smooth" });
-            showToast("請先點星星評分，再送出");
+            showToast("請先點星星評分，再送出", true);
             return;
           }
           const submitBtn = document.getElementById("btnSubmitReview");
@@ -3051,14 +3074,20 @@
               .catch(err => console.warn("[星等統計未更新]", err && (err.code || err.message)));
 
             const okMsg = prevRating ? "已更新您的評價！" : "感謝您的評價！";
-            showToast(okMsg);
             await loadAndRenderVideoReviews(vidId, okMsg);
+            document.getElementById("reviewNotice")?.scrollIntoView({ block: "center", behavior: "smooth" });
             renderAll();
           } catch (err) {
             console.warn("[評價送出失敗]", err && (err.code || err.message));
-            showToast("評價沒有送出，請檢查網路後再試一次");
+            // 資料庫拒絕：先看是不是帳號被停用，不要一律說是網路問題
+            const denied = err && err.code === "permission-denied";
+            if (denied && await siteOffReason(true)) { await loadAndRenderVideoReviews(vidId); document.getElementById("reviewOff")?.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
             const nb = document.getElementById("reviewNotice");
-            if (nb) { nb.className = "rounded-xl bg-rose-100 text-rose-900 text-base font-bold px-3.5 py-2.5"; nb.textContent = "⚠️ 評價沒有送出，請檢查網路後再試一次"; }
+            if (nb) {
+              nb.className = "rounded-xl bg-rose-100 text-rose-900 text-base font-bold px-3.5 py-2.5";
+              nb.textContent = denied ? "⚠️ 評價沒有送出。請重新登入後再試一次；還是不行，請寫信到 peacesu@muse.ai" : "⚠️ 評價沒有送出，請檢查網路後再試一次";
+              nb.scrollIntoView({ block: "center", behavior: "smooth" });
+            }
           } finally {
             if (submitBtn) submitBtn.disabled = false;
           }
@@ -3654,7 +3683,8 @@
       } else {
         state.savedIds.add(itemId);
         delta = 1;
-        showToast(fbState.user ? "已加入收藏並同步至雲端" : "已加入本機收藏（登入可跨裝置同步）");
+        const off = fbState.user && fbState.siteOff && fbState.siteOff.uid === fbState.user.uid && fbState.siteOff.why;
+        showToast(off ? "已收藏在這台裝置（帳號停用中，不會同步）" : fbState.user ? "已加入收藏並同步至雲端" : "已加入本機收藏（登入可跨裝置同步）");
       }
       persistSaved();
       bumpItemStat(itemId, "bookmarkCount", delta);
