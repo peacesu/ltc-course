@@ -4659,6 +4659,17 @@
     }
 
     document.getElementById("btnAuthAction")?.addEventListener("click", openAuthModal);
+    // ===== 【請保留】銀家通行證 v2 接口（四站共用通行證透過這裡讀寫本站登入與資料；搭配頁尾的「通行證載入器」） =====
+    window.EnjoyPassHost = {
+      site: "course", button: "#btnAuthAction", fontButton: "#btnSeniorMode", lineButton: "#btnTriggerLineLogin",
+      user: () => (fbState.user && !fbState.user.isAnonymous) ? fbState.user : null,
+      get: async p => { const s = await fbState.db.doc(p).get(); return s.exists ? s.data() : null; },
+      set: (p, d) => fbState.db.doc(p).set(d, { merge: true }),
+      signOut: () => fbState.auth.signOut(),
+      fallback: () => openAuthModal(),
+      isBig: () => !!state.seniorMode,
+      setBig: on => { if (!!state.seniorMode !== on) document.getElementById("btnSeniorMode")?.click(); }
+    };
     document.getElementById("btnCloseAuthModal")?.addEventListener("click", closeAuthModal);
     document.getElementById("authModal")?.addEventListener("click", (e) => {
       if (e.target.id === "authModal") closeAuthModal();
@@ -4829,5 +4840,54 @@
     })();
 
   </script>
+<script>
+/* 【請保留】銀家通行證 v2 載入器（四站共用；本體在 https://enjoycare.tw/pass/enjoy-pass.js）
+   ⚠️ 更新 index.html 時一定要保留這段，以及本站的 window.EnjoyPassHost（通行證接口）。
+   ・點右上頭像（已登入）才載入通行證；載入失敗就打開本站原本的會員選單
+   ・登入後自動套用四站共用設定（字的大小、家鄉縣市）
+   ・本站「大字」按鈕被按時，把結果記回雲端
+   ・登入視窗的 LINE 按鈕上方加「建議固定用 LINE 登入」提示 */
+(function () {
+  var V = '2.0.0', p = null, booted = '', busy = false;
+  function load() {
+    if (window.EnjoyPass) return Promise.resolve(window.EnjoyPass);
+    return p || (p = new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = 'https://enjoycare.tw/pass/enjoy-pass.js?v=' + V; s.async = true;
+      s.onload = function () { window.EnjoyPass ? ok(window.EnjoyPass) : no(); }; s.onerror = no; document.head.appendChild(s); setTimeout(no, 8000);
+    }).catch(function (e) { p = null; throw e; }));
+  }
+  window.EnjoyPassLoad = load;
+  document.addEventListener('click', function (e) {
+    var H = window.EnjoyPassHost; if (!H || !e.target || !e.target.closest) return;
+    if (H.button && e.target.closest(H.button)) {
+      if (!(H.user && H.user())) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      load().then(function (P) { P.open(H); }).catch(function () { if (H.fallback) H.fallback(); });
+      return;
+    }
+    if (H.fontButton && e.target.closest(H.fontButton) && !H.__epSet) {
+      setTimeout(function () { if (H.user && H.user()) load().then(function (P) { P.saveFont(H); }).catch(function () { }); }, 500);
+    }
+  }, true);
+  setInterval(function () {
+    var H = window.EnjoyPassHost, u = H && H.user && H.user();
+    if (!u || booted === u.uid || busy) return;
+    busy = true; booted = u.uid;
+    setTimeout(function () { load().then(function (P) { return P.boot(H); }).catch(function () { booted = ''; }).then(function () { busy = false; }); }, 1200);
+  }, 1500);
+  var q = false;
+  function hint() {
+    q = false; var H = window.EnjoyPassHost; if (!H || !H.lineButton) return;
+    document.querySelectorAll(H.lineButton).forEach(function (b) {
+      var pr = b.previousElementSibling; if (pr && pr.classList && pr.classList.contains('ep-linehint')) return;
+      var t = document.createElement('p'); t.className = 'ep-linehint'; t.textContent = '👍 建議固定用 LINE 登入，換手機紀錄也不會不見';
+      t.style.cssText = 'margin:0 0 6px;font-size:15px;font-weight:700;color:#047857;text-align:center;line-height:1.45';
+      b.parentNode.insertBefore(t, b);
+    });
+  }
+  new MutationObserver(function () { if (!q) { q = true; requestAnimationFrame(hint); } }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
 </body>
 </html>
