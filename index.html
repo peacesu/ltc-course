@@ -1355,7 +1355,7 @@
   </button>
 
   <!-- Toast 通知 -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-stone-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+  <div id="toast" role="status" aria-live="polite" style="z-index:70" class="hidden fixed inset-x-4 bottom-8 mx-auto w-fit max-w-md bg-stone-900 text-white text-base font-bold px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-2">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
     <span id="toastMsg">已完成</span>
   </div>
@@ -1956,8 +1956,11 @@
       document.getElementById("toastMsg").textContent = msg;
       el.classList.remove("hidden");
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 4500);
     }
+
+    // 台灣時間的日期 YYYY-MM-DD（toISOString 是國際標準時間，台灣早上 8 點前會少一天）
+    function twDate(d) { return new Date(d.getTime() + 8 * 3600e3).toISOString().slice(0, 10); }
 
     function escapeHtml(str) {
       return String(str || "")
@@ -2135,6 +2138,7 @@
     const HELPFUL_STORAGE_KEY = "enjoy_ltc_helpful_ids_v1";
     const VIEWED_SESSION_KEY = "enjoy_ltc_viewed_session_v1";
     const LOCAL_STATS_KEY = "enjoy_ltc_local_stats_v1";
+    const REVIEW_STAR_WORDS = ["", "沒幫助", "不太好", "普通", "不錯", "非常實用"];
     const REVIEW_TAGS = ["實務好上手", "講解清楚", "適合新手", "外籍看護適用", "資訊略舊"];
     const VIEW_DISPLAY_THRESHOLD = 10;
 
@@ -2871,7 +2875,7 @@
     }
 
     // ==================== Tab 4 影音・公開課：Google Review 風格評價系統 ====================
-    async function loadAndRenderVideoReviews(vidId) {
+    async function loadAndRenderVideoReviews(vidId, notice) {
       const box = document.getElementById("videoReviewSection");
       if (!box) return;
       let reviews = fbState.reviewsCache[vidId] || [];
@@ -2892,7 +2896,7 @@
         : (st.ratingCount > 0 ? (st.ratingSum / st.ratingCount).toFixed(1) : null);
 
       const myReview = fbState.user ? reviews.find(r => r.uid === fbState.user.uid) : null;
-      const myRating = myReview ? Number(myReview.rating) : 5;
+      const myRating = myReview ? Number(myReview.rating) : 0;   // 沒評過就不預選，避免沒留意就送出 5 星
       const myTags = new Set(myReview && Array.isArray(myReview.tags) ? myReview.tags : []);
       const myComment = myReview ? (myReview.comment || "") : "";
 
@@ -2914,26 +2918,33 @@
              </button>
            </div>`
         : `<form id="videoReviewForm" class="p-3.5 rounded-xl bg-[#F0FDFA] border border-[#99F6E4] space-y-2.5">
-             <div class="flex items-center justify-between gap-2">
-               <span class="text-xs font-extrabold text-[#164E63]">${myReview ? "修改我的評價" : "撰寫學員評價"}</span>
-               <div id="reviewStarPicker" class="flex items-center gap-1" data-rating="${myRating}">
-                 ${[1,2,3,4,5].map(n => `<button type="button" data-star="${n}" class="review-star-btn text-lg leading-none transition ${n <= myRating ? "text-amber-400" : "text-stone-300"}" aria-label="${n} 顆星">★</button>`).join("")}
+             <div class="flex items-center gap-2.5">
+               <span aria-hidden="true" class="w-10 h-10 shrink-0 rounded-full bg-[#0E7490] text-white text-lg font-bold flex items-center justify-center">${escapeHtml(maskDisplayName(fbState.user.displayName)[0])}</span>
+               <div class="min-w-0 leading-snug">
+                 <div class="text-base font-bold text-stone-900 truncate">${escapeHtml(maskDisplayName(fbState.user.displayName))}</div>
+                 <div class="text-sm text-stone-600">${myReview ? "修改我的評價・公開顯示" : "以這個名稱公開顯示"}</div>
                </div>
              </div>
+             <div id="reviewStarBox" class="flex items-center gap-2">
+               <div id="reviewStarPicker" role="radiogroup" aria-label="星等（必選）" class="flex items-center -ml-1.5" data-rating="${myRating}">
+                 ${[1,2,3,4,5].map(n => `<button type="button" role="radio" aria-checked="${n === myRating}" data-star="${n}" class="review-star-btn w-9 sm:w-10 h-12 text-4xl leading-none transition ${n <= myRating ? "text-amber-400" : "text-stone-300"}" aria-label="${n} 顆星，${REVIEW_STAR_WORDS[n]}">★</button>`).join("")}
+               </div>
+               <span id="reviewStarWord" class="whitespace-nowrap text-base font-bold ${myRating ? "text-amber-800" : "text-stone-600"}">${myRating ? REVIEW_STAR_WORDS[myRating] : "請點星星"}</span>
+             </div>
+             <textarea id="reviewCommentInput" rows="2" maxlength="300" placeholder="說說你的心得（可不填）" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-base text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">${escapeHtml(myComment)}</textarea>
              <div class="flex flex-wrap gap-1.5" id="reviewTagPicker">
-               ${REVIEW_TAGS.map(t => `<button type="button" data-rtag="${escapeHtml(t)}" class="review-tag-btn px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${myTags.has(t) ? "bg-[#0E7490] text-white border-[#0E7490]" : "bg-white text-stone-600 border-stone-300 hover:border-[#0E7490]"}">${escapeHtml(t)}</button>`).join("")}
+               ${REVIEW_TAGS.map(t => `<button type="button" data-rtag="${escapeHtml(t)}" class="review-tag-btn px-3 py-2 rounded-full text-sm font-bold border transition ${myTags.has(t) ? "bg-[#0E7490] text-white border-[#0E7490]" : "bg-white text-stone-600 border-stone-300 hover:border-[#0E7490]"}">${escapeHtml(t)}</button>`).join("")}
              </div>
-             <textarea id="reviewCommentInput" rows="2" maxlength="300" placeholder="選填：分享這部影片最實用的重點或觀看建議（限 300 字）..." class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">${escapeHtml(myComment)}</textarea>
-             <div class="flex items-center justify-between gap-2">
-               <span class="text-[10px] text-stone-500">以「${escapeHtml(maskDisplayName(fbState.user.displayName))}」身分公開顯示</span>
-               <button type="submit" id="btnSubmitReview" class="px-3.5 py-1.5 rounded-xl bg-[#0E7490] hover:bg-[#155E75] text-white text-xs font-bold transition">${myReview ? "更新評價" : "送出評價"}</button>
+             <div class="flex justify-end">
+               <button type="submit" id="btnSubmitReview" class="shrink-0 min-h-[48px] px-5 rounded-xl bg-[#0E7490] hover:bg-[#155E75] text-white text-base font-bold transition">${myReview ? "更新評價" : "送出評價"}</button>
              </div>
+             <div id="reviewNotice" role="status" class="${notice ? "" : "hidden"} rounded-xl bg-emerald-100 text-emerald-900 text-base font-bold px-3.5 py-2.5">${notice ? "✅ " + escapeHtml(notice) : ""}</div>
            </form>`;
 
       const listHtml = reviews.length
         ? `<div class="space-y-2">${reviews.map(r => {
             const stars = "★".repeat(Math.min(5, Math.max(1, Number(r.rating) || 5))) + "☆".repeat(5 - Math.min(5, Math.max(1, Number(r.rating) || 5)));
-            const dt = r.updatedAt && r.updatedAt.toDate ? r.updatedAt.toDate().toISOString().slice(0, 10) : (r.dateText || "");
+            const dt = r.updatedAt && r.updatedAt.toDate ? twDate(r.updatedAt.toDate()) : (r.dateText || "");
             return `<div class="p-3 rounded-xl bg-white border border-stone-200 space-y-1.5">
               <div class="flex items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2">
@@ -2973,7 +2984,10 @@
               const s = Number(b.dataset.star);
               b.classList.toggle("text-amber-400", s <= val);
               b.classList.toggle("text-stone-300", s > val);
+              b.setAttribute("aria-checked", String(s === val));
             });
+            const w = document.getElementById("reviewStarWord");
+            if (w) { w.textContent = REVIEW_STAR_WORDS[val]; w.className = "whitespace-nowrap text-base font-bold text-amber-800"; }
           });
         });
       }
@@ -2983,7 +2997,7 @@
           if (myTags.has(t)) myTags.delete(t);
           else myTags.add(t);
           const on = myTags.has(t);
-          btn.className = `review-tag-btn px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${on ? "bg-[#0E7490] text-white border-[#0E7490]" : "bg-white text-stone-600 border-stone-300 hover:border-[#0E7490]"}`;
+          btn.className = `review-tag-btn px-3 py-2 rounded-full text-sm font-bold border transition ${on ? "bg-[#0E7490] text-white border-[#0E7490]" : "bg-white text-stone-600 border-stone-300 hover:border-[#0E7490]"}`;
         });
       });
 
@@ -2992,9 +3006,17 @@
         form.addEventListener("submit", async (e) => {
           e.preventDefault();
           if (!fbState.enabled || !fbState.db || !fbState.user) return;
+          const picked = Number(picker?.dataset.rating) || 0;
+          if (picked < 1 || picked > 5) {
+            const box = document.getElementById("reviewStarBox"), w = document.getElementById("reviewStarWord");
+            if (w) { w.textContent = "請先評分！"; w.className = "whitespace-nowrap text-base font-bold text-rose-700"; }
+            box?.scrollIntoView({ block: "center", behavior: "smooth" });
+            showToast("請先點星星評分，再送出");
+            return;
+          }
           const submitBtn = document.getElementById("btnSubmitReview");
           if (submitBtn) submitBtn.disabled = true;
-          const newRating = Math.min(5, Math.max(1, Number(picker?.dataset.rating) || 5));
+          const newRating = picked;
           const comment = (document.getElementById("reviewCommentInput")?.value || "").trim().slice(0, 300);
           const tags = [...myTags].slice(0, 5);
           const authorName = maskDisplayName(fbState.user.displayName);
@@ -3007,7 +3029,7 @@
                 tags,
                 comment,
                 authorName,
-                dateText: new Date().toISOString().slice(0, 10),
+                dateText: twDate(new Date()),
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
               }, { merge: true });
 
@@ -3022,13 +3044,19 @@
             const statPayload = { updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
             if (sumDelta !== 0) statPayload.ratingSum = firebase.firestore.FieldValue.increment(sumDelta);
             if (cntDelta !== 0) statPayload.ratingCount = firebase.firestore.FieldValue.increment(cntDelta);
-            await fbState.db.collection("item_stats").doc(vidId).set(statPayload, { merge: true });
+            // 評價本身已經存好；星等彙總若沒寫成功，不要讓使用者以為評價沒送出
+            await fbState.db.collection("item_stats").doc(vidId).set(statPayload, { merge: true })
+              .catch(err => console.warn("[星等統計未更新]", err && (err.code || err.message)));
 
-            showToast(prevRating ? "已更新您的評價！" : "感謝您的評價！");
-            await loadAndRenderVideoReviews(vidId);
+            const okMsg = prevRating ? "已更新您的評價！" : "感謝您的評價！";
+            showToast(okMsg);
+            await loadAndRenderVideoReviews(vidId, okMsg);
             renderAll();
           } catch (err) {
-            showToast("送出失敗，請確認 Firestore 安全規則已設定完成");
+            console.warn("[評價送出失敗]", err && (err.code || err.message));
+            showToast("評價沒有送出，請檢查網路後再試一次");
+            const nb = document.getElementById("reviewNotice");
+            if (nb) { nb.className = "rounded-xl bg-rose-100 text-rose-900 text-base font-bold px-3.5 py-2.5"; nb.textContent = "⚠️ 評價沒有送出，請檢查網路後再試一次"; }
           } finally {
             if (submitBtn) submitBtn.disabled = false;
           }
