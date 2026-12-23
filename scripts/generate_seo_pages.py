@@ -290,6 +290,16 @@ footer .links { display: flex; flex-wrap: wrap; gap: 14px; }
 """
 
 
+# 【請保留】SEO 靜態頁的 Google Analytics；刪掉的話，下次自動更新時所有靜態頁的 GA 都會消失
+GA_SNIPPET = """<!-- 【請保留】GA4（enjoy-casual 資源 / ltc-course 串流，和課程首頁同一個編號）；只在正式站送資料 -->
+<script>
+(function(){if(location.hostname!=='course.enjoycare.tw')return;
+var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-393PNESDFJ';document.head.appendChild(s);
+window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','G-393PNESDFJ');})();
+</script>
+"""
+
+
 def render_page(
     *,
     filename: str,
@@ -324,7 +334,7 @@ def render_page(
   <meta name="twitter:card" content="summary" />
   <style>{SHARED_CSS}</style>
   <script type="application/ld+json">{schema_json}</script>
-</head>
+{GA_SNIPPET}</head>
 <body>
   <div class="eco-bar">
     <div class="wrap">
