@@ -3082,10 +3082,13 @@
             // 資料庫拒絕：先看是不是帳號被停用，不要一律說是網路問題
             const denied = err && err.code === "permission-denied";
             if (denied && await siteOffReason(true)) { await loadAndRenderVideoReviews(vidId); document.getElementById("reviewOff")?.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+            // 評價被管理員隱藏的人，不能再評價同一支影片：說出原因
+            let hidWhy = "";
+            if (denied) { try { const h = await fbState.db.collection("review_hidden").doc(vidId + "__" + fbState.user.uid).get(); if (h.exists) hidWhy = (h.data() || {}).why || "違反使用規範"; } catch (e) {} }
             const nb = document.getElementById("reviewNotice");
             if (nb) {
               nb.className = "rounded-xl bg-rose-100 text-rose-900 text-base font-bold px-3.5 py-2.5";
-              nb.textContent = denied ? "⚠️ 評價沒有送出。請重新登入後再試一次；還是不行，請寫信到 peacesu@muse.ai" : "⚠️ 評價沒有送出，請檢查網路後再試一次";
+              nb.textContent = hidWhy ? `⚠️ 評價沒有送出。你之前對這支影片的評價已被管理員隱藏，原因：${hidWhy}。有疑問請寫信到 peacesu@muse.ai` : denied ? "⚠️ 評價沒有送出。請重新登入後再試一次；還是不行，請寫信到 peacesu@muse.ai" : "⚠️ 評價沒有送出，請檢查網路後再試一次";
               nb.scrollIntoView({ block: "center", behavior: "smooth" });
             }
           } finally {
