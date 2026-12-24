@@ -340,7 +340,7 @@ def render_page(
     <div class="wrap">
       <div><strong>銀家 EnJoy</strong>｜台灣長照資源生態系</div>
       <nav class="eco-links" aria-label="銀家跨站導覽">
-        <a href="https://peacesu.github.io/casual-mj/">樂活小鎮</a>
+        <a href="https://play.enjoycare.tw/">樂活小鎮</a>
         <a href="https://news.enjoycare.tw/">長照日報</a>
         <a href="https://map.enjoycare.tw/seo/">長照地圖</a>
         <a href="{SITE_URL}/" class="active">長照課程</a>
