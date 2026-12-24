@@ -4918,7 +4918,7 @@
    ・點右上頭像（已登入）才載入通行證；載入失敗就打開本站原本的會員選單
    ・登入後自動套用四站共用設定（字的大小、家鄉縣市）
    ・本站「大字」按鈕被按時，把結果記回雲端
-   ・登入視窗的 LINE 按鈕上方加「建議固定用 LINE 登入」提示 */
+   ・登入視窗的 LINE 按鈕上方加「請固定用同一種登入」提示 */
 (function () {
   var V = '2.0.0', p = null, booted = '', busy = false;
   function load() {
@@ -4952,7 +4952,7 @@
     q = false; var H = window.EnjoyPassHost; if (!H || !H.lineButton) return;
     document.querySelectorAll(H.lineButton).forEach(function (b) {
       var pr = b.previousElementSibling; if (pr && pr.classList && pr.classList.contains('ep-linehint')) return;
-      var t = document.createElement('p'); t.className = 'ep-linehint'; t.textContent = '👍 建議固定用 LINE 登入，換手機紀錄也不會不見';
+      var t = document.createElement('p'); t.className = 'ep-linehint'; t.textContent = '請固定用同一種登入，紀錄才接得上';
       t.style.cssText = 'margin:0 0 6px;font-size:15px;font-weight:700;color:#047857;text-align:center;line-height:1.45';
       b.parentNode.insertBefore(t, b);
     });
