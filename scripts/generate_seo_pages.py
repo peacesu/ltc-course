@@ -124,7 +124,7 @@ def normalize_iso_date(val: object) -> str:
         return ""
 
 
-def is_manual_expired(item: dict, today_date: str) -> bool:
+def is_course_expired(item: dict, today_date: str) -> bool:
     exp = normalize_iso_date(item.get("expires_at"))
     return bool(exp and exp < today_date)
 
@@ -141,9 +141,10 @@ def merge_with_manual(auto_items: list[dict], manual_items: list[dict], section_
         ov = manual_by_id.get(cid)
         if ov is not None:
             consumed_ids.add(cid)
-            if not ov.get("hidden") and not is_manual_expired(ov, today_date):
-                merged.append({**item, **ov})
-        elif not item.get("hidden"):
+            combined = {**item, **ov}
+            if not combined.get("hidden") and not is_course_expired(combined, today_date):
+                merged.append(combined)
+        elif not item.get("hidden") and not is_course_expired(item, today_date):
             merged.append(item)
 
     for m in manual_items:
@@ -154,7 +155,7 @@ def merge_with_manual(auto_items: list[dict], manual_items: list[dict], section_
             continue
         m_sec = m.get("section") or "training"
         is_match = (m_sec == "academic") if section_name == "academic" else (m_sec != "academic")
-        if is_match and not m.get("hidden") and not is_manual_expired(m, today_date):
+        if is_match and not m.get("hidden") and not is_course_expired(m, today_date):
             merged.append(m)
 
     return dedupe_by_id_title(merged)
