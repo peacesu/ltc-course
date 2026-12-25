@@ -16,12 +16,16 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
+try:
+    from zoneinfo import ZoneInfo
+    TZ_TW = ZoneInfo("Asia/Taipei")
+except Exception:
+    TZ_TW = timezone(timedelta(hours=8))
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 SEO_DIR = ROOT / "seo"
 SITE_URL = "https://course.enjoycare.tw"
-TZ_TW = timezone(timedelta(hours=8))
 
 CITY_SLUGS = {
     "台北市": "tpe",
@@ -107,6 +111,53 @@ def load_json(name: str) -> list:
         return data if isinstance(data, list) else []
     except Exception:
         return []
+
+
+def normalize_iso_date(val: object) -> str:
+    s = str(val or "").strip()
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+        return ""
+    try:
+        datetime.strptime(s, "%Y-%m-%d")
+        return s
+    except ValueError:
+        return ""
+
+
+def is_manual_expired(item: dict, today_date: str) -> bool:
+    exp = normalize_iso_date(item.get("expires_at"))
+    return bool(exp and exp < today_date)
+
+
+def merge_with_manual(auto_items: list[dict], manual_items: list[dict], section_name: str, today_date: str) -> list[dict]:
+    manual_by_id = {str(m.get("id")): m for m in manual_items if isinstance(m, dict) and m.get("id")}
+    consumed_ids = set()
+    merged: list[dict] = []
+
+    for item in auto_items:
+        if not isinstance(item, dict):
+            continue
+        cid = str(item.get("id") or "")
+        ov = manual_by_id.get(cid)
+        if ov is not None:
+            consumed_ids.add(cid)
+            if not ov.get("hidden") and not is_manual_expired(ov, today_date):
+                merged.append({**item, **ov})
+        elif not item.get("hidden"):
+            merged.append(item)
+
+    for m in manual_items:
+        if not isinstance(m, dict):
+            continue
+        mid = str(m.get("id") or "")
+        if mid and mid in consumed_ids:
+            continue
+        m_sec = m.get("section") or "training"
+        is_match = (m_sec == "academic") if section_name == "academic" else (m_sec != "academic")
+        if is_match and not m.get("hidden") and not is_manual_expired(m, today_date):
+            merged.append(m)
+
+    return dedupe_by_id_title(merged)
 
 
 def dedupe_by_id_title(items: list[dict]) -> list[dict]:
@@ -399,7 +450,7 @@ def course_card_html(c: dict) -> str:
         </div>
         <div class="meta">
           <div>主辦：{esc(c.get("organizer") or "請洽公告")}</div>
-          <div>時間：{esc(c.get("dateText") or "依公告為準")}</div>
+          <div>時間：{esc(c.get("dateText") or c.get("sortDate") or "依公告為準")}</div>
           <div>費用：{esc(c.get("feeText") or funding)}</div>
           <a class="card-link" href="{esc(url)}" target="_blank" rel="noopener noreferrer" style="margin-top:6px;">前往官方報名／簡章 →</a>
         </div>
@@ -462,7 +513,7 @@ def make_breadcrumb_itemlist_schema(page_url: str, page_name: str, items: list[d
 
 
 def sort_courses(items: list[dict]) -> list[dict]:
-    return sorted(items, key=lambda x: (x.get("sortDate") or "9999-99-99", x.get("title") or ""))
+    return sorted(items, key=lambda x: (0 if x.get("pinned") else 1, str(x.get("sortDate") or "9999-99-99"), str(x.get("title") or "")))
 
 
 def main() -> None:
@@ -471,8 +522,8 @@ def main() -> None:
     today_date = now_iso[:10]
 
     manual = load_json("manual_courses.json")
-    training = dedupe_by_id_title(load_json("auto_courses.json") + [x for x in manual if x.get("section") != "academic"])
-    academic = dedupe_by_id_title(load_json("auto_academic.json") + [x for x in manual if x.get("section") == "academic"])
+    training = merge_with_manual(load_json("auto_courses.json"), manual, "training", today_date)
+    academic = merge_with_manual(load_json("auto_academic.json"), manual, "academic", today_date)
     videos = dedupe_by_id_title(load_json("auto_videos.json"))
 
     # Online 120-credit recommendations (used to enrich sparse counties < 3 courses)

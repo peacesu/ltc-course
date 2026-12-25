@@ -457,10 +457,6 @@
 
       <div class="flex items-center justify-between text-xs sm:text-sm text-stone-600 px-1">
         <div id="resultSummary">載入中...</div>
-        <div class="hidden sm:flex items-center gap-3 text-xs text-stone-500">
-          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span>自動蒐集</span>
-          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-600"></span>手動維護</span>
-        </div>
       </div>
 
       <section id="courseContainer" class="min-h-[320px]"></section>
@@ -1219,7 +1215,7 @@
       <div class="p-5 border-b border-stone-100 flex items-center justify-between">
         <div>
           <h2 class="text-lg font-extrabold text-stone-900">手動補登課程／學歷資訊</h2>
-          <p class="text-xs text-stone-500 mt-0.5">新增後將標註「手動維護」，不會被自動爬蟲覆蓋</p>
+          <p class="text-xs text-stone-500 mt-0.5">新增後不會被自動爬蟲覆蓋</p>
         </div>
         <button id="btnCloseAdmin" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500" aria-label="關閉">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -1989,6 +1985,35 @@
     // 台灣時間的日期 YYYY-MM-DD（toISOString 是國際標準時間，台灣早上 8 點前會少一天）
     function twDate(d) { return new Date(d.getTime() + 8 * 3600e3).toISOString().slice(0, 10); }
 
+    function getTaipeiTodayStr(now = new Date()) {
+      try {
+        const s = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Taipei",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(now);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      } catch (e) {}
+      return twDate(now);
+    }
+
+    function normalizeIsoDate(val) {
+      const s = String(val ?? "").trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return "";
+      const [y, m, d] = s.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return "";
+      return s;
+    }
+
+    function isManualCourseExpired(item, todayStr = getTaipeiTodayStr()) {
+      if (!item) return false;
+      const exp = normalizeIsoDate(item.expires_at);
+      if (!exp) return false;
+      return exp < todayStr;
+    }
+
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -2042,18 +2067,22 @@
           return true;
         })
         .sort((a, b) => {
+          const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+          if (pinDiff !== 0) return pinDiff;
+          const aDate = String(a.sortDate || "9999-99-99");
+          const bDate = String(b.sortDate || "9999-99-99");
           if (state.sort === "date_desc") {
             const ay = a.month === "YEAR_ROUND" ? 1 : 0;
             const by = b.month === "YEAR_ROUND" ? 1 : 0;
             if (ay !== by) return ay - by;
-            return b.sortDate.localeCompare(a.sortDate);
+            return bDate.localeCompare(aDate);
           }
           if (state.sort === "fee_asc") return (a.feeNum ?? 99999) - (b.feeNum ?? 99999);
           // 預設 date_asc：確切開課日優先由近到遠，常態隨報隨上（YEAR_ROUND）置後
           const ay = a.month === "YEAR_ROUND" ? 1 : 0;
           const by = b.month === "YEAR_ROUND" ? 1 : 0;
           if (ay !== by) return ay - by;
-          return a.sortDate.localeCompare(b.sortDate);
+          return aDate.localeCompare(bDate);
         });
     }
 
@@ -2066,7 +2095,7 @@
           if (state.acadCity !== "ALL" && a.city !== state.acadCity) return false;
           if (state.acadSavedOnly && !state.savedIds.has(a.id)) return false;
           if (state.acadTrack === "在職友善" && !a.workingFriendly) return false;
-          if (state.acadTrack === "國立校院" && !a.organizer.includes("國立")) return false;
+          if (state.acadTrack === "國立校院" && !String(a.organizer || "").includes("國立")) return false;
           if (state.acadTrack === "報名中／即將開始" && !(a.status === "報名中" || a.status === "即將開始")) return false;
           if (q) {
             const hay = [a.title, a.organizer, a.city, a.district, a.category, a.funding, a.summary, ...(a.tags || [])].join(" ").toLowerCase();
@@ -2074,7 +2103,11 @@
           }
           return true;
         })
-        .sort((a, b) => a.sortDate.localeCompare(b.sortDate));
+        .sort((a, b) => {
+          const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+          if (pinDiff !== 0) return pinDiff;
+          return String(a.sortDate || "9999-99-99").localeCompare(String(b.sortDate || "9999-99-99"));
+        });
     }
 
 
@@ -3219,29 +3252,32 @@
             ${list.map(c => {
               const isSaved = state.savedIds.has(c.id);
               const trackedUrl = buildTrackedUrl(c.url, c, "compact_row");
+              const dateDisplay = c.dateText || c.sortDate || "依主辦單位公告";
+              const locDisplay = [c.city, c.district].filter(Boolean).join("・") || "線上／不限";
+              const orgCreditsDisplay = [c.organizer, c.hoursOrCredits].filter(Boolean).join("・");
+              const feeDisplay = c.feeText || c.funding || "依簡章公告";
               return `
                 <div class="px-4 py-3 hover:bg-stone-50/90 transition grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-3 items-start lg:items-center">
                   <!-- 欄 1：標籤＋課名＋主辦 -->
                   <div class="lg:col-span-5 min-w-0 space-y-1">
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${getFundingBadgeClass(c.funding)}">${escapeHtml(c.funding)}</span>
-                      <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${getStatusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>
-                      <span class="text-[11px] font-semibold text-stone-500">${escapeHtml(c.category)}</span>
-                      ${c.sourceType === "manual" ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">手動</span>` : ""}
+                      ${c.funding ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${getFundingBadgeClass(c.funding)}">${escapeHtml(c.funding)}</span>` : ""}
+                      ${c.status ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${getStatusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>` : ""}
+                      ${c.category ? `<span class="text-[11px] font-semibold text-stone-500">${escapeHtml(c.category)}</span>` : ""}
                     </div>
                     <div class="font-bold text-stone-900 text-sm leading-snug cursor-pointer ${hoverTitle} btn-detail truncate" title="${escapeHtml(c.title)}" data-detail-id="${escapeHtml(c.id)}">${escapeHtml(c.title)}</div>
-                    <div class="text-[11px] text-stone-500 truncate">${escapeHtml(c.organizer)}・${escapeHtml(c.hoursOrCredits)}</div>
+                    ${orgCreditsDisplay ? `<div class="text-[11px] text-stone-500 truncate">${escapeHtml(orgCreditsDisplay)}</div>` : ""}
                   </div>
 
                   <!-- 欄 2：時程與地點 -->
                   <div class="lg:col-span-3 text-xs text-stone-700 space-y-0.5 min-w-0">
-                    <div class="font-semibold text-stone-800 truncate" title="${escapeHtml(c.dateText)}">${escapeHtml(c.dateText)}</div>
-                    <div class="text-[11px] text-stone-500 truncate">${escapeHtml(c.city)}・${escapeHtml(c.district)}</div>
+                    <div class="font-semibold text-stone-800 truncate" title="${escapeHtml(dateDisplay)}">${escapeHtml(dateDisplay)}</div>
+                    <div class="text-[11px] text-stone-500 truncate">${escapeHtml(locDisplay)}</div>
                   </div>
 
                   <!-- 欄 3：費用 -->
                   <div class="lg:col-span-2 text-xs font-bold text-stone-800">
-                    <span class="line-clamp-2">${escapeHtml(c.feeText)}</span>
+                    <span class="line-clamp-2">${escapeHtml(feeDisplay)}</span>
                   </div>
 
                   <!-- 欄 4：操作列 -->
@@ -3286,16 +3322,18 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           ${list.map(c => {
             const isSaved = state.savedIds.has(c.id);
+            const dateDisplay = c.dateText || c.sortDate || "依主辦單位公告";
+            const locDisplay = [c.city, c.district].filter(Boolean).join("・") || "線上／不限";
+            const orgDisplay = c.organizer || "請洽主辦單位";
+            const feeDisplay = c.feeText || c.funding || "依簡章公告";
+            const footerMeta = c.hoursOrCredits || c.mode || "";
             return `
               <article class="course-card bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm hover:shadow-md ${hoverBorderCls} transition flex flex-col justify-between gap-3.5">
                 <div class="space-y-2.5">
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getFundingBadgeClass(c.funding)}">${escapeHtml(c.funding)}</span>
-                      <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${getStatusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>
-                      ${c.sourceType === "manual"
-                        ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-100 text-purple-800">手動維護</span>`
-                        : ``}
+                      ${c.funding ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getFundingBadgeClass(c.funding)}">${escapeHtml(c.funding)}</span>` : ""}
+                      ${c.status ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${getStatusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>` : ""}
                     </div>
                     <button type="button" data-save-id="${escapeHtml(c.id)}" class="btn-save p-1.5 rounded-lg hover:bg-rose-50 transition ${isSaved ? "text-rose-600" : "text-stone-400 hover:text-rose-500"}" aria-label="收藏項目">
                       <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? "fill-rose-600" : ""}"></i>
@@ -3303,33 +3341,33 @@
                   </div>
 
                   <div>
-                    <div class="text-[11px] font-semibold ${catTextCls} mb-0.5">${escapeHtml(c.category)}</div>
+                    ${c.category ? `<div class="text-[11px] font-semibold ${catTextCls} mb-0.5">${escapeHtml(c.category)}</div>` : ""}
                     <h3 class="font-extrabold text-stone-900 text-base leading-snug line-clamp-2 cursor-pointer ${hoverTitleCls} btn-detail" data-detail-id="${escapeHtml(c.id)}">${escapeHtml(c.title)}</h3>
                   </div>
 
                   <div class="space-y-1.5 text-xs text-stone-600 pt-1">
                     <div class="flex items-start gap-2">
                       <i data-lucide="calendar" class="w-3.5 h-3.5 text-stone-400 mt-0.5 shrink-0"></i>
-                      <span class="font-medium text-stone-800">${escapeHtml(c.dateText)}</span>
+                      <span class="font-medium text-stone-800">${escapeHtml(dateDisplay)}</span>
                     </div>
                     <div class="flex items-start gap-2">
                       <i data-lucide="map-pin" class="w-3.5 h-3.5 text-stone-400 mt-0.5 shrink-0"></i>
-                      <span>${escapeHtml(c.city)}・${escapeHtml(c.district)}</span>
+                      <span>${escapeHtml(locDisplay)}</span>
                     </div>
                     <div class="flex items-start gap-2">
                       <i data-lucide="building-2" class="w-3.5 h-3.5 text-stone-400 mt-0.5 shrink-0"></i>
-                      <span class="truncate">${escapeHtml(c.organizer)}</span>
+                      <span class="truncate">${escapeHtml(orgDisplay)}</span>
                     </div>
                     <div class="flex items-start gap-2">
                       <i data-lucide="wallet" class="w-3.5 h-3.5 text-stone-400 mt-0.5 shrink-0"></i>
-                      <span class="text-stone-800 font-semibold">${escapeHtml(c.feeText)}</span>
+                      <span class="text-stone-800 font-semibold">${escapeHtml(feeDisplay)}</span>
                     </div>
                   </div>
                 </div>
 
                 <div class="pt-3 border-t border-stone-100 space-y-2">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-medium text-stone-500 truncate">${escapeHtml(c.hoursOrCredits)}</span>
+                    <span class="text-[11px] font-medium text-stone-500 truncate">${escapeHtml(footerMeta)}</span>
                     ${renderViewCountChip(c.id)}
                   </div>
                   <div class="flex items-center justify-between gap-2">
@@ -3358,13 +3396,14 @@
 
       const groups = new Map();
       list.forEach(c => {
-        if (!groups.has(c.month)) groups.set(c.month, []);
-        groups.get(c.month).push(c);
+        const mk = c.month || "OTHER";
+        if (!groups.has(mk)) groups.set(mk, []);
+        groups.get(mk).push(c);
       });
 
       let html = `<div class="space-y-6">`;
       groups.forEach((items, monthKey) => {
-        const label = MONTH_LABELS[monthKey] || monthKey;
+        const label = MONTH_LABELS[monthKey] || (monthKey === "OTHER" ? "其他／依公告" : monthKey);
         html += `
           <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
             <div class="px-5 py-3 bg-stone-50 border-b border-stone-200 flex items-center justify-between">
@@ -3377,21 +3416,23 @@
             <div class="divide-y divide-stone-100">
               ${items.map(c => {
                 const isSaved = state.savedIds.has(c.id);
+                const dateDisplay = c.dateText || c.sortDate || "依主辦單位公告";
+                const feeDisplay = c.feeText || c.funding || "依簡章公告";
+                const orgDisplay = c.organizer || "請洽主辦單位";
                 return `
                   <div class="p-4 sm:px-5 hover:bg-stone-50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="space-y-1 flex-1 min-w-0">
                       <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="px-2 py-0.5 rounded text-[11px] font-bold border ${getFundingBadgeClass(c.funding)}">${escapeHtml(c.funding)}</span>
-                        <span class="text-xs font-semibold ${catTextCls}">${escapeHtml(c.category)}</span>
-                        <span class="text-xs text-stone-400">•</span>
-                        <span class="text-xs font-medium text-stone-600">${escapeHtml(c.city)}</span>
-                        ${c.sourceType === "manual" ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">手動維護</span>` : ""}
+                        ${c.funding ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold border ${getFundingBadgeClass(c.funding)}">${escapeHtml(c.funding)}</span>` : ""}
+                        ${c.category ? `<span class="text-xs font-semibold ${catTextCls}">${escapeHtml(c.category)}</span>` : ""}
+                        ${c.category && c.city ? `<span class="text-xs text-stone-400">•</span>` : ""}
+                        ${c.city ? `<span class="text-xs font-medium text-stone-600">${escapeHtml(c.city)}</span>` : ""}
                       </div>
                       <div class="font-bold text-stone-900 text-sm sm:text-base cursor-pointer hover:text-[#0E7490] btn-detail" data-detail-id="${escapeHtml(c.id)}">${escapeHtml(c.title)}</div>
                       <div class="text-xs text-stone-600 flex flex-wrap gap-x-4 gap-y-1">
-                        <span><strong>時程：</strong>${escapeHtml(c.dateText)}</span>
-                        <span><strong>費用：</strong>${escapeHtml(c.feeText)}</span>
-                        <span><strong>單位：</strong>${escapeHtml(c.organizer)}</span>
+                        <span><strong>時程：</strong>${escapeHtml(dateDisplay)}</span>
+                        <span><strong>費用：</strong>${escapeHtml(feeDisplay)}</span>
+                        <span><strong>單位：</strong>${escapeHtml(orgDisplay)}</span>
                       </div>
                     </div>
                     <div class="flex items-center gap-1.5 flex-wrap shrink-0">
@@ -3550,7 +3591,7 @@
         if (state.acadCity !== "ALL" && a.city !== state.acadCity) return false;
         if (state.acadSavedOnly && !state.savedIds.has(a.id)) return false;
         if (state.acadTrack === "在職友善" && !a.workingFriendly) return false;
-        if (state.acadTrack === "國立校院" && !a.organizer.includes("國立")) return false;
+        if (state.acadTrack === "國立校院" && !String(a.organizer || "").includes("國立")) return false;
         if (state.acadTrack === "報名中／即將開始" && !(a.status === "報名中" || a.status === "即將開始")) return false;
         if (q) {
           const hay = [a.title, a.organizer, a.city, a.district, a.category, a.funding, a.summary, ...(a.tags || [])].join(" ").toLowerCase();
@@ -3696,7 +3737,7 @@
       renderTrainingSection();
       renderAcademicSection();
       renderVideoSection();
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function openDetailModal(itemId) {
@@ -3704,49 +3745,57 @@
       if (!c) return;
       state.activeItemId = itemId;
 
-      document.getElementById("modalHeaderBadges").innerHTML = `
-        <span class="px-2.5 py-1 rounded-md text-xs font-bold border ${getFundingBadgeClass(c.funding)}">${escapeHtml(c.funding)}</span>
-        <span class="px-2.5 py-1 rounded-md text-xs font-semibold ${getStatusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>
-        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-stone-100 text-stone-700">${escapeHtml(c.category)}</span>
-        ${c.sourceType === "manual"
-          ? `<span class="px-2.5 py-1 rounded-md text-xs font-bold bg-purple-100 text-purple-800">手動維護</span>`
-          : `<span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-100 text-sky-800">自動蒐集</span>`}
-      `;
+      const modalBadges = [
+        c.funding ? `<span class="px-2.5 py-1 rounded-md text-xs font-bold border ${getFundingBadgeClass(c.funding)}">${escapeHtml(c.funding)}</span>` : "",
+        c.status ? `<span class="px-2.5 py-1 rounded-md text-xs font-semibold ${getStatusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>` : "",
+        c.category ? `<span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-stone-100 text-stone-700">${escapeHtml(c.category)}</span>` : "",
+      ].filter(Boolean).join("");
+      document.getElementById("modalHeaderBadges").innerHTML = modalBadges;
+
+      const dateDisplay = c.dateText || c.sortDate || "依主辦單位公告";
+      const deadlineDisplay = c.deadline || c.deadline_date || "依主辦單位公告";
+      const locBase = [c.city, c.district].filter(Boolean).join("・");
+      const locModeDisplay = locBase && c.mode ? `${locBase}（${c.mode}）` : (locBase || c.mode || "依主辦單位公告");
+      const hoursDisplay = c.hoursOrCredits || "詳見官方簡章";
+      const feeDisplay = c.feeText || c.funding || "依官方簡章為準";
+      const orgDisplay = c.organizer || "請洽主辦單位";
+      const visibleTags = (c.tags || []).map(t => String(t || "").trim()).filter(t => t && t !== "手動維護");
 
       document.getElementById("modalBody").innerHTML = `
         <h2 class="text-lg sm:text-xl font-extrabold text-stone-900 leading-snug">${escapeHtml(c.title)}</h2>
-        <p class="text-sm text-stone-600 leading-relaxed bg-stone-50 p-3.5 rounded-xl border border-stone-200">${escapeHtml(c.summary)}</p>
+        ${c.summary ? `<p class="text-sm text-stone-600 leading-relaxed bg-stone-50 p-3.5 rounded-xl border border-stone-200">${escapeHtml(c.summary)}</p>` : ""}
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
           <div class="p-3 rounded-xl border border-stone-200">
             <div class="text-stone-400 text-xs mb-0.5">開課／招生時程</div>
-            <div class="font-bold text-stone-900">${escapeHtml(c.dateText)}</div>
+            <div class="font-bold text-stone-900">${escapeHtml(dateDisplay)}</div>
           </div>
           <div class="p-3 rounded-xl border border-stone-200">
             <div class="text-stone-400 text-xs mb-0.5">報名期限／狀態</div>
-            <div class="font-bold text-rose-700">${escapeHtml(c.deadline)}</div>
+            <div class="font-bold text-rose-700">${escapeHtml(deadlineDisplay)}</div>
           </div>
           <div class="p-3 rounded-xl border border-stone-200">
             <div class="text-stone-400 text-xs mb-0.5">地點與授課／入學型態</div>
-            <div class="font-bold text-stone-900">${escapeHtml(c.city)}・${escapeHtml(c.district)}（${escapeHtml(c.mode)}）</div>
+            <div class="font-bold text-stone-900">${escapeHtml(locModeDisplay)}</div>
           </div>
           <div class="p-3 rounded-xl border border-stone-200">
             <div class="text-stone-400 text-xs mb-0.5">時數／學位／認證</div>
-            <div class="font-bold text-stone-900">${escapeHtml(c.hoursOrCredits)}</div>
+            <div class="font-bold text-stone-900">${escapeHtml(hoursDisplay)}</div>
           </div>
           <div class="p-3 rounded-xl border border-stone-200 sm:col-span-2">
             <div class="text-stone-400 text-xs mb-0.5">費用與補助說明</div>
-            <div class="font-bold text-emerald-800">${escapeHtml(c.feeText)}</div>
+            <div class="font-bold text-emerald-800">${escapeHtml(feeDisplay)}</div>
           </div>
           <div class="p-3 rounded-xl border border-stone-200 sm:col-span-2">
             <div class="text-stone-400 text-xs mb-0.5">主辦單位／學校系所</div>
-            <div class="font-bold text-stone-900">${escapeHtml(c.organizer)}</div>
+            <div class="font-bold text-stone-900">${escapeHtml(orgDisplay)}</div>
           </div>
         </div>
 
+        ${visibleTags.length ? `
         <div class="flex flex-wrap gap-1.5 pt-1">
-          ${(c.tags || []).map(t => `<span class="px-2.5 py-1 rounded-full bg-[#ECFEFF] text-[#164E63] text-xs font-medium border border-[#A5F3FC]">#${escapeHtml(t)}</span>`).join("")}
-        </div>
+          ${visibleTags.map(t => `<span class="px-2.5 py-1 rounded-full bg-[#ECFEFF] text-[#164E63] text-xs font-medium border border-[#A5F3FC]">#${escapeHtml(t)}</span>`).join("")}
+        </div>` : ""}
       `;
 
       trackItemView(itemId);
@@ -3754,7 +3803,7 @@
       updateModalHelpfulBtn();
       document.getElementById("btnModalExternal").href = buildTrackedUrl(c.url || "#", c, "detail_modal");
       document.getElementById("detailModal").classList.remove("hidden");
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function updateModalBookmarkBtn() {
@@ -3992,7 +4041,11 @@
     document.getElementById("btnModalCopy").addEventListener("click", () => {
       const c = findAnyItem(state.activeItemId);
       if (!c) return;
-      const text = `【銀家長照課程】${c.title}\n時程：${c.dateText}\n地點：${c.city} ${c.district}\n費用：${c.feeText}\n單位：${c.organizer}\n連結：${c.url}`;
+      const locLine = [c.city, c.district].filter(Boolean).join(" ") || "線上／不限";
+      const dateLine = c.dateText || c.sortDate || "依主辦單位公告";
+      const feeLine = c.feeText || c.funding || "依簡章公告";
+      const orgLine = c.organizer || "請洽主辦單位";
+      const text = `【銀家長照課程】${c.title || ""}\n時程：${dateLine}\n地點：${locLine}\n費用：${feeLine}\n單位：${orgLine}\n連結：${c.url || ""}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast("已複製資訊，可直接貼給親友或 LINE 社群")).catch(() => fallbackCopy(text));
       } else {
@@ -4056,16 +4109,16 @@
         status: "報名中",
         sourceType: "manual",
         workingFriendly: fundingVal.includes("在職") || fundingVal.includes("學分") || fundingVal.includes("進修"),
-        tags: ["手動維護", fundingVal],
+        tags: [fundingVal].filter(Boolean),
         summary: document.getElementById("fSummary").value.trim() || "由管理員透過後台雙軌維護介面手動補登之資訊。",
         url: document.getElementById("fUrl").value.trim() || "https://news.enjoycare.tw/"
       };
 
       if (targetSec === "academic") {
-        state.academic.unshift(newItem);
+        state.academic.push(newItem);
         state.portal = "academic";
       } else {
-        state.courses.unshift(newItem);
+        state.courses.push(newItem);
         state.portal = "training";
       }
       document.getElementById("adminForm").reset();
@@ -4090,24 +4143,31 @@
         const manual = manRes.ok ? await manRes.json() : [];
         const manifest = mfRes.ok ? await mfRes.json() : null;
 
-        const manualMap = new Map(manual.map(m => [m.id, m]));
+        const todayStr = getTaipeiTodayStr();
+        const manualArr = Array.isArray(manual) ? manual : [];
+        const manualMap = new Map(manualArr.map(m => [m.id, m]));
         const mergeList = (baseList, secName) => {
           const out = [];
           baseList.forEach(item => {
             const ov = manualMap.get(item.id);
             if (ov) {
-              if (!ov.hidden) out.push({ ...item, ...ov });
+              if (!ov.hidden && !isManualCourseExpired(ov, todayStr)) out.push({ ...item, ...ov });
               manualMap.delete(item.id);
             } else if (!item.hidden) {
               out.push(item);
             }
           });
-          manual.forEach(m => {
-            if (manualMap.has(m.id) && m.section === secName && !m.hidden) {
-              out.unshift({ ...m, sourceType: "manual" });
+          manualArr.forEach(m => {
+            const mSec = m.section || "training";
+            if (manualMap.has(m.id) && mSec === secName && !m.hidden && !isManualCourseExpired(m, todayStr)) {
+              out.push({ ...m, sourceType: "manual" });
             }
           });
-          return out.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+          return out.sort((a, b) => {
+            const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+            if (pinDiff !== 0) return pinDiff;
+            return String(a.sortDate || "9999-99-99").localeCompare(String(b.sortDate || "9999-99-99"));
+          });
         };
 
         if (Array.isArray(autoC) && autoC.length) state.courses = mergeList(autoC, "training");

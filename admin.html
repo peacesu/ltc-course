@@ -236,6 +236,8 @@
           </select>
           <select id="manageFlagFilter" class="sm:col-span-4 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
             <option value="ALL">全部狀態</option>
+            <option value="expired">只看已到期</option>
+            <option value="expiring_soon">只看 7 天內到期</option>
             <option value="pinned">只看已置頂</option>
             <option value="hidden">只看已隱藏</option>
             <option value="locked">只看人工覆寫鎖定</option>
@@ -375,24 +377,50 @@
           <input id="fDateText" placeholder="2027/01/15 – 02/05" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">費用說明</label>
+          <label for="fFeeText" class="block text-xs font-bold text-slate-600 mb-1">費用說明</label>
           <input id="fFeeText" placeholder="NT$2,600 / 公費補助" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
+        <div>
+          <label for="fHoursOrCredits" class="block text-xs font-bold text-slate-600 mb-1">積分說明（選填）</label>
+          <input id="fHoursOrCredits" placeholder="長照積分 1.54 點" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label for="fCourseMode" class="block text-xs font-bold text-slate-600 mb-1">上課方式（選填）</label>
+          <select id="fCourseMode" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <option value="">未指定</option>
+            <option value="網路預錄課">網路預錄課</option>
+            <option value="線上同步直播">線上同步直播</option>
+            <option value="實體訓練">實體訓練</option>
+          </select>
+        </div>
+        <div>
+          <label for="fExpiresAt" class="block text-xs font-bold text-slate-600 mb-1">下架日（YYYY-MM-DD，選填）</label>
+          <input id="fExpiresAt" type="date" placeholder="2027-03-31" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+          <p class="text-[11px] text-slate-500 mt-1">下架日當天仍顯示（台灣時間），隔日起前台與 SEO 頁自動不顯示。</p>
+        </div>
+        <div class="flex items-center pt-5">
+          <label for="fPinned" class="inline-flex items-center gap-2 cursor-pointer select-none text-sm font-semibold text-slate-700">
+            <input id="fPinned" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-[#0E7490] focus:ring-[#06B6D4]" />
+            <span>置頂顯示（未勾選則依日期與其他課程一起排序）</span>
+          </label>
+        </div>
         <div class="sm:col-span-2">
-          <label class="block text-xs font-bold text-slate-600 mb-1">主辦單位 *</label>
+          <label for="fOrganizer" class="block text-xs font-bold text-slate-600 mb-1">主辦單位 *</label>
           <input id="fOrganizer" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
         <div class="sm:col-span-2">
-          <label class="block text-xs font-bold text-slate-600 mb-1">官方簡章網址 (https://) *</label>
+          <label for="fUrl" class="block text-xs font-bold text-slate-600 mb-1">官方簡章網址 (https://) *</label>
           <input id="fUrl" type="url" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          <p id="fUrlFeedback" class="hidden text-xs font-semibold text-rose-700 mt-1"></p>
+          <p class="text-[11px] text-slate-500 mt-1">儲存前自動擋下臨時轉址與圖片網址，並移除 gclid／gbraid／gad_*／fbclid／utm_* 追蹤參數（保留 videoId 等課程參數）。</p>
         </div>
         <div class="sm:col-span-2">
-          <label class="block text-xs font-bold text-slate-600 mb-1">課程摘要</label>
+          <label for="fSummary" class="block text-xs font-bold text-slate-600 mb-1">課程摘要</label>
           <textarea id="fSummary" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
         </div>
         <div class="sm:col-span-2 flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" id="btnCancelEdit" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50">取消</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-[#0E7490] hover:bg-[#155E75] text-white text-xs font-bold">儲存並推送至 GitHub</button>
+          <button type="button" id="btnCancelEdit" class="px-4 py-2 min-h-[44px] rounded-xl border border-slate-300 text-sm font-bold text-slate-600 hover:bg-slate-50">取消</button>
+          <button type="submit" class="px-5 py-2 min-h-[48px] rounded-xl bg-[#0E7490] hover:bg-[#155E75] text-white text-sm font-bold">儲存並推送至 GitHub</button>
         </div>
       </form>
     </div>
@@ -409,6 +437,7 @@
       activeTab: "agents",
       activeDataset: "courses",
       qFilter: "ALL",
+      editingOriginalItem: null,
       data: {
         courses: [], academic: [], videos: [], manual: [],
         quarantine: [], overrides: {}, blacklist: [], channels: [],
@@ -419,6 +448,100 @@
 
     function escapeHtml(s) {
       return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function getTaipeiTodayStr(now = new Date()) {
+      try {
+        const s = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Taipei",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(now);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      } catch (e) {}
+      return new Date(now.getTime() + 8 * 3600e3).toISOString().slice(0, 10);
+    }
+
+    function normalizeIsoDate(val) {
+      const s = String(val ?? "").trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return "";
+      const [y, m, d] = s.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return "";
+      return s;
+    }
+
+    function getExpiryState(item, todayStr = getTaipeiTodayStr()) {
+      const exp = normalizeIsoDate(item?.expires_at);
+      if (!exp) return { status: "none", daysLeft: null, date: "" };
+      const [ey, em, ed] = exp.split("-").map(Number);
+      const [ty, tm, td] = todayStr.split("-").map(Number);
+      const daysLeft = Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(ty, tm - 1, td)) / 86400000);
+      if (daysLeft < 0) return { status: "expired", daysLeft, date: exp };
+      if (daysLeft <= 7) return { status: "soon", daysLeft, date: exp };
+      return { status: "active", daysLeft, date: exp };
+    }
+
+    const IMAGE_EXT_RE = /\.(?:jpe?g|png|gif|webp|bmp|svg|ico|avif|tiff?)$/i;
+    const TRACKING_PARAM_KEYS = new Set(["gclid", "gbraid", "gad_source", "gad_campaignid", "fbclid"]);
+
+    function sanitizeAndValidateCourseUrl(rawUrl) {
+      const trimmed = String(rawUrl ?? "").trim();
+      if (!trimmed) {
+        return { ok: false, error: "請填寫官方簡章網址" };
+      }
+      let u;
+      try {
+        u = new URL(trimmed);
+      } catch (e) {
+        return { ok: false, error: "網址格式不正確，請輸入完整的 https:// 網址" };
+      }
+      if (u.protocol !== "https:") {
+        return { ok: false, error: "官方簡章網址必須以 https:// 開頭" };
+      }
+      const host = (u.hostname || "").toLowerCase();
+      const path = (u.pathname || "").toLowerCase();
+
+      // 對應 scripts/agents/agent4_auditor.py 的 classify_disallowed_url 規則
+      if (
+        host.includes("vertexaisearch.cloud.google.com") ||
+        path.includes("grounding-api-redirect") ||
+        ((host === "google.com" || host.endsWith(".google.com")) && path === "/url")
+      ) {
+        return { ok: false, error: "此連結為臨時轉址網址（非官方課程頁），請改填正式課程頁網址" };
+      }
+
+      if (IMAGE_EXT_RE.test(path) || path.includes("app_show_course_picture")) {
+        return { ok: false, error: "此連結為圖片網址（非官方課程頁），請改填正式課程頁網址" };
+      }
+
+      const keysToDelete = [];
+      for (const key of u.searchParams.keys()) {
+        const lk = key.toLowerCase();
+        if (TRACKING_PARAM_KEYS.has(lk) || lk.startsWith("utm_")) {
+          keysToDelete.push(key);
+        }
+      }
+      const removedParams = Array.from(new Set(keysToDelete));
+      keysToDelete.forEach(k => u.searchParams.delete(k));
+
+      return { ok: true, url: u.toString(), removedParams };
+    }
+
+    function setSelectValuePreservingCustom(selectEl, value, fallbackValue = "") {
+      selectEl.querySelectorAll('option[data-dynamic-opt="1"]').forEach(opt => opt.remove());
+      const target = value ?? "";
+      const targetStr = String(target).trim();
+      const hasOption = Array.from(selectEl.options).some(o => o.value === targetStr);
+      if (targetStr && !hasOption) {
+        const opt = document.createElement("option");
+        opt.value = targetStr;
+        opt.textContent = `${targetStr}（保留原值）`;
+        opt.dataset.dynamicOpt = "1";
+        selectEl.appendChild(opt);
+      }
+      selectEl.value = targetStr || fallbackValue;
     }
 
     let toastTimer = null;
@@ -759,49 +882,89 @@
       const cf = catSel.value;
       const ff = document.getElementById("manageFlagFilter").value;
       const ov = appState.data.overrides || {};
+      const todayStr = getTaipeiTodayStr();
+      const isManualDataset = appState.activeDataset === "manual";
+
+      let expiredTotal = 0;
+      let soonTotal = 0;
+      if (isManualDataset) {
+        list.forEach(it => {
+          const ex = getExpiryState(it, todayStr);
+          if (ex.status === "expired") expiredTotal++;
+          else if (ex.status === "soon") soonTotal++;
+        });
+      }
 
       const filtered = list.filter(it => {
         const cat = it.category || it.topic || "";
+        const expState = getExpiryState(it, todayStr);
         if (cf !== "ALL" && cat !== cf) return false;
+        if (ff === "expired" && expState.status !== "expired") return false;
+        if (ff === "expiring_soon" && expState.status !== "soon") return false;
         if (ff === "pinned" && !it.pinned) return false;
         if (ff === "hidden" && !it.hidden) return false;
         if (ff === "locked" && !ov[it.id]) return false;
         if (q) {
-          const hay = `${it.id} ${it.title} ${it.organizer || it.channel || ""} ${it.city || ""}`.toLowerCase();
+          const hay = `${it.id || ""} ${it.title || ""} ${it.organizer || it.channel || ""} ${it.city || ""} ${it.hoursOrCredits || ""} ${it.mode || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      document.getElementById("manageCountInfo").textContent = `顯示 ${filtered.length} / ${list.length} 筆`;
+      const expirySummary = isManualDataset && (expiredTotal || soonTotal)
+        ? `（已到期 ${expiredTotal} 筆・7 天內到期 ${soonTotal} 筆）`
+        : "";
+      document.getElementById("manageCountInfo").textContent = `顯示 ${filtered.length} / ${list.length} 筆${expirySummary}`;
       const tbody = document.getElementById("manageTbody");
       tbody.innerHTML = filtered.slice(0, 120).map(it => {
         const isLocked = Boolean(ov[it.id]);
+        const isManualItem = isManualDataset || it.sourceType === "manual";
+        const expState = getExpiryState(it, todayStr);
+        const expiryBadge = expState.status === "expired"
+          ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">已到期</span>`
+          : expState.status === "soon"
+            ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">${expState.daysLeft === 0 ? "7 天內到期（今天）" : `7 天內到期（剩 ${expState.daysLeft} 天）`}</span>`
+            : "";
         const badges = [
+          isManualItem ? `<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 font-bold">手動維護</span>` : "",
+          expiryBadge,
           it.pinned ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-bold">置頂</span>` : "",
           it.hidden ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-bold">已隱藏</span>` : "",
           isLocked ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">鎖定</span>` : "",
         ].filter(Boolean).join(" ") || `<span class="text-emerald-600 font-semibold">正常</span>`;
 
+        const subMetaParts = [it.funding || it.langLabel || "", it.mode || ""].filter(Boolean);
+        const expiryLine = expState.date
+          ? `<div class="text-[11px] font-semibold ${expState.status === "expired" ? "text-rose-700" : expState.status === "soon" ? "text-amber-700" : "text-slate-500"}">下架：${escapeHtml(expState.date)}</div>`
+          : "";
+        const rowCls = it.hidden
+          ? "opacity-60 bg-slate-50"
+          : expState.status === "expired"
+            ? "bg-rose-50/50 hover:bg-rose-50/80"
+            : expState.status === "soon"
+              ? "bg-amber-50/40 hover:bg-amber-50/70"
+              : "hover:bg-slate-50/80";
+
         const canEditCourse = appState.activeDataset === "courses" || appState.activeDataset === "manual";
         return `
-          <tr class="${it.hidden ? "opacity-60 bg-slate-50" : "hover:bg-slate-50/80"}">
+          <tr class="${rowCls}">
             <td class="py-2.5 px-3 max-w-xs">
               <div class="font-bold text-slate-900 truncate" title="${escapeHtml(it.title)}">${escapeHtml(it.title)}</div>
-              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(it.organizer || it.channel || "")} · <code>${escapeHtml(it.id)}</code></div>
+              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(it.organizer || it.channel || "")}${it.hoursOrCredits ? ` · ${escapeHtml(it.hoursOrCredits)}` : ""} · <code>${escapeHtml(it.id)}</code></div>
             </td>
             <td class="py-2.5 px-2 whitespace-nowrap">
               <div class="font-semibold text-slate-700">${escapeHtml(it.category || it.topic || "-")}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(it.funding || it.langLabel || "")}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(subMetaParts.join(" · "))}</div>
             </td>
             <td class="py-2.5 px-2 whitespace-nowrap">
               <div>${escapeHtml(it.sortDate || (it.publishedAt || "").slice(0, 10) || "-")}</div>
               <div class="text-[11px] text-slate-500">${escapeHtml(it.city || it.region || "")}</div>
+              ${expiryLine}
             </td>
-            <td class="py-2.5 px-2 whitespace-nowrap">${badges}</td>
+            <td class="py-2.5 px-2 whitespace-nowrap"><div class="flex flex-wrap items-center gap-1">${badges}</div></td>
             <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
               ${canEditCourse ? `<button type="button" data-act="edit" data-id="${escapeHtml(it.id)}" class="px-2 py-1 rounded-lg bg-cyan-50 text-[#0E7490] hover:bg-cyan-100 font-bold">編輯</button>` : ""}
-              ${appState.activeDataset === "courses" ? `
+              ${canEditCourse ? `
                 <button type="button" data-act="pin" data-id="${escapeHtml(it.id)}" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold">${it.pinned ? "取消置頂" : "置頂"}</button>
                 <button type="button" data-act="hide" data-id="${escapeHtml(it.id)}" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold">${it.hidden ? "顯示" : "隱藏"}</button>
               ` : ""}
@@ -836,12 +999,17 @@
         const field = act === "pin" ? "pinned" : "hidden";
         const newVal = !list[idx][field];
         list[idx][field] = newVal;
-        const ov = { ...(appState.data.overrides || {}) };
-        ov[id] = { ...(ov[id] || {}), [field]: newVal };
-        await ghPutJson("data/manual_overrides.json", ov, `admin: lock ${field}=${newVal} for ${id}`);
-        await ghPutJson(fileMap[ds], list, `admin: update ${field} for ${id}`);
-        appState.data.overrides = ov;
-        showToast(`已更新並鎖定 ${field === "pinned" ? (newVal ? "置頂" : "取消置頂") : (newVal ? "隱藏" : "顯示")}`);
+        if (ds === "courses") {
+          const ov = { ...(appState.data.overrides || {}) };
+          ov[id] = { ...(ov[id] || {}), [field]: newVal };
+          await ghPutJson("data/manual_overrides.json", ov, `admin: lock ${field}=${newVal} for ${id}`);
+          await ghPutJson(fileMap[ds], list, `admin: update ${field} for ${id}`);
+          appState.data.overrides = ov;
+          showToast(`已更新並鎖定 ${field === "pinned" ? (newVal ? "置頂" : "取消置頂") : (newVal ? "隱藏" : "顯示")}`);
+        } else {
+          await ghPutJson(fileMap[ds], list, `admin: update ${field} for manual course ${id}`);
+          showToast(`已更新手動課程：${field === "pinned" ? (newVal ? "置頂" : "取消置頂") : (newVal ? "隱藏" : "顯示")}`);
+        }
         renderEverything();
         return;
       }
@@ -860,21 +1028,33 @@
     }
 
     function openEditModal(mode, item = {}, quarantineId = "") {
+      appState.editingOriginalItem = mode === "new" ? null : { ...item };
       document.getElementById("fMode").value = mode;
       document.getElementById("fOrigId").value = item.id || "";
       document.getElementById("fQuarantineId").value = quarantineId;
-      document.getElementById("editModalTitle").textContent = mode === "new" ? "新增單筆課程" : mode === "quarantine_approve" ? "修正隔離項目並放行上架" : "編輯課程（自動覆寫鎖定）";
+      document.getElementById("editModalTitle").textContent =
+        mode === "new" ? "新增單筆課程"
+          : mode === "edit_manual" ? "編輯手動課程"
+            : mode === "quarantine_approve" ? "修正隔離項目並放行上架"
+              : "編輯課程（自動覆寫鎖定）";
       document.getElementById("fTitle").value = item.title || "";
-      document.getElementById("fCategory").value = item.category || "照服員資格訓練";
-      document.getElementById("fFunding").value = item.funding || "公費補助";
-      document.getElementById("fCity").value = item.city || "台北市";
-      document.getElementById("fMonth").value = item.month || "2027-01";
-      document.getElementById("fSortDate").value = item.sortDate || "2027-01-15";
+      setSelectValuePreservingCustom(document.getElementById("fCategory"), item.category, "照服員資格訓練");
+      setSelectValuePreservingCustom(document.getElementById("fFunding"), item.funding, "公費補助");
+      document.getElementById("fCity").value = item.city || (mode === "new" ? "台北市" : "");
+      document.getElementById("fMonth").value = item.month || (mode === "new" ? getTaipeiTodayStr().slice(0, 7) : "");
+      document.getElementById("fSortDate").value = item.sortDate || (mode === "new" ? getTaipeiTodayStr() : "");
       document.getElementById("fDeadlineDate").value = item.deadline_date || "";
       document.getElementById("fDateText").value = item.dateText || "";
       document.getElementById("fFeeText").value = item.feeText || "";
+      document.getElementById("fHoursOrCredits").value = item.hoursOrCredits || "";
+      setSelectValuePreservingCustom(document.getElementById("fCourseMode"), item.mode, "");
+      document.getElementById("fExpiresAt").value = normalizeIsoDate(item.expires_at);
+      document.getElementById("fPinned").checked = Boolean(item.pinned);
       document.getElementById("fOrganizer").value = item.organizer || "";
       document.getElementById("fUrl").value = item.url || "";
+      const urlFb = document.getElementById("fUrlFeedback");
+      urlFb.textContent = "";
+      urlFb.classList.add("hidden");
       document.getElementById("fSummary").value = item.summary || "";
       document.getElementById("editModal").classList.remove("hidden");
     }
@@ -1032,44 +1212,101 @@
     document.getElementById("btnCloseEditModal").addEventListener("click", () => document.getElementById("editModal").classList.add("hidden"));
     document.getElementById("btnCancelEdit").addEventListener("click", () => document.getElementById("editModal").classList.add("hidden"));
 
+    document.getElementById("fUrl").addEventListener("input", () => {
+      const urlFb = document.getElementById("fUrlFeedback");
+      urlFb.textContent = "";
+      urlFb.classList.add("hidden");
+    });
+
     document.getElementById("editForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const mode = document.getElementById("fMode").value;
       const origId = document.getElementById("fOrigId").value;
       const qid = document.getElementById("fQuarantineId").value;
-      const payload = {
+
+      const urlInput = document.getElementById("fUrl");
+      const urlFb = document.getElementById("fUrlFeedback");
+      const urlCheck = sanitizeAndValidateCourseUrl(urlInput.value);
+      if (!urlCheck.ok) {
+        urlFb.textContent = urlCheck.error;
+        urlFb.classList.remove("hidden");
+        urlInput.focus();
+        showToast(urlCheck.error, true);
+        return;
+      }
+      urlFb.textContent = "";
+      urlFb.classList.add("hidden");
+      urlInput.value = urlCheck.url;
+
+      const deadlineRaw = document.getElementById("fDeadlineDate").value.trim();
+      const deadlineNorm = deadlineRaw ? normalizeIsoDate(deadlineRaw) : "";
+      if (deadlineRaw && !deadlineNorm) {
+        showToast("報名截止日格式必須為有效日期 YYYY-MM-DD", true);
+        return;
+      }
+
+      const expiresRaw = document.getElementById("fExpiresAt").value.trim();
+      const expiresNorm = expiresRaw ? normalizeIsoDate(expiresRaw) : "";
+      if (expiresRaw && !expiresNorm) {
+        showToast("下架日格式必須為有效日期 YYYY-MM-DD", true);
+        return;
+      }
+
+      let existing = appState.editingOriginalItem ? { ...appState.editingOriginalItem } : {};
+      if (mode === "edit_manual" && origId) {
+        const found = appState.data.manual.find(x => String(x.id) === String(origId));
+        if (found) existing = { ...found, ...existing };
+      } else if (mode === "edit_course" && origId) {
+        const found = appState.data.courses.find(x => String(x.id) === String(origId));
+        if (found) existing = { ...found, ...existing };
+      } else if (mode === "quarantine_approve" && qid) {
+        const qRec = appState.data.quarantine.find(x => x.quarantine_id === qid);
+        if (qRec && qRec.item) existing = { ...qRec.item, ...existing };
+      }
+
+      const fundingVal = document.getElementById("fFunding").value;
+      const sortDateVal = document.getElementById("fSortDate").value.trim();
+      const formUpdates = {
         id: origId || `m-${Date.now()}`,
-        section: "training",
+        section: existing.section || "training",
         title: document.getElementById("fTitle").value.trim(),
         category: document.getElementById("fCategory").value,
-        funding: document.getElementById("fFunding").value,
+        funding: fundingVal,
         city: document.getElementById("fCity").value.trim(),
         month: document.getElementById("fMonth").value.trim(),
-        sortDate: document.getElementById("fSortDate").value.trim(),
-        deadline_date: document.getElementById("fDeadlineDate").value.trim() || null,
-        dateText: document.getElementById("fDateText").value.trim() || document.getElementById("fSortDate").value.trim(),
+        sortDate: sortDateVal,
+        deadline_date: deadlineNorm || null,
+        dateText: document.getElementById("fDateText").value.trim() || sortDateVal,
         feeText: document.getElementById("fFeeText").value.trim(),
+        hoursOrCredits: document.getElementById("fHoursOrCredits").value.trim(),
+        mode: document.getElementById("fCourseMode").value.trim(),
         organizer: document.getElementById("fOrganizer").value.trim(),
-        url: document.getElementById("fUrl").value.trim(),
+        url: urlCheck.url,
         summary: document.getElementById("fSummary").value.trim(),
-        sourceType: mode === "new" || mode === "edit_manual" ? "manual" : "auto",
-        pinned: false,
-        hidden: false,
+        sourceType: mode === "new" || mode === "edit_manual" ? "manual" : (existing.sourceType || "auto"),
+        pinned: document.getElementById("fPinned").checked,
+        hidden: Boolean(existing.hidden),
       };
+      if (expiresNorm || mode === "new" || mode === "edit_manual" || Object.prototype.hasOwnProperty.call(existing, "expires_at")) {
+        formUpdates.expires_at = expiresNorm || null;
+      }
+
+      const payload = { ...existing, ...formUpdates };
 
       try {
         if (mode === "new" || mode === "edit_manual") {
           const list = [...appState.data.manual];
-          const idx = list.findIndex(x => x.id === payload.id);
+          const idx = list.findIndex(x => String(x.id) === String(payload.id));
           if (idx >= 0) list[idx] = { ...list[idx], ...payload };
           else list.unshift(payload);
           await ghPutJson("data/manual_courses.json", list, `admin: save manual course ${payload.id}`);
           appState.data.manual = list;
         } else if (mode === "edit_course") {
           const list = [...appState.data.courses];
-          const idx = list.findIndex(x => x.id === payload.id);
+          const idx = list.findIndex(x => String(x.id) === String(payload.id));
           if (idx >= 0) list[idx] = { ...list[idx], ...payload };
-          const ov = { ...(appState.data.overrides || {}), [payload.id]: payload };
+          const prevOv = (appState.data.overrides || {})[payload.id] || {};
+          const ov = { ...(appState.data.overrides || {}), [payload.id]: { ...prevOv, ...formUpdates } };
           await ghPutJson("data/manual_overrides.json", ov, `admin: lock edited course ${payload.id}`);
           await ghPutJson("data/auto_courses.json", list, `admin: edit course ${payload.id}`);
           appState.data.courses = list;
@@ -1082,8 +1319,10 @@
           appState.data.courses = list;
           appState.data.quarantine = nextQ;
         }
+        appState.editingOriginalItem = null;
         document.getElementById("editModal").classList.add("hidden");
-        showToast("已儲存並推送至 GitHub！");
+        const cleanNote = urlCheck.removedParams.length ? `（已自動移除追蹤參數：${urlCheck.removedParams.join(", ")}）` : "";
+        showToast(`已儲存並推送至 GitHub！${cleanNote}`);
         renderEverything();
       } catch (err) {
         showToast(`儲存失敗：${err.message}`, true);
@@ -1096,10 +1335,24 @@
       try {
         const arr = JSON.parse(raw);
         if (!Array.isArray(arr)) throw new Error("必須為 JSON 陣列");
-        const next = [...arr, ...appState.data.manual];
-        await ghPutJson("data/manual_courses.json", next, `admin: batch import ${arr.length} manual courses`);
+        const cleaned = arr.map((item, i) => {
+          if (!item || typeof item !== "object") throw new Error(`第 ${i + 1} 筆不是有效的課程物件`);
+          const urlCheck = sanitizeAndValidateCourseUrl(item.url);
+          if (!urlCheck.ok) throw new Error(`第 ${i + 1} 筆網址不合規：${urlCheck.error}`);
+          const expRaw = String(item.expires_at ?? "").trim();
+          const expNorm = expRaw ? normalizeIsoDate(expRaw) : "";
+          if (expRaw && !expNorm) throw new Error(`第 ${i + 1} 筆 expires_at 格式無效（需為 YYYY-MM-DD）`);
+          return {
+            ...item,
+            url: urlCheck.url,
+            ...(expRaw ? { expires_at: expNorm } : {}),
+            sourceType: "manual",
+          };
+        });
+        const next = [...cleaned, ...appState.data.manual];
+        await ghPutJson("data/manual_courses.json", next, `admin: batch import ${cleaned.length} manual courses`);
         appState.data.manual = next;
-        showToast(`已批次匯入 ${arr.length} 筆並推送至 GitHub`);
+        showToast(`已批次匯入 ${cleaned.length} 筆並推送至 GitHub`);
         renderEverything();
       } catch (err) {
         showToast(`匯入失敗：${err.message}`, true);
