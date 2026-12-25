@@ -100,51 +100,6 @@ def normalize_fee_text(fee_text: str) -> str:
     return s
 
 
-CREDIT_RANGE_RE = re.compile(r"\d+(?:\.\d+)?\s*[-~～–—至到、/／]\s*\d+(?:\.\d+)?\s*(?:點|積分)")
-CREDIT_CANDIDATE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:點|積分)")
-CREDIT_BAD_AFTER_RE = re.compile(
-    r"^\s*(?:以上|以下|上限|起|左右|不等|以內|內|申請中|[+＋](?=\s*(?:$|[/／,，;；)）]))|[（(][^）)]*(?:申請中|預計|預估)[^）)]*[）)])"
-)
-CREDIT_BAD_BEFORE_SEG_RE = re.compile(
-    r"(?:上限|不占|不佔|最多|最高|至少|超過|未滿|約|預計|預估|申請中)|達\s*$"
-)
-CREDIT_SEG_SPLIT_RE = re.compile(r"[/／,，;；(（)）]")
-
-
-def extract_credit_points(hours_or_credits: Any) -> int | float | None:
-    """
-    由 hoursOrCredits 擷取明確單一積分數值（數字或 None）。
-    與前端 index.html extractCreditPoints() 維持完全一致規則：
-    - 明確單一數字（例：長照積分 1.54 點、長照積分 10 點（視同實體不占80點上限））→ 數值
-    - 範圍、以上／以下、上限、申請中／預計、純時數、無數字或多組數字 → None（寧可不顯示，不可猜）
-    """
-    if hours_or_credits is None:
-        return None
-    s = str(hours_or_credits).strip()
-    if not s or CREDIT_RANGE_RE.search(s):
-        return None
-
-    found: List[int | float] = []
-    for m in CREDIT_CANDIDATE_RE.finditer(s):
-        start, end = m.start(), m.end()
-        if start > 0 and s[start - 1] in ".0123456789":
-            continue
-        if CREDIT_BAD_AFTER_RE.match(s[end:]):
-            continue
-        seg_before = CREDIT_SEG_SPLIT_RE.split(s[:start])[-1]
-        if CREDIT_BAD_BEFORE_SEG_RE.search(seg_before):
-            continue
-        try:
-            val = float(m.group(1))
-        except ValueError:
-            continue
-        if val <= 0:
-            continue
-        found.append(int(val) if val.is_integer() else val)
-
-    return found[0] if len(found) == 1 else None
-
-
 def normalize_item(item: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
     """正規化單筆課程，回傳 (normalized_item, notes)。"""
     it = dict(item)
@@ -166,8 +121,6 @@ def normalize_item(item: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
         if re.match(r"^\d{4}-\d{2}-\d{2}$", sort_date):
             it["month"] = sort_date[:7]
             notes.append(f"月份由 sortDate 補齊：{it['month']}")
-
-    it["creditPoints"] = extract_credit_points(it.get("hoursOrCredits"))
 
     it.setdefault("section", "training")
     it.setdefault("institution_id", None)

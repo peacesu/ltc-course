@@ -2019,7 +2019,8 @@
     const CREDIT_BAD_AFTER_RE = /^\s*(?:以上|以下|上限|起|左右|不等|以內|內|申請中|[+＋](?=\s*(?:$|[\/／,，;；)）]))|[（(][^）)]*(?:申請中|預計|預估)[^）)]*[）)])/;
     const CREDIT_BAD_BEFORE_SEG_RE = /(?:上限|不占|不佔|最多|最高|至少|超過|未滿|約|預計|預估|申請中)|達\s*$/;
     const CREDIT_SEG_SPLIT_RE = /[\/／,，;；(（)）]/;
-    const MANDATORY_KEYWORDS = ["必修", "消防安全", "緊急應變", "感染管制", "性別敏感度", "原住民族", "多元族群"];
+    const MANDATORY_ALL_FIELD_KEYWORDS = ["必修", "消防安全", "感染管制", "性別敏感度", "原住民族", "多元族群"];
+    const MANDATORY_TITLE_CREDIT_KEYWORDS = ["緊急應變"];
     const ONLINE_80_MODES = new Set(["網路預錄課", "線上預錄自學", "線上非同步"]);
 
     function extractCreditPoints(hoursOrCredits) {
@@ -2045,21 +2046,13 @@
       return found.length === 1 ? found[0] : null;
     }
 
-    function resolveCreditPoints(course) {
-      if (!course || typeof course !== "object") return null;
-      if (Object.prototype.hasOwnProperty.call(course, "creditPoints") && course.creditPoints !== undefined) {
-        if (course.creditPoints === null) return null;
-        const n = Number(course.creditPoints);
-        return Number.isFinite(n) && n > 0 ? n : null;
-      }
-      return extractCreditPoints(course.hoursOrCredits);
-    }
-
     function isMandatoryCourse(course) {
       if (!course || course.category !== "長照小卡120點積分") return false;
+      const titleAndCredits = `${course.title || ""} ${course.hoursOrCredits || ""}`;
+      if (MANDATORY_TITLE_CREDIT_KEYWORDS.some(kw => titleAndCredits.includes(kw))) return true;
       const tagsStr = Array.isArray(course.tags) ? course.tags.join(" ") : "";
-      const hay = `${course.title || ""} ${course.hoursOrCredits || ""} ${tagsStr}`;
-      return MANDATORY_KEYWORDS.some(kw => hay.includes(kw));
+      const hay = `${titleAndCredits} ${tagsStr}`;
+      return MANDATORY_ALL_FIELD_KEYWORDS.some(kw => hay.includes(kw));
     }
 
     function getCourseModeBadge(course) {
@@ -2072,7 +2065,7 @@
 
     function renderTrainingCardBadgesHtml(course) {
       const badges = [];
-      const creditPts = resolveCreditPoints(course);
+      const creditPts = extractCreditPoints(course && course.hoursOrCredits);
       const mandatory = isMandatoryCourse(course);
       const isFree = course && course.funding === "免費";
 
