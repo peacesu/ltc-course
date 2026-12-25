@@ -394,26 +394,12 @@
           <div class="lg:col-span-2">
             <select id="monthSelect" aria-label="按月份篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">
               <option value="ALL">全部月份</option>
-              <option value="2027-01">2027 年 1 月</option>
-              <option value="2027-02">2027 年 2 月</option>
-              <option value="2027-03">2027 年 3 月</option>
-              <option value="2027-04">2027 年 4 月</option>
-              <option value="2027-08">2027 年 8 月</option>
-              <option value="YEAR_ROUND">全年度隨到隨上</option>
             </select>
           </div>
 
           <div class="lg:col-span-2">
             <select id="citySelect" aria-label="按縣市篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">
               <option value="ALL">全部縣市／線上</option>
-              <option value="線上／不限">線上／不限地區</option>
-              <option value="全台各考區">全台各考區</option>
-              <option value="台北市">台北市</option>
-              <option value="新北市">新北市</option>
-              <option value="台中市">台中市</option>
-              <option value="高雄市">高雄市</option>
-              <option value="嘉義市">嘉義市</option>
-              <option value="屏東縣">屏東縣</option>
             </select>
           </div>
 
@@ -452,6 +438,16 @@
               重設篩選
             </button>
           </div>
+        </div>
+
+        <div id="subsidyOnlyBar" class="hidden w-full min-w-0 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+          <div class="flex items-center gap-2 text-sm font-bold">
+            <span class="inline-flex items-center justify-center w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span>只看公費／免費</span>
+          </div>
+          <button id="btnClearSubsidyOnly" type="button" style="min-height:44px;" class="min-h-[44px] px-3.5 py-2 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-sm font-bold inline-flex items-center justify-center gap-1 transition">
+            ✕ 取消
+          </button>
         </div>
       </section>
 
@@ -517,32 +513,12 @@
           <div class="lg:col-span-3">
             <select id="acadMonthSelect" aria-label="按招生時程篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="ALL">全部招生／開課時程</option>
-              <option value="2026-12">2026 年 12 月 – 2027 年 1 月（冬季報名）</option>
-              <option value="2027-04">2027 年 4 月 – 6 月（春季／免試簡章）</option>
-              <option value="SEMESTER">每學期／常態招生（學分班與學程）</option>
             </select>
           </div>
 
           <div class="lg:col-span-3">
             <select id="acadCitySelect" aria-label="按學校所在縣市篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="ALL">全部縣市（全台 17 縣市）</option>
-              <option value="台北市">台北市</option>
-              <option value="新北市">新北市</option>
-              <option value="基隆市">基隆市</option>
-              <option value="桃園市">桃園市</option>
-              <option value="新竹市">新竹市</option>
-              <option value="新竹縣">新竹縣</option>
-              <option value="苗栗縣">苗栗縣</option>
-              <option value="台中市">台中市</option>
-              <option value="南投縣">南投縣</option>
-              <option value="嘉義縣">嘉義縣</option>
-              <option value="台南市">台南市</option>
-              <option value="高雄市">高雄市</option>
-              <option value="屏東縣">屏東縣</option>
-              <option value="宜蘭縣">宜蘭縣</option>
-              <option value="花蓮縣">花蓮縣</option>
-              <option value="台東縣">台東縣</option>
-              <option value="金門縣">金門縣</option>
+              <option value="ALL">全部縣市</option>
             </select>
           </div>
 
@@ -1881,14 +1857,121 @@
 
     const MONTH_LABELS = {
       "2026-12": "2026 年 12 月 – 2027 年 1 月（冬季招生）",
-      "2027-01": "2027 年 1 月（116年1月）",
-      "2027-02": "2027 年 2 月（116年2月）",
-      "2027-03": "2027 年 3 月（116年3月）",
       "2027-04": "2027 年 4 月 – 6 月（春季簡章／開訓）",
-      "2027-08": "2027 年 8 月（116年8月）",
       "YEAR_ROUND": "全年度隨到隨上",
       "SEMESTER": "每學期／常態招生"
     };
+
+    const ACAD_MONTH_OPTION_LABELS = {
+      "2026-12": "2026 年 12 月 – 2027 年 1 月（冬季報名）",
+      "2027-04": "2027 年 4 月 – 6 月（春季／免試簡章）",
+      "SEMESTER": "每學期／常態招生（學分班與學程）",
+      "YEAR_ROUND": "全年度隨到隨上"
+    };
+
+    const SPECIAL_CITIES = new Set(["線上／不限", "全台各考區", "全國"]);
+    const CITY_ORDER = [
+      "線上／不限",
+      "全台各考區",
+      "全國",
+      "台北市",
+      "新北市",
+      "基隆市",
+      "桃園市",
+      "新竹市",
+      "新竹縣",
+      "苗栗縣",
+      "台中市",
+      "彰化縣",
+      "南投縣",
+      "雲林縣",
+      "嘉義市",
+      "嘉義縣",
+      "台南市",
+      "高雄市",
+      "屏東縣",
+      "宜蘭縣",
+      "花蓮縣",
+      "台東縣",
+      "澎湖縣",
+      "金門縣",
+      "連江縣"
+    ];
+    const CITY_ORDER_MAP = new Map(CITY_ORDER.map((c, idx) => [c, idx]));
+
+    function compareCityKeys(a, b) {
+      const ia = CITY_ORDER_MAP.has(a) ? CITY_ORDER_MAP.get(a) : 9999;
+      const ib = CITY_ORDER_MAP.has(b) ? CITY_ORDER_MAP.get(b) : 9999;
+      if (ia !== ib) return ia - ib;
+      return String(a).localeCompare(String(b), "zh-Hant");
+    }
+
+    function getMonthSortRank(key) {
+      if (key === "YEAR_ROUND") return 2;
+      if (key === "SEMESTER") return 3;
+      if (/^\d{4}-\d{2}$/.test(String(key))) return 0;
+      return 1;
+    }
+
+    function compareMonthKeys(a, b) {
+      const ra = getMonthSortRank(a);
+      const rb = getMonthSortRank(b);
+      if (ra !== rb) return ra - rb;
+      return String(a).localeCompare(String(b));
+    }
+
+    function formatTrainingMonthLabel(monthKey) {
+      if (!monthKey || monthKey === "OTHER") return "其他／依公告";
+      if (monthKey === "YEAR_ROUND") return "全年度隨到隨上";
+      if (monthKey === "SEMESTER") return "每學期／常態招生";
+      const m = /^(\d{4})-(\d{2})$/.exec(String(monthKey));
+      if (m) return `${m[1]} 年 ${Number(m[2])} 月`;
+      return String(monthKey);
+    }
+
+    function formatAcademicMonthLabel(monthKey, forTimeline = false) {
+      if (!monthKey || monthKey === "OTHER") return "其他／依公告";
+      const table = forTimeline ? MONTH_LABELS : ACAD_MONTH_OPTION_LABELS;
+      if (table[monthKey]) return table[monthKey];
+      return formatTrainingMonthLabel(monthKey);
+    }
+
+    function buildDynamicSelectOptions(selectEl, items, field, currentVal, opts) {
+      if (!selectEl) return;
+      const counts = new Map();
+      (items || []).forEach(item => {
+        const val = item && item[field];
+        if (!val) return;
+        counts.set(val, (counts.get(val) || 0) + 1);
+      });
+
+      const keys = Array.from(counts.keys());
+      if (currentVal && currentVal !== "ALL" && !counts.has(currentVal)) {
+        counts.set(currentVal, 0);
+        keys.push(currentVal);
+      }
+
+      keys.sort(opts.sorter);
+
+      const allLabel = typeof opts.allLabel === "function" ? opts.allLabel(counts) : opts.allLabel;
+      const html = [
+        `<option value="ALL">${escapeHtml(allLabel)}</option>`,
+        ...keys.map(k => {
+          const cnt = counts.get(k) || 0;
+          const baseLabel = opts.formatLabel ? opts.formatLabel(k) : k;
+          return `<option value="${escapeHtml(k)}">${escapeHtml(baseLabel)}（${cnt}）</option>`;
+        })
+      ].join("");
+
+      if (selectEl.dataset.optHtml !== html) {
+        selectEl.innerHTML = html;
+        selectEl.dataset.optHtml = html;
+      }
+      const targetVal = currentVal || "ALL";
+      if (selectEl.value !== targetVal) {
+        selectEl.value = targetVal;
+      }
+    }
 
 
     // 分區四：精選教學影音與大學免費公開課（內建已驗證種子資料，優先由 data/auto_videos.json 動態載入）
@@ -3499,8 +3582,11 @@
       });
 
       let html = `<div class="space-y-6">`;
+      const isAcademicTimeline = accentColor === "indigo";
       groups.forEach((items, monthKey) => {
-        const label = MONTH_LABELS[monthKey] || (monthKey === "OTHER" ? "其他／依公告" : monthKey);
+        const label = isAcademicTimeline
+          ? formatAcademicMonthLabel(monthKey, true)
+          : formatTrainingMonthLabel(monthKey);
         html += `
           <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
             <div class="px-5 py-3 bg-stone-50 border-b border-stone-200 flex items-center justify-between">
@@ -3593,6 +3679,28 @@
     }
 
     function renderTrainingSection() {
+      buildDynamicSelectOptions(
+        document.getElementById("monthSelect"),
+        state.courses,
+        "month",
+        state.month,
+        {
+          allLabel: "全部月份",
+          sorter: compareMonthKeys,
+          formatLabel: formatTrainingMonthLabel
+        }
+      );
+      buildDynamicSelectOptions(
+        document.getElementById("citySelect"),
+        state.courses,
+        "city",
+        state.city,
+        {
+          allLabel: "全部縣市／線上",
+          sorter: compareCityKeys
+        }
+      );
+
       const baseForCats = getCoursesMatchingOtherFilters();
       const catCounts = {};
       CATEGORIES.forEach(cat => {
@@ -3643,6 +3751,11 @@
       fundContainer.querySelectorAll(".funding-pill").forEach(btn => {
         btn.addEventListener("click", () => { state.funding = btn.dataset.funding; renderAll(); });
       });
+
+      const subsidyOnlyBar = document.getElementById("subsidyOnlyBar");
+      if (subsidyOnlyBar) {
+        subsidyOnlyBar.classList.toggle("hidden", !state.subsidyOnly);
+      }
 
       const filtered = getFilteredCourses();
       const subsidyCount = filtered.filter(c => c.funding === "公費補助" || c.funding === "免費").length;
@@ -3699,6 +3812,34 @@
     }
 
     function renderAcademicSection() {
+      buildDynamicSelectOptions(
+        document.getElementById("acadMonthSelect"),
+        state.academic,
+        "month",
+        state.acadMonth,
+        {
+          allLabel: "全部招生／開課時程",
+          sorter: compareMonthKeys,
+          formatLabel: (k) => formatAcademicMonthLabel(k, false)
+        }
+      );
+      buildDynamicSelectOptions(
+        document.getElementById("acadCitySelect"),
+        state.academic,
+        "city",
+        state.acadCity,
+        {
+          allLabel: (counts) => {
+            let countyCnt = 0;
+            counts.forEach((cnt, key) => {
+              if (cnt > 0 && !SPECIAL_CITIES.has(key)) countyCnt++;
+            });
+            return `全部縣市（全台 ${countyCnt} 縣市）`;
+          },
+          sorter: compareCityKeys
+        }
+      );
+
       const baseForLevels = getAcademicMatchingOtherFilters();
       const levelCounts = {};
       ACAD_LEVELS.forEach(lv => {
@@ -4032,6 +4173,14 @@
     document.getElementById("btnViewTimeline").addEventListener("click", () => { state.view = "timeline"; saveViewPrefs(); renderAll(); });
     document.getElementById("btnSavedOnly").addEventListener("click", () => { state.savedOnly = !state.savedOnly; renderAll(); });
     document.getElementById("btnResetFilters").addEventListener("click", resetFilters);
+    const btnClearSubsidyOnly = document.getElementById("btnClearSubsidyOnly");
+    if (btnClearSubsidyOnly) {
+      btnClearSubsidyOnly.addEventListener("click", () => {
+        state.subsidyOnly = false;
+        renderAll();
+        showToast("已取消公費／免費篩選，恢復全部課程");
+      });
+    }
 
     // KPI 快捷篩選點擊事件（Tab 1 & Tab 2）
     const kpiCardTotal = document.getElementById("kpiCardTotal");
@@ -4525,21 +4674,30 @@
       });
     });
 
+    const GUIDE_ACAD_LEVEL_MAP = {
+      "推廣學分班": "推廣學分班",
+      "在職專班／碩士": "研究所／碩專班"
+    };
     document.querySelectorAll("[data-guide-acad]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const track = btn.getAttribute("data-guide-acad") || "全部進修型態";
+        const raw = btn.getAttribute("data-guide-acad") || "";
+        const targetLevel = GUIDE_ACAD_LEVEL_MAP[raw] || (ACAD_LEVELS.includes(raw) ? raw : "全部學制");
         state.portal = "academic";
-        state.acadLevel = "全部學制";
-        state.acadTrack = track;
+        state.acadLevel = targetLevel;
+        state.acadTrack = "全部進修型態";
         state.acadMonth = "ALL";
         state.acadCity = "ALL";
         state.acadSearch = "";
         state.acadSavedOnly = false;
         document.getElementById("acadSearchInput").value = "";
         document.getElementById("btnClearAcadSearch").classList.add("hidden");
+        const am = document.getElementById("acadMonthSelect");
+        const ac = document.getElementById("acadCitySelect");
+        if (am) am.value = "ALL";
+        if (ac) ac.value = "ALL";
         renderAll();
         document.getElementById("academicContainer").scrollIntoView({ behavior: "smooth", block: "start" });
-        showToast(`已切換至正規學歷「${track}」`);
+        showToast(`已切換至正規學歷「${targetLevel}」`);
       });
     });
 
@@ -5044,10 +5202,12 @@
             state.acadSearch = qParam;
             const as = document.getElementById("acadSearchInput");
             if (as) as.value = qParam;
+            document.getElementById("btnClearAcadSearch")?.classList.remove("hidden");
           } else {
             state.search = qParam;
             const si = document.getElementById("searchInput");
             if (si) si.value = qParam;
+            document.getElementById("btnClearSearch")?.classList.remove("hidden");
           }
         }
         renderAll();
@@ -5056,8 +5216,8 @@
 
     initFirebaseV6();
     applySeoUrlParams();
-    Promise.resolve(loadLiveData()).finally(applySeoUrlParams);
-    Promise.resolve(loadLiveVideos()).finally(applySeoUrlParams);
+    loadLiveData();
+    loadLiveVideos();
   
     // ==================== 加入桌面捷徑（PWA / 書籤引導） ====================
     let deferredInstallPrompt = null;
