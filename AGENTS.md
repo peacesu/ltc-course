@@ -4,8 +4,8 @@
 
 ## 〇、上線與協作規則（優先於本檔其他內容）
 
-1. 推送到 main 就會上線。任何修改先在本機或分支完成，給站長看預覽；站長明確回覆「好」之後才能推送到 main。
-2. 開工前和推送前都要 git pull --rebase origin main。禁止 force push。data/ 有衝突時以線上版為準。
+1. main 一更新就會上線。任何修改都要從最新的 main 開分支、推送分支、開 Pull Request，附上電腦和手機預覽；由站長親自按合併才上線。不可直接推送到 main，也不可自己合併。
+2. 開工前和推送前都要 git pull --rebase origin main。禁止 force push 到 main。一個 Pull Request 只做一件事；除非任務就是改資料，不要包含 data/ 的檔案，有衝突時以線上版為準。
 3. 本程式庫只由 Antigravity 修改；總站、總後台、樂活小鎮由 Claude 修改。
 4. 通行證、隱私權說明、firestore.rules、Firebase 與 LINE 的登入設定由 Claude 維護，需要修改時寫「跨站需求單」，不要動手。
 5. 凡是多收集使用者資料、動到 LINE 官方帳號、會產生費用、或要刪除檔案，一律先停下來問站長。
