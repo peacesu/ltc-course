@@ -110,6 +110,8 @@
 全站所有文案、AI 摘要、家屬分流頁、活動與按鈕文字，**嚴禁出現以下醫療或診斷宣稱字詞**：
 - `失智風險`、`認知退化`、`篩檢`、`診斷`、`治療`、`預防失智`
 
+禁用詞是指不可把銀家的網站、遊戲或工具說成有預防、延緩、篩檢、診斷或治療的效果。衛福部的正式名稱、名詞解釋、新聞與外部課程的客觀描述可以保留。
+
 ### 4.3 高齡友善與行動端 UI 下限
 - 表單與互動元件字級不得小於 `14px`，主要閱讀文字為 `16px`。
 - 主要行動呼籲（CTA）與送出按鈕高度至少 `48px`（`min-h-[48px]`）。
@@ -124,7 +126,7 @@
 
 | 優先級 | 項目 | 實作重點與注意事項 |
 |---|---|---|
-| **P0** | 【已完成】據點免費數位教具包上線 | 已上線（`assets/enjoy-town-hub-toolkit-v1.pdf` 含 `peacesu@muse.ai`，`index.html` `<main>` 頂部已加入 `#hubToolkitBanner`，具 `w-full min-w-0`、`min-h-[48px]`、`target="_blank" rel="noopener noreferrer"` 及無 PII 的 GA4 事件 `toolkit_download`）。 |
+| **P0** | 【已完成】據點免費數位教具包上線 | 已上線（`assets/enjoy-town-hub-toolkit-v2.pdf` 含 `peacesu@muse.ai`，`index.html` `<main>` 頂部已加入 `#hubToolkitBanner`，具 `w-full min-w-0`、`min-h-[48px]`、`target="_blank" rel="noopener noreferrer"` 及無 PII 的 GA4 事件 `toolkit_download`）。 |
 | **P1** | 照護家屬專屬分流視圖（`?audience=family`） | 擴充 `applySeoUrlParams()` 支援 `?audience=family`，自動聚焦居家照護技巧、情緒應對、輔具使用等家屬影音與公開課，文案嚴守 SaMD 零醫療宣稱。 |
 | **P1** | 「免費 120 點積分課」快捷入口與 SEO 頁 | 強化免費長照積分課的快捷篩選與 `scripts/generate_seo_pages.py` 對應常青落地頁（須保留 `GA_SNIPPET`）。 |
 | **P1** | 【暫停，待站長決定】教具包下載後選填據點登記與 LINE OA 貼標引導 | 下載教具包本身可以做；據點登記與貼標先不做（會多收集個資，且 LINE 官方帳號專供樂活小鎮使用）。 |
