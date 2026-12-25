@@ -2519,14 +2519,70 @@
       return `${period}${h12}:${m}`;
     }
 
-    function getSavedCreditTotal() {
+    const CALC_STORAGE_KEY = "enjoycare_credit_calc_v1";
+    const calcIds = ["calcProf", "calcQel", "calcMand4", "calcOnline", "calcInd", "calcMulti"];
+
+    function calcCreditSummary(raw) {
+      const src = (raw && typeof raw === "object") ? raw : {};
+      const toNum = (v) => {
+        const n = parseFloat(v);
+        return Number.isFinite(n) ? Math.max(0, n) : 0;
+      };
+      const cleanNum = (n) => Math.round(n * 1000) / 1000;
+
+      const prof = toNum(src.calcProf);
+      const qel = toNum(src.calcQel);
+      const mand4 = toNum(src.calcMand4);
+      const online = toNum(src.calcOnline);
+      const ind = toNum(src.calcInd);
+      const multi = toNum(src.calcMulti);
+
+      const qelCounted = Math.min(qel, 36);
+      const qelOverflow = cleanNum(Math.max(0, qel - 36));
+      const onlineOverflow = cleanNum(Math.max(0, online - 80));
+      const rawValid = cleanNum(prof + qelCounted);
+      const effectiveValid = cleanNum(Math.max(0, rawValid - onlineOverflow));
+
+      const gapTotal = cleanNum(Math.max(0, 120 - effectiveValid));
+      const gapQel = cleanNum(Math.max(0, 24 - qel));
+      const gapMand4 = cleanNum(Math.max(0, 10 - mand4));
+      const gapInd = cleanNum(Math.max(0, 6 - ind));
+      const gapMulti = cleanNum(Math.max(0, 6 - multi));
+      const onlineRemain = cleanNum(Math.max(0, 80 - online));
+
+      return {
+        prof, qel, mand4, online, ind, multi,
+        qelCounted, qelOverflow, onlineOverflow, rawValid, effectiveValid,
+        gapTotal, gapQel, gapMand4, gapInd, gapMulti, onlineRemain
+      };
+    }
+
+    function hasCreditCalcData(raw) {
+      if (!raw || typeof raw !== "object") return false;
+      return calcIds.some(id => raw[id] !== undefined && raw[id] !== null && String(raw[id]).trim() !== "");
+    }
+
+    function hasNonZeroCreditCalc(raw) {
+      if (!raw || typeof raw !== "object") return false;
+      return calcIds.some(id => {
+        const n = parseFloat(raw[id]);
+        return Number.isFinite(n) && n > 0;
+      });
+    }
+
+    function readSavedCreditCalc() {
       try {
-        const c = JSON.parse(localStorage.getItem(CALC_STORAGE_KEY) || "{}");
-        const sum = (Number(c.pro) || 0) + (Number(c.law) || 0) + (Number(c.ethics) || 0) + (Number(c.quality) || 0)
-          + (Number(c.fire) || 0) + (Number(c.infection) || 0) + (Number(c.gender) || 0) + (Number(c.culture) || 0)
-          + (Number(c.total) || 0);
-        if (sum > 0) return sum;
-        return Object.values(c).reduce((acc, v) => acc + (typeof v === "number" && Number.isFinite(v) ? v : (typeof v === "string" && /^\d+(\.\d+)?$/.test(v) ? Number(v) : 0)), 0);
+        const rawStr = localStorage.getItem(CALC_STORAGE_KEY);
+        if (!rawStr) return null;
+        const parsed = JSON.parse(rawStr);
+        return (parsed && typeof parsed === "object") ? parsed : null;
+      } catch (e) { return null; }
+    }
+
+    function getSavedCreditTotal(raw) {
+      try {
+        const c = (raw && typeof raw === "object") ? raw : readSavedCreditCalc();
+        return calcCreditSummary(c).effectiveValid;
       } catch (e) { return 0; }
     }
 
@@ -2565,22 +2621,46 @@
     async function loadUserCloudData(uid) {
       if (!fbState.enabled || !fbState.db || !uid) return;
       try {
+        const localSavedBefore = [...state.savedIds];
+        const localHelpfulBefore = [...fbState.helpfulIds];
+        const localCalcBefore = readSavedCreditCalc();
+        let cloudSavedSet = new Set();
+        let cloudHelpfulSet = new Set();
+        let hasCloudCalc = false;
+
         const doc = await fbState.db.collection("users").doc(uid).get();
         if (doc.exists) {
           const data = doc.data() || {};
           const savedFromCourse = Array.isArray(data.savedIds) ? data.savedIds : (Array.isArray(data.courseData?.savedIds) ? data.courseData.savedIds : []);
+          cloudSavedSet = new Set(savedFromCourse);
           if (savedFromCourse.length) {
             savedFromCourse.forEach(id => state.savedIds.add(id));
             persistSaved();
           }
           if (Array.isArray(data.helpfulIds)) {
+            cloudHelpfulSet = new Set(data.helpfulIds);
             data.helpfulIds.forEach(id => fbState.helpfulIds.add(id));
             try { localStorage.setItem(HELPFUL_STORAGE_KEY, JSON.stringify([...fbState.helpfulIds])); } catch (e) {}
           }
-          if (data.creditCalc && typeof data.creditCalc === "object") {
+          if (hasCreditCalcData(data.creditCalc)) {
+            hasCloudCalc = true;
             localStorage.setItem(CALC_STORAGE_KEY, JSON.stringify(data.creditCalc));
             if (typeof loadCalcInputs === "function") loadCalcInputs();
-            if (typeof updateCreditCalc === "function") updateCreditCalc();
+            if (typeof updateCreditCalc === "function") updateCreditCalc(false);
+
+            const expectedCreditTotal = calcCreditSummary(data.creditCalc).effectiveValid;
+            const cloudCreditTotal = data.courseData?.creditTotal;
+            const hasCloudCreditTotal = cloudCreditTotal !== undefined && cloudCreditTotal !== null;
+            const cloudCreditMatches = typeof cloudCreditTotal === "number" && Number.isFinite(cloudCreditTotal) && cloudCreditTotal === expectedCreditTotal;
+            if ((hasCloudCreditTotal && !cloudCreditMatches) || (!hasCloudCreditTotal && hasNonZeroCreditCalc(data.creditCalc))) {
+              await fbState.db.collection("users").doc(uid).set({
+                courseData: {
+                  creditTotal: expectedCreditTotal,
+                  updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                },
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true });
+            }
           }
           // 讀取跨站收藏（長照地圖 mapData 與長照日報 newsData）
           const mapRaw = data.mapData?.savedItems || data.mapData?.favorites || data.mapData?.savedIds || data.mapFavorites || [];
@@ -2592,31 +2672,41 @@
           fbState.lastSyncedAt = formatSyncTime();
           renderAll();
         }
-        // 回寫合併後的本機資料至雲端
-        await syncUserCloudData();
+        // 僅在有本機未同步資料時才回寫雲端（沒有用過試算器的會員不寫入）
+        const hasNewLocalSaved = localSavedBefore.some(id => !cloudSavedSet.has(id));
+        const hasNewLocalHelpful = localHelpfulBefore.some(id => !cloudHelpfulSet.has(id));
+        const hasNewLocalCalc = !hasCloudCalc && hasCreditCalcData(localCalcBefore) && hasNonZeroCreditCalc(localCalcBefore);
+        if (hasNewLocalSaved || hasNewLocalHelpful || hasNewLocalCalc) {
+          await syncUserCloudData();
+        }
       } catch (e) {}
     }
 
     async function syncUserCloudData(showNotify) {
       if (!fbState.enabled || !fbState.db || !fbState.user) return;
       try {
-        const calcRaw = JSON.parse(localStorage.getItem(CALC_STORAGE_KEY) || "{}");
+        const calcRaw = readSavedCreditCalc();
+        const hasCalc = hasCreditCalcData(calcRaw);
         const savedSummary = resolveSavedCourseItems().slice(0, 30).map(x => ({
           id: x.id, title: x.title, sub: x.sub, kind: x.kind, url: x.url
         }));
-        await fbState.db.collection("users").doc(fbState.user.uid).set({
+        const courseDataPayload = {
+          savedIds: [...state.savedIds],
+          savedItems: savedSummary,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        const payload = {
           displayName: fbState.user.displayName || "",
           savedIds: [...state.savedIds],
           helpfulIds: [...fbState.helpfulIds],
-          creditCalc: calcRaw,
-          courseData: {
-            savedIds: [...state.savedIds],
-            savedItems: savedSummary,
-            creditTotal: getSavedCreditTotal(),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          },
+          courseData: courseDataPayload,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
+        };
+        if (hasCalc) {
+          payload.creditCalc = calcRaw;
+          courseDataPayload.creditTotal = calcCreditSummary(calcRaw).effectiveValid;
+        }
+        await fbState.db.collection("users").doc(fbState.user.uid).set(payload, { merge: true });
         fbState.lastSyncedAt = formatSyncTime();
         if (showNotify) {
           showToast("雲端資料已同步完成");
@@ -2632,9 +2722,14 @@
     function scheduleCloudCalcSync(data) {
       if (!fbState.enabled || !fbState.db || !fbState.user) return;
       if (fbState.calcSyncTimer) clearTimeout(fbState.calcSyncTimer);
+      const creditTotal = calcCreditSummary(data).effectiveValid;
       fbState.calcSyncTimer = setTimeout(() => {
         fbState.db.collection("users").doc(fbState.user.uid).set({
           creditCalc: data,
+          courseData: {
+            creditTotal,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          },
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true }).catch(() => {});
       }, 600);
@@ -2785,7 +2880,7 @@
               <div class="text-[11px] font-semibold text-stone-600 mt-0.5">收藏項目</div>
             </button>
             <button id="btnPassportJumpCalc" type="button" class="p-3 rounded-xl bg-stone-50 hover:bg-[#ECFEFF] border border-stone-200 hover:border-[#67E8F9] text-center transition">
-              <div class="text-xl font-black text-[#0E7490] leading-tight">${creditTotal}<span class="text-xs font-bold text-stone-400">/120</span></div>
+              <div class="text-xl font-black text-[#0E7490] leading-tight">${fmtNum(creditTotal)}<span class="text-xs font-bold text-stone-400">/120</span></div>
               <div class="text-[11px] font-semibold text-stone-600 mt-0.5">換證積分</div>
             </button>
             <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-center">
@@ -4057,12 +4152,9 @@
     }
 
     // ==================== 120 點換證缺口試算器邏輯 ====================
-    const CALC_STORAGE_KEY = "enjoycare_credit_calc_v1";
-    const calcIds = ["calcProf", "calcQel", "calcMand4", "calcOnline", "calcInd", "calcMulti"];
-
     function loadCalcInputs() {
       try {
-        const saved = JSON.parse(localStorage.getItem(CALC_STORAGE_KEY) || "{}");
+        const saved = readSavedCreditCalc() || {};
         calcIds.forEach(id => {
           if (saved[id] !== undefined && document.getElementById(id)) {
             document.getElementById(id).value = saved[id];
@@ -4087,32 +4179,23 @@
       return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, "");
     }
 
-    function updateCreditCalc() {
-      const prof = Math.max(0, parseFloat(document.getElementById("calcProf").value) || 0);
-      const qel = Math.max(0, parseFloat(document.getElementById("calcQel").value) || 0);
-      const mand4 = Math.max(0, parseFloat(document.getElementById("calcMand4").value) || 0);
-      const online = Math.max(0, parseFloat(document.getElementById("calcOnline").value) || 0);
-      const ind = Math.max(0, parseFloat(document.getElementById("calcInd").value) || 0);
-      const multi = Math.max(0, parseFloat(document.getElementById("calcMulti").value) || 0);
-
-      const qelCounted = Math.min(qel, 36);
-      const qelOverflow = Math.max(0, qel - 36);
-      const onlineOverflow = Math.max(0, online - 80);
-      const rawValid = prof + qelCounted;
-      const effectiveValid = Math.max(0, rawValid - onlineOverflow);
-
-      const gapTotal = Math.max(0, 120 - effectiveValid);
-      const gapQel = Math.max(0, 24 - qel);
-      const gapMand4 = Math.max(0, 10 - mand4);
-      const gapInd = Math.max(0, 6 - ind);
-      const gapMulti = Math.max(0, 6 - multi);
-      const onlineRemain = Math.max(0, 80 - online);
+    function updateCreditCalc(shouldSave = true) {
+      const rawInputs = {};
+      calcIds.forEach(id => {
+        const el = document.getElementById(id);
+        rawInputs[id] = el ? el.value : 0;
+      });
+      const {
+        prof, qel, mand4, online, ind, multi,
+        qelCounted, qelOverflow, onlineOverflow, effectiveValid,
+        gapTotal, gapQel, gapMand4, gapInd, gapMulti, onlineRemain
+      } = calcCreditSummary(rawInputs);
 
       const pct = Math.min(100, Math.round((effectiveValid / 120) * 100));
       document.getElementById("calcValidTotal").textContent = fmtNum(effectiveValid);
       document.getElementById("calcProgressBar").style.width = pct + "%";
 
-      const allMet = gapTotal === 0 && gapQel === 0 && gapMand4 === 0 && gapInd === 0 && gapMulti === 0 && onlineOverflow === 0;
+      const allMet = gapTotal === 0 && gapQel === 0 && gapMand4 === 0 && gapInd === 0 && gapMulti === 0;
       const statusPill = document.getElementById("calcStatusPill");
       const quickBadge = document.getElementById("calcQuickBadge");
 
@@ -4127,7 +4210,7 @@
         document.getElementById("calcGapSummary").textContent = gapTotal > 0
           ? `距離 120 點還缺 ${fmtNum(gapTotal)} 點`
           : "總分已達 120 點，但仍有指定必修項目未補齊";
-        if (quickBadge) quickBadge.textContent = (prof + qel + mand4 + ind + multi === 0) ? "點此試算" : `尚缺 ${fmtNum(gapTotal)} 點`;
+        if (quickBadge) quickBadge.textContent = (prof + qel + mand4 + ind + multi + online === 0) ? "點此試算" : (gapTotal > 0 ? `尚缺 ${fmtNum(gapTotal)} 點` : "必修未齊");
       }
 
       const resQel = document.getElementById("calcResQel");
@@ -4149,7 +4232,7 @@
 
       const resOnline = document.getElementById("calcResOnline");
       if (onlineOverflow > 0) {
-        resOnline.textContent = `超出上限 ${fmtNum(onlineOverflow)} 點`;
+        resOnline.textContent = `超過 ${fmtNum(onlineOverflow)} 點不採計`;
         resOnline.className = "font-bold mt-0.5 text-rose-400";
       } else {
         resOnline.textContent = `尚可修 ${fmtNum(onlineRemain)} 點`;
@@ -4161,10 +4244,13 @@
         alerts.push(`<div class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200">⚠️ 品質／倫理／法規超過 36 點上限，超出之 <strong>${fmtNum(qelOverflow)} 點</strong>不予採計，建議改補「專業課程」。</div>`);
       }
       if (onlineOverflow > 0) {
-        alerts.push(`<div class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200">⚠️ 線上預錄課已超額 <strong>${fmtNum(onlineOverflow)} 點</strong>（上限 80 點），接下來請務必改選「實體」或「即時視訊直播」課程。</div>`);
+        const onlineTip = allMet
+          ? "（已從上方有效總分扣除）。"
+          : "（已從有效總分扣除），後續補課請改選「實體」或「即時視訊直播」課程。";
+        alerts.push(`<div class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200">⚠️ 線上預錄課超過 80 點上限，超過的 <strong>${fmtNum(onlineOverflow)} 點</strong>不採計${onlineTip}</div>`);
       }
       document.getElementById("calcAlerts").innerHTML = alerts.join("");
-      saveCalcInputs();
+      if (shouldSave !== false) saveCalcInputs();
     }
 
     function jumpToCreditFilter(keyword) {
@@ -4191,11 +4277,11 @@
       chevron.style.transform = hidden ? "rotate(0deg)" : "rotate(180deg)";
     });
     calcIds.forEach(id => {
-      document.getElementById(id).addEventListener("input", updateCreditCalc);
+      document.getElementById(id).addEventListener("input", () => updateCreditCalc(true));
     });
     document.getElementById("btnCalcReset").addEventListener("click", () => {
       calcIds.forEach(id => { document.getElementById(id).value = "0"; });
-      updateCreditCalc();
+      updateCreditCalc(true);
       showToast("已清空試算欄位");
     });
     document.getElementById("btnCalcJumpAll").addEventListener("click", () => jumpToCreditFilter(""));
@@ -4203,7 +4289,7 @@
     document.getElementById("btnCalcJumpLive").addEventListener("click", () => jumpToCreditFilter("直播"));
 
     loadCalcInputs();
-    updateCreditCalc();
+    updateCreditCalc(false);
 
 
     // ==================== 分區三：資格地圖・法規防錯圖解 FAQ 互動邏輯 ====================
