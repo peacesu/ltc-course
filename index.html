@@ -2891,15 +2891,22 @@
               state.acadSavedOnly = true;
               renderAll();
             } else {
-              switchPortal("training");
+              state.portal = "training";
               state.savedOnly = true;
               renderAll();
             }
           });
           document.getElementById("btnPassportJumpCalc")?.addEventListener("click", () => {
             closeAuthModal();
-            switchPortal("training");
-            document.getElementById("creditCalcCard")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            state.portal = "training";
+            renderAll();
+            const calcPanel = document.getElementById("calcPanel");
+            const calcChevron = document.getElementById("calcChevron");
+            if (calcPanel) {
+              calcPanel.classList.remove("hidden");
+              if (calcChevron) calcChevron.style.transform = "rotate(180deg)";
+              calcPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
           });
           body.querySelectorAll("[data-passport-tab]").forEach(tabBtn => {
             tabBtn.addEventListener("click", () => {
@@ -2913,11 +2920,13 @@
               const id = openBtn.dataset.passportOpenId;
               closeAuthModal();
               if (kind === "video" && typeof openVideoModal === "function") {
-                switchPortal("videos");
+                state.portal = "videos";
+                renderAll();
                 openVideoModal(id);
-              } else if (typeof openDetail === "function") {
-                switchPortal(kind === "academic" ? "academic" : "training");
-                openDetail(id, kind === "academic" ? "academic" : "training");
+              } else if (typeof openDetailModal === "function") {
+                state.portal = kind === "academic" ? "academic" : "training";
+                renderAll();
+                openDetailModal(id);
               }
             });
           });
