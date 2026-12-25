@@ -20,7 +20,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from agents.agent2_normalizer import run_normalizer_and_dedup
 from agents.agent3_lifecycle import run_lifecycle_and_link_guard
-from agents.agent4_auditor import load_json_or_default, run_auditor_gate, validate_required_fields
+from agents.agent4_auditor import (
+    classify_disallowed_url,
+    load_json_or_default,
+    run_auditor_gate,
+    validate_required_fields,
+)
 
 TZ_TW = timezone(timedelta(hours=8))
 
@@ -29,6 +34,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="銀家長照課程 多代理人自動化 QA 與清洗管線")
     parser.add_argument("--force", action="store_true", help="忽略斷路器強制寫入")
     parser.add_argument("--check-links", action="store_true", help="啟用 Agent 3 官方簡章連結存活巡檢")
+    parser.add_argument("--max-link-checks", type=int, default=60, help="單次連結巡檢上限（分批輪巡所有網址，0 表示全部）")
     parser.add_argument("--grace-days", type=int, default=7, help="過期寬限天數（預設 7 天）")
     args = parser.parse_args()
 
@@ -42,7 +48,7 @@ def main() -> int:
     current_items = load_json_or_default(data_dir / "auto_courses.json", [])
     staging_items = load_json_or_default(data_dir / "staging_courses.json", [])
 
-    # 合併 staging（最新優先）與既有資料，先篩出必填欄位缺漏者送隔離區
+    # 合併 staging（最新優先）與既有資料，先篩出必填欄位缺漏或錯誤網址（臨時轉址／圖片網址）送隔離區
     quarantine_raw = []
     valid_pool = []
     seen_pool_ids = set()
@@ -59,6 +65,16 @@ def main() -> int:
                         "reason_label": reason,
                         "item": it,
                     })
+                continue
+            bad_reason, bad_label = classify_disallowed_url(str(it.get("url", "")))
+            if bad_reason:
+                if iid:
+                    seen_pool_ids.add(iid)
+                quarantine_raw.append({
+                    "reason": bad_reason,
+                    "reason_label": bad_label,
+                    "item": it,
+                })
                 continue
             if iid:
                 seen_pool_ids.add(iid)
@@ -80,6 +96,7 @@ def main() -> int:
         today_str=today_str,
         grace_days=args.grace_days,
         check_links=args.check_links,
+        max_link_checks=args.max_link_checks,
     )
     quarantine_raw.extend(q_agent3)
 
@@ -94,11 +111,18 @@ def main() -> int:
         data_dir=data_dir,
         reports_dir=reports_dir,
         force=args.force,
+        today_str=today_str,
+        grace_days=args.grace_days,
     )
 
     # 產出 5 位 Agent 整合狀態（供 admin.html v2 多代理人監控中心顯示）
     videos = load_json_or_default(data_dir / "auto_videos.json", [])
     academic = load_json_or_default(data_dir / "auto_academic.json", [])
+    link_metric = (
+        f"巡檢連結 {a3_stats['links_checked']} 條（已輪巡 {a3_stats['covered_urls']}/{a3_stats['total_unique_urls']}）"
+        if a3_stats.get("total_unique_urls")
+        else f"巡檢連結 {a3_stats['links_checked']} 條"
+    )
     agents_status = {
         "updated_at": now_iso,
         "pipeline_version": "multi-agent-v2.0",
@@ -122,9 +146,9 @@ def main() -> int:
             {
                 "id": "agent3_lifecycle",
                 "name": "Agent 3｜過期封存與連結健檢員",
-                "role": "deadline / sortDate 雙重過期封存 ＋ 簡章連結巡檢",
+                "role": "deadline / sortDate 雙重過期封存 ＋ 分批輪巡簡章連結",
                 "status": "warn" if a3_stats["broken_quarantined"] > 0 else "ok",
-                "metric": f"封存過期 {a3_stats['expired_removed']} 筆｜巡檢連結 {a3_stats['links_checked']} 條",
+                "metric": f"封存過期 {a3_stats['expired_removed']} 筆｜{link_metric}",
                 "last_run": now_iso,
             },
             {

@@ -18,6 +18,10 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+from agents.agent4_auditor import classify_disallowed_url
+
 STAGING_PATH = ROOT / "data" / "staging_courses.json"
 CURRENT_PATH = ROOT / "data" / "auto_courses.json"
 TZ_TW = timezone(timedelta(hours=8))
@@ -149,7 +153,7 @@ BUCKET_PROMPT_TEMPLATE = """你是台灣長照教育資料工程師。今天日�
    - status: 狀態（"報名中"、"即將開始"、"常態開放"、"即將截止"、"官方公告"）
    - tags: 2–4 個簡短關鍵字陣列
    - summary: 1–2 句課程亮點摘要
-   - url: 真實可開啟之 https:// 官方簡章或報名網址
+   - url: 真實可開啟之 https:// 官方簡章或報名網址（嚴禁填寫 vertexaisearch.cloud.google.com/grounding-api-redirect 等臨時轉址網址，亦不可填寫 .jpg/.png/.webp 或 app_show_course_picture.php 等圖片網址；找不到官方頁請略過該筆，不可猜測網址）
 """
 
 
@@ -224,6 +228,10 @@ def clean_item(raw: dict, bucket_code: str, default_cat: str, today: str):
     organizer = str(raw.get("organizer") or "").strip()
     url = str(raw.get("url") or "").strip()
     if not title or not organizer or not url.startswith("https://"):
+        return None
+    bad_reason, bad_label = classify_disallowed_url(url)
+    if bad_reason:
+        print(f"[fetch_sources][{bucket_code}] 擋下異常網址（{bad_label}）：{title} -> {url[:100]}", file=sys.stderr)
         return None
 
     sort_date = str(raw.get("sortDate") or today).strip()

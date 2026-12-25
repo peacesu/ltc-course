@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T10:20:13+08:00",
+  "updated_at": "2026-12-25T20:27:48+08:00",
   "pipeline_version": "multi-agent-v2.0",
   "agents": [
     {
@@ -7,32 +7,32 @@
       "name": "Agent 1｜Scout 情報偵察員",
       "role": "10 桶職訓抓課 ＋ 白名單教學影音蒐集",
       "status": "ok",
-      "metric": "暫存 56 筆｜學歷 56 筆｜影音 155 部",
-      "last_run": "2026-12-24T10:20:13+08:00"
+      "metric": "暫存 56 筆｜學歷 56 筆｜影音 167 部",
+      "last_run": "2026-12-25T20:27:48+08:00"
     },
     {
       "id": "agent2_normalizer",
       "name": "Agent 2｜正規化與語意去重專員",
       "role": "全國檢定標準鍵 ＋ 雙階段相似度去重 ＋ 分類校正",
       "status": "ok",
-      "metric": "合併重複 18 筆｜校正分類 0 筆",
-      "last_run": "2026-12-24T10:20:13+08:00"
+      "metric": "合併重複 12 筆｜校正分類 0 筆",
+      "last_run": "2026-12-25T20:27:48+08:00"
     },
     {
       "id": "agent3_lifecycle",
       "name": "Agent 3｜過期封存與連結健檢員",
-      "role": "deadline / sortDate 雙重過期封存 ＋ 簡章連結巡檢",
-      "status": "warn",
-      "metric": "封存過期 0 筆｜巡檢連結 60 條",
-      "last_run": "2026-12-24T10:20:13+08:00"
+      "role": "deadline / sortDate 雙重過期封存 ＋ 分批輪巡簡章連結",
+      "status": "ok",
+      "metric": "封存過期 0 筆｜巡檢連結 0 條",
+      "last_run": "2026-12-25T20:27:48+08:00"
     },
     {
       "id": "agent4_auditor",
       "name": "Agent 4｜稽核、隔離區與斷路器",
       "role": "人工覆寫鎖定保護 ＋ 隔離區分流 ＋ 異常驟降熔斷",
       "status": "warn",
-      "metric": "上架 193 筆｜待審隔離 5 筆｜鎖定 0 筆",
-      "last_run": "2026-12-24T10:20:13+08:00"
+      "metric": "上架 181 筆｜待審隔離 17 筆｜鎖定 0 筆",
+      "last_run": "2026-12-25T20:27:48+08:00"
     },
     {
       "id": "agent5_curator",
@@ -40,7 +40,7 @@
       "role": "每週精選 Top 5 公費／免費與檢定週報產出",
       "status": "ok",
       "metric": "對接 LINE 社群與電子報文案",
-      "last_run": "2026-12-24T10:20:13+08:00"
+      "last_run": "2026-12-25T20:27:48+08:00"
     }
   ]
 }

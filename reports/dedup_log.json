@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-24T10:20:13+08:00",
-  "merged_count": 18,
+  "checked_at": "2026-12-25T20:27:48+08:00",
+  "merged_count": 12,
   "records": [
     {
       "rule": "national_exam_key",
@@ -9,14 +9,6 @@
       "kept_title": "116年照顧服務員單一級技術士技能檢定（全國第 1 梯次）",
       "dropped_id": "auto-b10-effbe60c",
       "dropped_title": "116年度照顧服務員單一級技術士技能檢定 - 第一梯次"
-    },
-    {
-      "rule": "same_org_and_date",
-      "similarity": 0.788,
-      "kept_id": "auto-b06-827e92f0",
-      "kept_title": "【長照積分課程】原住民族及多元族群文化敏感度及能力（線上直播）",
-      "dropped_id": "auto-b06-e7f9202f",
-      "dropped_title": "116年3月【長照積分課程】原住民族及多元族群文化敏感度及能力線上直播課程"
     },
     {
       "rule": "same_city_and_date",
@@ -28,35 +20,11 @@
     },
     {
       "rule": "same_org_and_date",
-      "similarity": 0.76,
-      "kept_id": "auto-b02-48f84d4b",
-      "kept_title": "南投縣116年度長期照顧管理中心-失智專業人才訓練課程",
-      "dropped_id": "auto-b02-d455d41e",
-      "dropped_title": "南投縣116年度長期照顧失智專業人才訓練課程"
-    },
-    {
-      "rule": "same_org_and_date",
       "similarity": 0.697,
       "kept_id": "auto-b09-36666657",
       "kept_title": "長期照顧居家督導人員專業課程(Level Ⅱ)培訓計畫",
       "dropped_id": "auto-b09-1f413ff0",
       "dropped_title": "臺灣醫事繼續教育學會-長期照顧居家督導人員專業課程(Level Ⅱ)培訓計畫"
-    },
-    {
-      "rule": "high_title_similarity",
-      "similarity": 1.0,
-      "kept_id": "auto-b04-e302a8c4",
-      "kept_title": "116年長期照顧服務人員~六合一課程-第一梯次(1月班)",
-      "dropped_id": "auto-b04-9197e6eb",
-      "dropped_title": "116年長期照顧服務人員~六合一課程-第一梯次(1月班)"
-    },
-    {
-      "rule": "same_city_and_date",
-      "similarity": 0.65,
-      "kept_id": "auto-b01-a6eb6bbe",
-      "kept_title": "116年度基隆市照顧服務員職業訓練專班",
-      "dropped_id": "auto-b01-f29dd930",
-      "dropped_title": "基隆市116年度照顧服務員職業訓練班"
     },
     {
       "rule": "same_org_and_date",
@@ -73,14 +41,6 @@
       "kept_title": "116年長期照顧服務人員「六合一課程」第一梯次（1月班）",
       "dropped_id": "auto-b02-66fb8ec6",
       "dropped_title": "116年度長期照顧服務人員~六合一課程-第一梯次(1月班)"
-    },
-    {
-      "rule": "same_org_and_date",
-      "similarity": 0.708,
-      "kept_id": "auto-b10-59e9d689",
-      "kept_title": "高雄場：照顧服務員單一級技術士術科衝刺班 (1月場)",
-      "dropped_id": "auto-b10-4551f1f8",
-      "dropped_title": "高雄場：照顧服務員單一級技術士考前術科衝刺班"
     },
     {
       "rule": "same_org_and_date",
@@ -129,14 +89,6 @@
       "kept_title": "116年長期照顧服務人員「六合一課程」第一梯次（1月班）",
       "dropped_id": "auto-b01-d8c2e01f",
       "dropped_title": "116年長期照顧服務人員~六合一課程-第一梯次(1月班)"
-    },
-    {
-      "rule": "same_org_and_date",
-      "similarity": 0.619,
-      "kept_id": "auto-b02-145e5279",
-      "kept_title": "206期照顧服務員平日自費班",
-      "dropped_id": "auto-b02-634da15d",
-      "dropped_title": "台中市紅十字會 206期照顧服務員平日自費班"
     },
     {
       "rule": "same_city_and_date",
