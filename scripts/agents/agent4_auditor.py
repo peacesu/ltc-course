@@ -11,12 +11,43 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
+from urllib.parse import urlparse
 
 TZ_TW = timezone(timedelta(hours=8))
 REQUIRED_FIELDS = ["id", "title", "category", "funding", "city", "month", "sortDate", "organizer", "url"]
+
+_IMAGE_EXT_RE = re.compile(r"\.(?:jpe?g|png|gif|webp|bmp|svg|ico|avif|tiff?)$", re.IGNORECASE)
+
+
+def classify_disallowed_url(url: str) -> Tuple[str | None, str]:
+    """
+    檢查網址是否屬於禁止直接上架的兩類錯誤網址：
+    1. 臨時轉址網址（如 Gemini Grounding API redirect、Google /url 轉址）
+    2. 圖片網址／圖片端點（如 .jpg/.png/.webp 或 app_show_course_picture.php）
+    回傳 (reason_code_or_none, reason_label)。
+    """
+    raw = str(url or "").strip()
+    if not raw:
+        return "invalid_fields", "缺少課程網址"
+    parsed = urlparse(raw)
+    host = (parsed.hostname or "").lower()
+    path = (parsed.path or "").lower()
+
+    if (
+        "vertexaisearch.cloud.google.com" in host
+        or "grounding-api-redirect" in path
+        or ((host == "google.com" or host.endswith(".google.com")) and path == "/url")
+    ):
+        return "broken_url", "連結為臨時轉址網址（非官方課程頁）"
+
+    if _IMAGE_EXT_RE.search(path) or "app_show_course_picture" in path:
+        return "broken_url", "連結為圖片網址（非官方課程頁）"
+
+    return None, ""
 
 
 def validate_required_fields(item: Dict[str, Any]) -> Tuple[bool, str]:
@@ -92,12 +123,18 @@ def run_auditor_gate(
     data_dir: Path,
     reports_dir: Path,
     force: bool = False,
+    today_str: str | None = None,
+    grace_days: int = 7,
 ) -> Tuple[int, Dict[str, Any]]:
     """
     執行最終稽核、覆寫鎖定、隔離區寫入與斷路器判斷。
     回傳：(exit_code, qa_report)
     """
-    now_iso = datetime.now(TZ_TW).isoformat(timespec="seconds")
+    from agents.agent3_lifecycle import is_course_expired
+
+    now_dt = datetime.now(TZ_TW)
+    now_iso = now_dt.isoformat(timespec="seconds")
+    effective_today = today_str or now_dt.strftime("%Y-%m-%d")
 
     overrides_path = data_dir / "manual_overrides.json"
     blacklist_path = data_dir / "blacklist_ids.json"
@@ -111,6 +148,9 @@ def run_auditor_gate(
 
     overrides = load_json_or_default(overrides_path, {})
     blacklist = set(load_json_or_default(blacklist_path, []))
+    existing_quarantine = load_json_or_default(quarantine_path, [])
+    if not isinstance(existing_quarantine, list):
+        existing_quarantine = []
 
     # 確保初始化設定檔存在，方便後台直接讀寫
     if not overrides_path.exists():
@@ -121,7 +161,21 @@ def run_auditor_gate(
     # 過濾黑名單並套用人工覆寫鎖定
     after_blacklist = [it for it in candidate_items if str(it.get("id", "")) not in blacklist]
     blocked_by_blacklist = len(candidate_items) - len(after_blacklist)
-    final_items, overrides_applied = apply_manual_overrides(after_blacklist, overrides)
+    merged_items, overrides_applied = apply_manual_overrides(after_blacklist, overrides)
+
+    # 最終防線：即使套用覆寫後，仍不可讓臨時轉址或圖片網址上架前台
+    final_items: List[Dict[str, Any]] = []
+    extra_quarantine: List[Dict[str, Any]] = list(quarantine_raw)
+    for it in merged_items:
+        bad_reason, bad_label = classify_disallowed_url(str(it.get("url", "")))
+        if bad_reason:
+            extra_quarantine.append({
+                "reason": bad_reason,
+                "reason_label": bad_label,
+                "item": it,
+            })
+            continue
+        final_items.append(it)
 
     # 計算「非合理清理造成」的不明降幅（排除已正常合併的重複與已正常封存的過期項目）
     new_count = len(final_items)
@@ -132,7 +186,35 @@ def run_auditor_gate(
 
     circuit_tripped = (effective_prev >= 10) and (unexplained_drop_ratio > 0.25) and (not force)
 
-    quarantine_records = build_quarantine_records(quarantine_raw, now_iso)
+    # 合併本次隔離與尚未處理且未過期的既有隔離項目（已上架或已拉黑者自動移出）
+    live_ids = {str(it.get("id", "")).strip() for it in final_items if it.get("id")}
+    fresh_records = build_quarantine_records(extra_quarantine, now_iso)
+    fresh_keys = {
+        f"{r.get('reason')}:{(r.get('item') or {}).get('id') or (r.get('item') or {}).get('title')}"
+        for r in fresh_records
+    }
+    fresh_item_ids = {
+        str((r.get("item") or {}).get("id", "")).strip()
+        for r in fresh_records
+        if (r.get("item") or {}).get("id")
+    }
+    quarantine_records = list(fresh_records)
+    for prev_rec in existing_quarantine:
+        if not isinstance(prev_rec, dict):
+            continue
+        pit = prev_rec.get("item") or {}
+        pid = str(pit.get("id", "")).strip()
+        if pid and (pid in blacklist or pid in live_ids or pid in fresh_item_ids):
+            continue
+        exp, _ = is_course_expired(pit, effective_today, grace_days=grace_days)
+        if exp:
+            continue
+        pkey = f"{prev_rec.get('reason')}:{pid or pit.get('title')}"
+        if pkey in fresh_keys:
+            continue
+        fresh_keys.add(pkey)
+        quarantine_records.append(prev_rec)
+
     quarantine_path.write_text(json.dumps(quarantine_records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     qa_report = {
