@@ -2007,11 +2007,111 @@
       return s;
     }
 
-    function isManualCourseExpired(item, todayStr = getTaipeiTodayStr()) {
+    function isCourseExpired(item, todayStr = getTaipeiTodayStr()) {
       if (!item) return false;
       const exp = normalizeIsoDate(item.expires_at);
       if (!exp) return false;
       return exp < todayStr;
+    }
+
+    const CREDIT_RANGE_RE = /\d+(?:\.\d+)?\s*[-~～–—至到、\/／]\s*\d+(?:\.\d+)?\s*(?:點|積分)/;
+    const CREDIT_CANDIDATE_RE = /(\d+(?:\.\d+)?)\s*(?:點|積分)/g;
+    const CREDIT_BAD_AFTER_RE = /^\s*(?:以上|以下|上限|起|左右|不等|以內|內|申請中|[+＋](?=\s*(?:$|[\/／,，;；)）]))|[（(][^）)]*(?:申請中|預計|預估)[^）)]*[）)])/;
+    const CREDIT_BAD_BEFORE_SEG_RE = /(?:上限|不占|不佔|最多|最高|至少|超過|未滿|約|預計|預估|申請中)|達\s*$/;
+    const CREDIT_SEG_SPLIT_RE = /[\/／,，;；(（)）]/;
+    const MANDATORY_KEYWORDS = ["必修", "消防安全", "緊急應變", "感染管制", "性別敏感度", "原住民族", "多元族群"];
+    const ONLINE_80_MODES = new Set(["網路預錄課", "線上預錄自學", "線上非同步"]);
+
+    function extractCreditPoints(hoursOrCredits) {
+      if (hoursOrCredits === null || hoursOrCredits === undefined) return null;
+      const s = String(hoursOrCredits).trim();
+      if (!s || CREDIT_RANGE_RE.test(s)) return null;
+
+      const found = [];
+      CREDIT_CANDIDATE_RE.lastIndex = 0;
+      let m;
+      while ((m = CREDIT_CANDIDATE_RE.exec(s)) !== null) {
+        const start = m.index;
+        const end = start + m[0].length;
+        if (start > 0 && /[.0-9]/.test(s[start - 1])) continue;
+        if (CREDIT_BAD_AFTER_RE.test(s.slice(end))) continue;
+        const segParts = s.slice(0, start).split(CREDIT_SEG_SPLIT_RE);
+        const segBefore = segParts[segParts.length - 1] || "";
+        if (CREDIT_BAD_BEFORE_SEG_RE.test(segBefore)) continue;
+        const val = Number(m[1]);
+        if (!Number.isFinite(val) || val <= 0) continue;
+        found.push(val);
+      }
+      return found.length === 1 ? found[0] : null;
+    }
+
+    function resolveCreditPoints(course) {
+      if (!course || typeof course !== "object") return null;
+      if (Object.prototype.hasOwnProperty.call(course, "creditPoints") && course.creditPoints !== undefined) {
+        if (course.creditPoints === null) return null;
+        const n = Number(course.creditPoints);
+        return Number.isFinite(n) && n > 0 ? n : null;
+      }
+      return extractCreditPoints(course.hoursOrCredits);
+    }
+
+    function isMandatoryCourse(course) {
+      if (!course || course.category !== "長照小卡120點積分") return false;
+      const tagsStr = Array.isArray(course.tags) ? course.tags.join(" ") : "";
+      const hay = `${course.title || ""} ${course.hoursOrCredits || ""} ${tagsStr}`;
+      return MANDATORY_KEYWORDS.some(kw => hay.includes(kw));
+    }
+
+    function getCourseModeBadge(course) {
+      if (!course || course.category !== "長照小卡120點積分") return null;
+      const mode = String(course.mode || "").trim();
+      if (ONLINE_80_MODES.has(mode)) return { text: "占線上 80 點", kind: "online80" };
+      if (mode === "線上同步直播") return { text: "直播・視同實體", kind: "live" };
+      return null;
+    }
+
+    function renderTrainingCardBadgesHtml(course) {
+      const badges = [];
+      const creditPts = resolveCreditPoints(course);
+      const mandatory = isMandatoryCourse(course);
+      const isFree = course && course.funding === "免費";
+
+      let primaryLabel = "";
+      if (creditPts !== null) {
+        const prefix = `${isFree ? "免費" : ""}${mandatory ? "必修" : ""}`;
+        primaryLabel = prefix ? `${prefix}｜${creditPts} 積分` : `${creditPts} 積分`;
+      } else if (mandatory) {
+        primaryLabel = "必修";
+      }
+
+      if (primaryLabel) {
+        let cls = "bg-cyan-50 text-[#164E63] border-cyan-300";
+        let icon = "award";
+        if (primaryLabel.startsWith("免費")) {
+          cls = "bg-emerald-50 text-emerald-900 border-emerald-300";
+          icon = mandatory ? "shield-check" : "award";
+        } else if (mandatory) {
+          cls = "bg-amber-50 text-amber-900 border-amber-300";
+          icon = "shield-check";
+        }
+        badges.push(
+          `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-sm leading-5 font-bold max-w-full ${cls}"><i data-lucide="${icon}" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span class="min-w-0 break-words">${escapeHtml(primaryLabel)}</span></span>`
+        );
+      }
+
+      const modeBadge = getCourseModeBadge(course);
+      if (modeBadge && badges.length < 2) {
+        const cls = modeBadge.kind === "live"
+          ? "bg-sky-50 text-sky-900 border-sky-300"
+          : "bg-orange-50 text-orange-900 border-orange-300";
+        const icon = modeBadge.kind === "live" ? "radio" : "laptop";
+        badges.push(
+          `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-sm leading-5 font-bold max-w-full ${cls}"><i data-lucide="${icon}" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span class="min-w-0 break-words">${escapeHtml(modeBadge.text)}</span></span>`
+        );
+      }
+
+      if (!badges.length) return "";
+      return `<div class="course-card-badges flex flex-wrap items-center gap-2 w-full min-w-0">${badges.join("")}</div>`;
     }
 
     function escapeHtml(str) {
@@ -3299,7 +3399,7 @@
       `;
     }
 
-    function renderCardsHtml(list, accentColor, resetBtnId) {
+    function renderCardsHtml(list, accentColor, resetBtnId, options = {}) {
       if (!list.length) {
         return `
           <div class="bg-white rounded-2xl border border-dashed border-stone-300 p-10 text-center space-y-3">
@@ -3313,6 +3413,7 @@
         `;
       }
 
+      const showCourseBadges = Boolean(options && options.showCourseBadges);
       const catTextCls = accentColor === "indigo" ? "text-indigo-700" : "text-[#0E7490]";
       const hoverBorderCls = accentColor === "indigo" ? "hover:border-indigo-300" : "hover:border-[#67E8F9]";
       const hoverTitleCls = accentColor === "indigo" ? "hover:text-indigo-700" : "hover:text-[#0E7490]";
@@ -3327,8 +3428,9 @@
             const orgDisplay = c.organizer || "請洽主辦單位";
             const feeDisplay = c.feeText || c.funding || "依簡章公告";
             const footerMeta = c.hoursOrCredits || c.mode || "";
+            const courseBadgesHtml = showCourseBadges ? renderTrainingCardBadgesHtml(c) : "";
             return `
-              <article class="course-card bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm hover:shadow-md ${hoverBorderCls} transition flex flex-col justify-between gap-3.5">
+              <article class="course-card w-full min-w-0 bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm hover:shadow-md ${hoverBorderCls} transition flex flex-col justify-between gap-3.5">
                 <div class="space-y-2.5">
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -3344,6 +3446,8 @@
                     ${c.category ? `<div class="text-[11px] font-semibold ${catTextCls} mb-0.5">${escapeHtml(c.category)}</div>` : ""}
                     <h3 class="font-extrabold text-stone-900 text-base leading-snug line-clamp-2 cursor-pointer ${hoverTitleCls} btn-detail" data-detail-id="${escapeHtml(c.id)}">${escapeHtml(c.title)}</h3>
                   </div>
+
+                  ${courseBadgesHtml}
 
                   <div class="space-y-1.5 text-xs text-stone-600 pt-1">
                     <div class="flex items-start gap-2">
@@ -3579,7 +3683,7 @@
       } else if (state.view === "timeline") {
         container.innerHTML = renderTimelineHtml(filtered, "orange", "btnEmptyReset");
       } else {
-        container.innerHTML = renderCardsHtml(filtered, "orange", "btnEmptyReset");
+        container.innerHTML = renderCardsHtml(filtered, "orange", "btnEmptyReset", { showCourseBadges: true });
       }
       bindListActions(container, resetFilters, "btnEmptyReset");
     }
@@ -4151,15 +4255,16 @@
           baseList.forEach(item => {
             const ov = manualMap.get(item.id);
             if (ov) {
-              if (!ov.hidden && !isManualCourseExpired(ov, todayStr)) out.push({ ...item, ...ov });
+              const merged = { ...item, ...ov };
+              if (!merged.hidden && !isCourseExpired(merged, todayStr)) out.push(merged);
               manualMap.delete(item.id);
-            } else if (!item.hidden) {
+            } else if (!item.hidden && !isCourseExpired(item, todayStr)) {
               out.push(item);
             }
           });
           manualArr.forEach(m => {
             const mSec = m.section || "training";
-            if (manualMap.has(m.id) && mSec === secName && !m.hidden && !isManualCourseExpired(m, todayStr)) {
+            if (manualMap.has(m.id) && mSec === secName && !m.hidden && !isCourseExpired(m, todayStr)) {
               out.push({ ...m, sourceType: "manual" });
             }
           });
