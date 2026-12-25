@@ -2,6 +2,26 @@
 
 本文件為 `peacesu/ltc-course`（正式站：`https://course.enjoycare.tw/`）的唯一開發規範與交接手冊，整合《更新與保留規則 v8（2026-12-25）》與《B2B2C 槓桿開發企劃書》。所有後續修改均須嚴格遵守本檔規定。
 
+## 〇、上線與協作規則（優先於本檔其他內容）
+
+1. 推送到 main 就會上線。任何修改先在本機或分支完成，給站長看預覽；站長明確回覆「好」之後才能推送到 main。
+2. 開工前和推送前都要 git pull --rebase origin main。禁止 force push。data/ 有衝突時以線上版為準。
+3. 本程式庫只由 Antigravity 修改；總站、總後台、樂活小鎮由 Claude 修改。
+4. 通行證、隱私權說明、firestore.rules、Firebase 與 LINE 的登入設定由 Claude 維護，需要修改時寫「跨站需求單」，不要動手。
+5. 凡是多收集使用者資料、動到 LINE 官方帳號、會產生費用、或要刪除檔案，一律先停下來問站長。
+6. 總站與總後台會讀取本站的資料檔，檔名、路徑、欄位名稱不可更改（清單見《三站協作分工與規則》第五節）。
+   - **被讀取的資料檔與欄位**（新增欄位可以；要改名或改既有欄位須先寫跨站需求單）：
+     - `data/manifest.json`（總站首頁、總後台讀）：`training_count`、`academic_count`、`video_count`、`qa_status`、`updated_at`
+     - `data/quarantine.json`（總後台讀）：陣列（或 `items`），每筆的 `reason_label`
+     - `reports/qa_report.json`（總後台讀）：`broken_links`
+     - `admin.html`（總後台直接連結）：不可改名
+   - **`users/{uid}` 可寫的欄位**（一律用 `{ merge: true }`；不寫別站欄位，也不自己寫由通行證管理的 `profile`；新增頂層欄位須先寫跨站需求單）：
+     - `displayName`、`courseData`、`savedIds`、`helpfulIds`、`creditCalc`、`updatedAt`
+     - 通行證會讀取 `courseData.savedItems` 顯示收藏，結構不可改
+   - **不能改的網址參數**：
+     - `?tab=videos`（樂活小鎮與總站使用，保持可用）
+7. 不讀取、不顯示、不提交任何密碼、金鑰或權杖。
+
 ## 1. 專案基本資訊與跨站分工
 
 | 項目 | 設定值 / 說明 |
@@ -107,7 +127,7 @@
 | **P0** | 據點免費數位教具包上線 | 放入已定稿 PDF 至 `assets/enjoy-town-hub-toolkit-v1.pdf`（內含據點聯繫信箱 `peacesu@muse.ai`）；在 `index.html` 的 `<main>` 頂部插入 `#hubToolkitBanner`（`w-full min-w-0`、按鈕 `min-h-[48px]`、`target="_blank" rel="noopener noreferrer"`），並送出無 PII 的 GA4 事件 `toolkit_download`（`asset: 'enjoy-town-hub-toolkit-v1.pdf', source: 'course_banner'`）。 |
 | **P1** | 照護家屬專屬分流視圖（`?audience=family`） | 擴充 `applySeoUrlParams()` 支援 `?audience=family`，自動聚焦居家照護技巧、情緒應對、輔具使用等家屬影音與公開課，文案嚴守 SaMD 零醫療宣稱。 |
 | **P1** | 「免費 120 點積分課」快捷入口與 SEO 頁 | 強化免費長照積分課的快捷篩選與 `scripts/generate_seo_pages.py` 對應常青落地頁（須保留 `GA_SNIPPET`）。 |
-| **P1** | 教具包下載後選填據點登記與 LINE OA 貼標引導 | 引導下載者選填「所屬據點名稱／職稱」並導向 LINE OA 自動貼上 `B2B_照服員/據點` 標籤。**上線前務必先請站長通知 Claude 更新 `privacy.html`**。 |
+| **P1** | 【暫停，待站長決定】教具包下載後選填據點登記與 LINE OA 貼標引導 | 下載教具包本身可以做；據點登記與貼標先不做（會多收集個資，且 LINE 官方帳號專供樂活小鎮使用）。 |
 | **P2** | 外部精選合作課程分潤（Affiliate）卡片與追蹤 | 設計輕量化外連課程卡片資料結構（含分潤連結與揭露標示），以無 PII 的 GA4 事件追蹤外連轉換，不建置重型 LMS。 |
 | **P2** | 據點免費數位教具庫擴充 | 將單一教具包橫幅擴充為模組化「據點免費教具區」（帶動指南、A4 護貝捷徑卡、活動流程表等）。 |
 
