@@ -124,7 +124,7 @@
 
 | 優先級 | 項目 | 實作重點與注意事項 |
 |---|---|---|
-| **P0** | 據點免費數位教具包上線 | 放入已定稿 PDF 至 `assets/enjoy-town-hub-toolkit-v1.pdf`（內含據點聯繫信箱 `peacesu@muse.ai`）；在 `index.html` 的 `<main>` 頂部插入 `#hubToolkitBanner`（`w-full min-w-0`、按鈕 `min-h-[48px]`、`target="_blank" rel="noopener noreferrer"`），並送出無 PII 的 GA4 事件 `toolkit_download`（`asset: 'enjoy-town-hub-toolkit-v1.pdf', source: 'course_banner'`）。 |
+| **P0** | 【已完成】據點免費數位教具包上線 | 已上線（`assets/enjoy-town-hub-toolkit-v1.pdf` 含 `peacesu@muse.ai`，`index.html` `<main>` 頂部已加入 `#hubToolkitBanner`，具 `w-full min-w-0`、`min-h-[48px]`、`target="_blank" rel="noopener noreferrer"` 及無 PII 的 GA4 事件 `toolkit_download`）。 |
 | **P1** | 照護家屬專屬分流視圖（`?audience=family`） | 擴充 `applySeoUrlParams()` 支援 `?audience=family`，自動聚焦居家照護技巧、情緒應對、輔具使用等家屬影音與公開課，文案嚴守 SaMD 零醫療宣稱。 |
 | **P1** | 「免費 120 點積分課」快捷入口與 SEO 頁 | 強化免費長照積分課的快捷篩選與 `scripts/generate_seo_pages.py` 對應常青落地頁（須保留 `GA_SNIPPET`）。 |
 | **P1** | 【暫停，待站長決定】教具包下載後選填據點登記與 LINE OA 貼標引導 | 下載教具包本身可以做；據點登記與貼標先不做（會多收集個資，且 LINE 官方帳號專供樂活小鎮使用）。 |
