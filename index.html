@@ -2502,10 +2502,48 @@
       } catch (e) {}
     }
 
-    function buildTrackedUrl(rawUrl, item, placement) {
-      if (!rawUrl || rawUrl === "#") return "#";
+    function getSafeHttpUrl(rawUrl, fallbackUrl = "") {
+      const trimmed = String(rawUrl ?? "").trim();
+      if (!/^https?:\/\//i.test(trimmed)) return fallbackUrl;
       try {
-        const u = new URL(rawUrl, window.location.origin);
+        const u = new URL(trimmed);
+        if (u.protocol !== "http:" && u.protocol !== "https:") return fallbackUrl;
+        return u.toString();
+      } catch (e) {
+        return fallbackUrl;
+      }
+    }
+
+    function setExternalModalBtnState(btnEl, trackedUrl, enabledLabel, enabledClassName, disabledClassName) {
+      if (!btnEl) return;
+      const labelEl = btnEl.querySelector("span");
+      const iconEl = btnEl.querySelector("svg, [data-lucide]");
+      if (trackedUrl) {
+        btnEl.setAttribute("href", trackedUrl);
+        btnEl.setAttribute("target", "_blank");
+        btnEl.setAttribute("rel", "noopener noreferrer");
+        btnEl.removeAttribute("aria-disabled");
+        btnEl.removeAttribute("tabindex");
+        btnEl.className = enabledClassName;
+        if (labelEl) labelEl.textContent = enabledLabel;
+        if (iconEl) iconEl.classList.remove("hidden");
+      } else {
+        btnEl.removeAttribute("href");
+        btnEl.removeAttribute("target");
+        btnEl.removeAttribute("rel");
+        btnEl.setAttribute("aria-disabled", "true");
+        btnEl.setAttribute("tabindex", "-1");
+        btnEl.className = disabledClassName;
+        if (labelEl) labelEl.textContent = "連結暫時無法使用";
+        if (iconEl) iconEl.classList.add("hidden");
+      }
+    }
+
+    function buildTrackedUrl(rawUrl, item, placement) {
+      const safeUrl = getSafeHttpUrl(rawUrl);
+      if (!safeUrl) return "";
+      try {
+        const u = new URL(safeUrl);
         if (!u.searchParams.has("utm_source")) u.searchParams.set("utm_source", "enjoycare_course");
         if (!u.searchParams.has("utm_medium")) u.searchParams.set("utm_medium", "referral");
         if (!u.searchParams.has("utm_campaign")) {
@@ -2517,7 +2555,7 @@
         }
         return u.toString();
       } catch (e) {
-        return rawUrl;
+        return "";
       }
     }
 
@@ -3009,7 +3047,7 @@
             id: item.id || item.url || "",
             title: item.title || item.name || item.institutionName || item.id || "已收藏項目",
             sub: item.county || item.category || item.source || item.date || "",
-            url: item.url || item.link || ""
+            url: getSafeHttpUrl(item.url || item.link || "", "")
           };
         }
         return null;
@@ -3201,7 +3239,7 @@
               </div>`;
             }
             return `<div class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">${mapSavedList.slice(0, 15).map(item => `
-              <a href="${escapeHtml(item.url || "https://map.enjoycare.tw/")}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-stone-200 hover:border-emerald-200 flex items-center justify-between gap-2 transition">
+              <a href="${escapeHtml(getSafeHttpUrl(item.url, "https://map.enjoycare.tw/"))}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-stone-200 hover:border-emerald-200 flex items-center justify-between gap-2 transition">
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-stone-800 truncate">${escapeHtml(item.title)}</div>
                   ${item.sub ? `<div class="text-[11px] text-stone-500 truncate">${escapeHtml(item.sub)}</div>` : ""}
@@ -3216,7 +3254,7 @@
             </div>`;
           }
           return `<div class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">${newsSavedList.slice(0, 15).map(item => `
-            <a href="${escapeHtml(item.url || "https://news.enjoycare.tw/")}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white hover:bg-orange-50 border border-stone-200 hover:border-orange-200 flex items-center justify-between gap-2 transition">
+            <a href="${escapeHtml(getSafeHttpUrl(item.url, "https://news.enjoycare.tw/"))}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white hover:bg-orange-50 border border-stone-200 hover:border-orange-200 flex items-center justify-between gap-2 transition">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-stone-800 truncate">${escapeHtml(item.title)}</div>
                 ${item.sub ? `<div class="text-[11px] text-stone-500 truncate">${escapeHtml(item.sub)}</div>` : ""}
@@ -3655,10 +3693,16 @@
                     <button type="button" data-detail-id="${escapeHtml(c.id)}" class="btn-detail px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-xs font-semibold transition">
                       詳情
                     </button>
+                    ${trackedUrl ? `
                     <a href="${escapeHtml(trackedUrl)}" target="_blank" rel="noopener noreferrer" data-outbound-id="${escapeHtml(c.id)}" data-outbound-place="compact_row" class="btn-outbound inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg ${ctaCls} text-xs font-bold transition shrink-0">
                       <span>報名</span>
                       <i data-lucide="external-link" class="w-3 h-3"></i>
                     </a>
+                    ` : `
+                    <button type="button" disabled aria-disabled="true" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-200 text-stone-500 text-xs font-bold cursor-not-allowed shrink-0">
+                      <span>連結暫時無法使用</span>
+                    </button>
+                    `}
                   </div>
                 </div>
               `;
@@ -4322,7 +4366,13 @@
       trackItemView(itemId);
       updateModalBookmarkBtn();
       updateModalHelpfulBtn();
-      document.getElementById("btnModalExternal").href = buildTrackedUrl(c.url || "#", c, "detail_modal");
+      setExternalModalBtnState(
+        document.getElementById("btnModalExternal"),
+        buildTrackedUrl(c.url, c, "detail_modal"),
+        "前往官方報名／簡章",
+        "px-4 py-2 rounded-xl bg-[#0E7490] hover:bg-[#155E75] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition",
+        "px-4 py-2 rounded-xl bg-stone-200 text-stone-500 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-not-allowed select-none"
+      );
       document.getElementById("detailModal").classList.remove("hidden");
       if (window.lucide) lucide.createIcons();
     }
@@ -4610,7 +4660,11 @@
     document.getElementById("btnModalBookmark").addEventListener("click", () => {
       if (state.activeItemId) toggleSave(state.activeItemId);
     });
-    document.getElementById("btnModalExternal").addEventListener("click", () => {
+    document.getElementById("btnModalExternal").addEventListener("click", (e) => {
+      if (e.currentTarget.getAttribute("aria-disabled") === "true" || !e.currentTarget.getAttribute("href")) {
+        e.preventDefault();
+        return;
+      }
       if (state.activeItemId) {
         trackOutboundClick(findAnyItem(state.activeItemId), "detail_modal");
       }
@@ -4622,7 +4676,8 @@
       const dateLine = c.dateText || c.sortDate || "依主辦單位公告";
       const feeLine = c.feeText || c.funding || "依簡章公告";
       const orgLine = c.organizer || "請洽主辦單位";
-      const text = `【銀家長照課程】${c.title || ""}\n時程：${dateLine}\n地點：${locLine}\n費用：${feeLine}\n單位：${orgLine}\n連結：${c.url || ""}`;
+      const safeCopyUrl = getSafeHttpUrl(c.url);
+      const text = `【銀家長照課程】${c.title || ""}\n時程：${dateLine}\n地點：${locLine}\n費用：${feeLine}\n單位：${orgLine}\n連結：${safeCopyUrl || "連結暫時無法使用"}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast("已複製資訊，可直接貼給親友或 LINE 社群")).catch(() => fallbackCopy(text));
       } else {
@@ -4688,7 +4743,7 @@
         workingFriendly: fundingVal.includes("在職") || fundingVal.includes("學分") || fundingVal.includes("進修"),
         tags: [fundingVal].filter(Boolean),
         summary: document.getElementById("fSummary").value.trim() || "由管理員透過後台雙軌維護介面手動補登之資訊。",
-        url: document.getElementById("fUrl").value.trim() || "https://news.enjoycare.tw/"
+        url: document.getElementById("fUrl").value.trim() ? getSafeHttpUrl(document.getElementById("fUrl").value, "") : "https://news.enjoycare.tw/"
       };
 
       if (targetSec === "academic") {
@@ -5414,8 +5469,14 @@
       trackItemView(vidId);
       updateVideoModalEngagementBtns();
       const extBtn = document.getElementById("btnVideoModalExternal");
-      extBtn.href = buildTrackedUrl(v.url, { id: v.id, section: "videos", title: v.title, organizer: v.channel, category: v.topic, funding: "免費", city: v.region }, "video_modal");
-      document.getElementById("videoModalExtLabel").textContent = isOcw ? "前往大學平台免費修課" : "前往原頻道觀看／訂閱";
+      const trackedVideoUrl = buildTrackedUrl(v.url, { id: v.id, section: "videos", title: v.title, organizer: v.channel, category: v.topic, funding: "免費", city: v.region }, "video_modal");
+      setExternalModalBtnState(
+        extBtn,
+        trackedVideoUrl,
+        isOcw ? "前往大學平台免費修課" : "前往原頻道觀看／訂閱",
+        "inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0E7490] hover:bg-[#164E63] text-white text-xs sm:text-sm font-bold transition",
+        "inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-200 text-stone-500 text-xs sm:text-sm font-bold cursor-not-allowed select-none"
+      );
       document.getElementById("videoModal").classList.remove("hidden");
       lucide.createIcons();
       loadAndRenderVideoReviews(vidId);
@@ -5473,6 +5534,11 @@
     document.getElementById("btnCloseVideoModal").addEventListener("click", closeVideoModal);
     document.getElementById("videoModal").addEventListener("click", (e) => {
       if (e.target.id === "videoModal") closeVideoModal();
+    });
+    document.getElementById("btnVideoModalExternal")?.addEventListener("click", (e) => {
+      if (e.currentTarget.getAttribute("aria-disabled") === "true" || !e.currentTarget.getAttribute("href")) {
+        e.preventDefault();
+      }
     });
 
     // 嘗試從 data/auto_videos.json 載入最新精選影音與公開課

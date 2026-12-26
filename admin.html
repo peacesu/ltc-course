@@ -486,6 +486,18 @@
     const IMAGE_EXT_RE = /\.(?:jpe?g|png|gif|webp|bmp|svg|ico|avif|tiff?)$/i;
     const TRACKING_PARAM_KEYS = new Set(["gclid", "gbraid", "gad_source", "gad_campaignid", "fbclid"]);
 
+    function getSafeHttpUrl(rawUrl, fallbackUrl = "") {
+      const trimmed = String(rawUrl ?? "").trim();
+      if (!/^https?:\/\//i.test(trimmed)) return fallbackUrl;
+      try {
+        const u = new URL(trimmed);
+        if (u.protocol !== "http:" && u.protocol !== "https:") return fallbackUrl;
+        return u.toString();
+      } catch (e) {
+        return fallbackUrl;
+      }
+    }
+
     function sanitizeAndValidateCourseUrl(rawUrl) {
       const trimmed = String(rawUrl ?? "").trim();
       if (!trimmed) {
@@ -1134,17 +1146,21 @@
       const visible = (appState.data.courses || []).filter(c => !c.hidden);
       const priority = visible.filter(c => ["公費補助", "免費", "官方檢定"].includes(c.funding));
       const top5 = [...priority, ...visible.filter(c => !priority.includes(c))].slice(0, 5);
-      const today = new Date().toISOString().slice(0, 10).replace(/-/g, "/");
+      const today = getTaipeiTodayStr().replace(/-/g, "/");
       const out = document.getElementById("digestOutput");
       if (format === "html") {
-        const rows = top5.map(c => `<li style="margin-bottom:10px;"><strong>[${escapeHtml(c.funding)}｜${escapeHtml(c.city)}] ${escapeHtml(c.title)}</strong><br/>時間：${escapeHtml(c.dateText || c.sortDate)}｜主辦：${escapeHtml(c.organizer)}<br/><a href="${escapeHtml(c.url)}">查看官方簡章 →</a></li>`).join("\n");
+        const rows = top5.map(c => {
+          const safeUrl = getSafeHttpUrl(c.url, "https://course.enjoycare.tw/");
+          return `<li style="margin-bottom:10px;"><strong>[${escapeHtml(c.funding)}｜${escapeHtml(c.city)}] ${escapeHtml(c.title)}</strong><br/>時間：${escapeHtml(c.dateText || c.sortDate)}｜主辦：${escapeHtml(c.organizer)}<br/><a href="${escapeHtml(safeUrl)}">查看官方簡章 →</a></li>`;
+        }).join("\n");
         out.value = `<h3>【銀家長照課程週報｜${today}】</h3>\n<p>本週精選全台公費／免費長照訓、120點積分與技能檢定檔期：</p>\n<ol>\n${rows}\n</ol>\n<p><a href="https://course.enjoycare.tw/">查看完整全台長照課程與學歷進修看板 →</a></p>`;
       } else {
         const lines = [`【銀家長照課程週報｜${today}】`, "本週精選全台公費／免費長照訓、120點積分與技能檢定檔期：", ""];
         top5.forEach((c, i) => {
+          const safeUrl = getSafeHttpUrl(c.url, "https://course.enjoycare.tw/");
           lines.push(`${i + 1}. [${c.funding}｜${c.city}] ${c.title}`);
           lines.push(`   時間：${c.dateText || c.sortDate}｜主辦：${c.organizer}`);
-          lines.push(`   簡章：${c.url}`);
+          lines.push(`   簡章：${safeUrl}`);
         });
         lines.push("", "完整全台課程與學歷進修看板：https://course.enjoycare.tw/");
         out.value = lines.join("\n");
