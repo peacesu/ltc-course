@@ -100,6 +100,19 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    @media (max-width: 639px) {
+      #hubToolkitBanner.toolkit-dismissed-mobile {
+        display: none;
+      }
+      #hubToolkitBanner.toolkit-dismissed-mobile + #trainingSection {
+        margin-top: 0;
+      }
+    }
+    body.senior-mode .calc-subtitle {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+    }
   </style>
   <!-- Firebase v10 Compat SDK（LINE / Google 一鍵登入 ＋ 互動統計 ＋ Tab 4 學員評價） -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -200,11 +213,24 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 space-y-5">
+  <main class="max-w-7xl mx-auto w-full px-3 sm:px-4 py-3 sm:py-6 flex-1 space-y-3 sm:space-y-5">
 
     <!-- 據點免費數位教具包下載橫幅（A4 可列印 PDF） -->
-    <section id="hubToolkitBanner" aria-label="據點免費數位教具包" class="w-full min-w-0 bg-gradient-to-r from-[#FFFBEB] via-[#ECFEFF] to-[#F0F9FF] border-2 border-[#A5F3FC] rounded-2xl p-3.5 sm:p-4 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 min-w-0">
+    <section id="hubToolkitBanner" aria-label="據點免費數位教具包" class="w-full min-w-0 bg-gradient-to-r from-[#FFFBEB] via-[#ECFEFF] to-[#F0F9FF] border-2 border-[#A5F3FC] rounded-2xl px-2.5 py-1 sm:p-4 shadow-sm">
+      <!-- 手機版（<640px）：單行精簡提示條（高 52-60px，大字模式可自動換行不截字） -->
+      <div class="flex sm:hidden items-center justify-between gap-2 min-w-0">
+        <span class="min-w-0 flex-1 font-extrabold text-stone-900 text-sm leading-snug">據點免費數位教具包</span>
+        <div class="shrink-0 flex items-center gap-1">
+          <a href="./assets/enjoy-town-hub-toolkit-v2.pdf" target="_blank" rel="noopener noreferrer" aria-label="免費領取據點免費數位教具包 PDF" onclick="window.gtag && window.gtag('event', 'toolkit_download', { asset: 'enjoy-town-hub-toolkit-v2.pdf', source: 'course_banner_slim' });" class="min-h-[44px] px-3 py-2 rounded-xl bg-[#0E7490] hover:bg-[#155E75] text-white font-bold text-sm inline-flex items-center justify-center shadow-xs transition whitespace-nowrap">
+            免費領取
+          </a>
+          <button id="btnDismissToolkitBanner" type="button" aria-label="關閉據點免費數位教具包提示" class="min-w-[44px] min-h-[44px] rounded-xl text-stone-500 hover:text-stone-900 hover:bg-white/70 inline-flex items-center justify-center text-base font-bold transition shrink-0">
+            <span aria-hidden="true">✕</span>
+          </button>
+        </div>
+      </div>
+      <!-- 電腦版（>=640px）：維持完整版橫幅 -->
+      <div class="hidden sm:flex sm:flex-row sm:items-center sm:justify-between gap-3 min-w-0">
         <div class="flex items-start gap-3 min-w-0">
           <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#0E7490] text-white shrink-0 shadow-xs mt-0.5" aria-hidden="true">
             <i data-lucide="file-down" class="w-5 h-5"></i>
@@ -227,11 +253,11 @@
     </section>
 
     <!-- ==================== 分區一：職訓・120點積分・檢定 ==================== -->
-    <div id="trainingSection" class="space-y-5">
+    <div id="trainingSection" class="space-y-3 sm:space-y-5">
       <!-- 120點換證缺口試算器 ＆ 規則速查（合併單一卡片） -->
-      <section class="bg-white border-2 border-[#67E8F9] rounded-2xl overflow-hidden shadow-sm">
+      <section class="w-full min-w-0 bg-white border-2 border-[#67E8F9] rounded-2xl overflow-hidden shadow-sm">
         <div class="bg-gradient-to-r from-[#ECFEFF] to-[#F0F9FF]">
-          <button id="btnToggleCalc" type="button" class="w-full px-3.5 sm:px-4 py-3 flex items-center justify-between text-left hover:from-[#CFFAFE] hover:to-[#E0F2FE] transition gap-2">
+          <button id="btnToggleCalc" type="button" aria-expanded="false" aria-controls="calcPanel" class="w-full px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between text-left hover:from-[#CFFAFE] hover:to-[#E0F2FE] transition gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#0E7490] text-white shrink-0 shadow-xs">
                 <i data-lucide="calculator" class="w-4 h-4"></i>
@@ -241,7 +267,7 @@
                   <span class="font-extrabold text-stone-900 text-sm sm:text-base">120 點換證缺口試算器</span>
                   <span class="px-1.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-[#0E7490] text-white">互動</span>
                 </div>
-                <p class="text-[11px] sm:text-xs text-stone-600 mt-0.5 truncate sm:whitespace-normal">查缺口・看配分規則・線上 80 點上限檢查（含衛福部查點數入口）</p>
+                <p class="calc-subtitle text-[11px] sm:text-xs text-stone-600 mt-0.5 truncate sm:whitespace-normal">查缺口・看配分規則・線上 80 點上限檢查（含衛福部查點數入口）</p>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -249,34 +275,36 @@
               <i id="calcChevron" data-lucide="chevron-down" class="w-5 h-5 text-[#0E7490] transition-transform"></i>
             </div>
           </button>
-          <div class="px-3.5 sm:px-4 pb-2.5 flex items-center gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto no-scrollbar border-t border-[#CFFAFE]/70 pt-2">
-            <a href="https://ltcpap.mohw.gov.tw/molc/eg999/index" target="_blank" rel="noopener noreferrer" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-semibold transition">
-              <span class="sm:hidden">衛福部查積分</span><span class="hidden sm:inline">衛福部查個人積分</span>
-              <i data-lucide="external-link" class="w-3 h-3"></i>
-            </a>
-            <button id="btnToggleGuide" type="button" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-[#CFFAFE]/70 border border-[#A5F3FC] text-[#0E7490] text-[11px] font-semibold transition">
-              <i data-lucide="info" class="w-3 h-3"></i>
-              <span class="sm:hidden">換證規則</span><span class="hidden sm:inline">換證規則速查</span>
-              <i id="guideChevron" data-lucide="chevron-down" class="w-3 h-3 transition-transform"></i>
-            </button>
-            <button id="btnQuickOpenGuide" type="button" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-[#CFFAFE]/70 border border-[#A5F3FC] text-[#0E7490] text-[11px] font-semibold transition">
-              <span>資格地圖</span>
-              <i data-lucide="arrow-right" class="w-3 h-3"></i>
-            </button>
-          </div>
-          <div id="guidePanel" class="hidden px-3.5 sm:px-4 pb-3.5 pt-1 border-t border-[#A5F3FC]/80">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 mt-2 text-xs sm:text-sm">
-              <div class="bg-white/95 rounded-lg p-3 border border-[#A5F3FC]/80">
-                <div class="font-bold text-[#0E7490] mb-1">1. 四大類別配分（總計 120 點）</div>
-                <p class="text-stone-700 leading-relaxed">專業課程佔 <strong>84–96 點</strong>；專業品質、專業倫理、專業法規三類合計需 <strong>24–36 點</strong>（每類至少 1 堂，逾 36 點不計）。</p>
-              </div>
-              <div class="bg-white/95 rounded-lg p-3 border border-[#A5F3FC]/80">
-                <div class="font-bold text-[#0E7490] mb-1">2. 必修特定主題（內含於 120 點）</div>
-                <p class="text-stone-700 leading-relaxed"><strong>四項必修合計 10 點</strong>（消防安全、緊急應變、感染管制、性別敏感度各至少 1 堂）；<strong>原民文化安全 6 點＋多元族群敏感度 6 點</strong>（共 12 點）。</p>
-              </div>
-              <div class="bg-white/95 rounded-lg p-3 border border-[#A5F3FC]/80">
-                <div class="font-bold text-[#0E7490] mb-1">3. 線上採認上限（115/7/1 新制）</div>
-                <p class="text-stone-700 leading-relaxed">預錄網路課上限已提高至 <strong>80 點</strong>；即時視訊直播（有簽到退與評量）比照實體，不占網路上限。</p>
+          <div id="calcQuickLinksWrap" class="hidden sm:block">
+            <div class="px-3.5 sm:px-4 pb-2.5 flex items-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap sm:overflow-x-auto no-scrollbar border-t border-[#CFFAFE]/70 pt-2">
+              <a href="https://ltcpap.mohw.gov.tw/molc/eg999/index" target="_blank" rel="noopener noreferrer" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-[11px] font-semibold transition">
+                <span class="sm:hidden">衛福部查積分</span><span class="hidden sm:inline">衛福部查個人積分</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+              <button id="btnToggleGuide" type="button" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-lg bg-white hover:bg-[#CFFAFE]/70 border border-[#A5F3FC] text-[#0E7490] text-xs sm:text-[11px] font-semibold transition">
+                <i data-lucide="info" class="w-3 h-3"></i>
+                <span class="sm:hidden">換證規則</span><span class="hidden sm:inline">換證規則速查</span>
+                <i id="guideChevron" data-lucide="chevron-down" class="w-3 h-3 transition-transform"></i>
+              </button>
+              <button id="btnQuickOpenGuide" type="button" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-lg bg-white hover:bg-[#CFFAFE]/70 border border-[#A5F3FC] text-[#0E7490] text-xs sm:text-[11px] font-semibold transition">
+                <span>資格地圖</span>
+                <i data-lucide="arrow-right" class="w-3 h-3"></i>
+              </button>
+            </div>
+            <div id="guidePanel" class="hidden px-3.5 sm:px-4 pb-3.5 pt-1 border-t border-[#A5F3FC]/80">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 mt-2 text-xs sm:text-sm">
+                <div class="bg-white/95 rounded-lg p-3 border border-[#A5F3FC]/80">
+                  <div class="font-bold text-[#0E7490] mb-1">1. 四大類別配分（總計 120 點）</div>
+                  <p class="text-stone-700 leading-relaxed">專業課程佔 <strong>84–96 點</strong>；專業品質、專業倫理、專業法規三類合計需 <strong>24–36 點</strong>（每類至少 1 堂，逾 36 點不計）。</p>
+                </div>
+                <div class="bg-white/95 rounded-lg p-3 border border-[#A5F3FC]/80">
+                  <div class="font-bold text-[#0E7490] mb-1">2. 必修特定主題（內含於 120 點）</div>
+                  <p class="text-stone-700 leading-relaxed"><strong>四項必修合計 10 點</strong>（消防安全、緊急應變、感染管制、性別敏感度各至少 1 堂）；<strong>原民文化安全 6 點＋多元族群敏感度 6 點</strong>（共 12 點）。</p>
+                </div>
+                <div class="bg-white/95 rounded-lg p-3 border border-[#A5F3FC]/80">
+                  <div class="font-bold text-[#0E7490] mb-1">3. 線上採認上限（115/7/1 新制）</div>
+                  <p class="text-stone-700 leading-relaxed">預錄網路課上限已提高至 <strong>80 點</strong>；即時視訊直播（有簽到退與評量）比照實體，不占網路上限。</p>
+                </div>
               </div>
             </div>
           </div>
@@ -374,7 +402,7 @@
       </section>
 
       <!-- 篩選與控制看板區 -->
-      <section class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4">
+      <section class="w-full min-w-0 bg-white rounded-2xl border border-stone-200 p-3 sm:p-5 shadow-sm space-y-2.5 sm:space-y-4">
         <!-- 手機版：課程類型下拉選單（一眼看全，不用橫向滑動） -->
         <div class="sm:hidden">
           <select id="categorySelect" aria-label="按課程類型篩選" class="w-full px-3 py-2.5 rounded-xl border-2 border-[#06B6D4]/70 bg-[#ECFEFF]/50 text-sm font-bold text-[#0E7490] focus:outline-none focus:ring-2 focus:ring-[#06B6D4]"></select>
@@ -382,8 +410,9 @@
         <!-- 電腦版：課程類型按鈕列（寬螢幕自動換行全覽） -->
         <div class="hidden sm:flex sm:flex-wrap items-center gap-2" id="categoryTabs"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-          <div class="lg:col-span-4 relative">
+        <!-- 搜尋、篩選與檢視控制（手機預設收合月份／縣市／費用／重設；電腦 >=640px 維持全部展開） -->
+        <div class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          <div class="order-1 w-full sm:flex-1 sm:min-w-[240px] relative">
             <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input id="searchInput" type="text" placeholder="搜尋課名、辦訓單位、原民、失智、即測即評..." class="w-full pl-9 pr-8 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#06B6D4] focus:border-[#06B6D4]" />
             <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700" aria-label="清除搜尋">
@@ -391,52 +420,48 @@
             </button>
           </div>
 
-          <div class="lg:col-span-2">
-            <select id="monthSelect" aria-label="按月份篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">
-              <option value="ALL">全部月份</option>
-            </select>
-          </div>
-
-          <div class="lg:col-span-2">
-            <select id="citySelect" aria-label="按縣市篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">
-              <option value="ALL">全部縣市／線上</option>
-            </select>
-          </div>
-
-          <div class="lg:col-span-2">
-            <select id="sortSelect" aria-label="排序方式" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">
-              <option value="date_asc">開課日：近期優先</option>
-              <option value="date_desc">開課日：由遠到近</option>
-              <option value="fee_asc">費用：由低到高</option>
-            </select>
-          </div>
-
-          <div class="lg:col-span-2 flex rounded-xl border border-stone-300 p-1 bg-stone-100">
-            <button id="btnViewCard" type="button" title="卡片檢視" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#0E7490] shadow-sm flex items-center justify-center gap-1 transition">
-              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-              <span>卡片</span>
+          <!-- 手機版操作列（更多篩選／條列切換／只看收藏）；電腦版以 sm:contents 直接融入彈性列 -->
+          <div class="order-2 flex flex-wrap sm:flex-nowrap items-center gap-1.5 w-full sm:contents">
+            <button id="btnToggleMoreFilters" type="button" aria-expanded="false" aria-controls="moreFiltersPanel" class="sm:hidden flex-1 min-w-fit min-h-[44px] px-2.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-sm font-semibold inline-flex items-center justify-center gap-1 transition whitespace-nowrap">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 shrink-0"></i>
+              <span id="moreFiltersLabel">更多篩選</span>
+              <i id="moreFiltersChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 transition-transform"></i>
             </button>
-            <button id="btnViewCompact" type="button" title="精簡條列檢視" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition">
-              <i data-lucide="list" class="w-3.5 h-3.5"></i>
-              <span>條列</span>
-            </button>
-            <button id="btnViewTimeline" type="button" title="月曆時間軸" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition">
-              <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
-              <span>月曆</span>
-            </button>
-          </div>
-        </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100">
-          <div class="flex flex-wrap items-center gap-1.5" id="fundingPills"></div>
-          <div class="flex items-center gap-2">
-            <button id="btnSavedOnly" type="button" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 flex items-center gap-1.5 transition">
-              <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+            <button id="btnToggleView" type="button" aria-label="切換為條列檢視" title="切換為條列檢視" class="shrink-0 sm:order-4 min-h-[44px] px-2.5 sm:px-3.5 py-2 rounded-xl border border-stone-300 bg-stone-50 hover:bg-[#ECFEFF] hover:border-[#67E8F9] hover:text-[#0E7490] text-stone-700 text-sm sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition whitespace-nowrap">
+              <i data-lucide="list" class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"></i>
+              <span class="sm:hidden">條列</span><span class="hidden sm:inline">條列檢視</span>
+            </button>
+
+            <button id="btnSavedOnly" type="button" class="shrink-0 sm:order-7 min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg border border-stone-300 bg-white text-sm sm:text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5 shrink-0"></i>
               <span>只看收藏</span>
             </button>
-            <button id="btnResetFilters" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition">
-              重設篩選
-            </button>
+          </div>
+
+          <!-- 收合區（手機按下「更多篩選」展開；電腦 >=640px 維持展開） -->
+          <div id="moreFiltersPanel" class="order-3 hidden flex-col gap-2.5 pt-2.5 border-t border-stone-100 sm:contents">
+            <div class="w-full sm:w-44 lg:w-48 sm:order-2">
+              <select id="monthSelect" aria-label="按月份篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">
+                <option value="ALL">全部月份</option>
+              </select>
+            </div>
+
+            <div class="w-full sm:w-44 lg:w-48 sm:order-3">
+              <select id="citySelect" aria-label="按縣市篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">
+                <option value="ALL">全部縣市／線上</option>
+              </select>
+            </div>
+
+            <div class="hidden sm:block sm:basis-full sm:order-5 border-t border-stone-100"></div>
+
+            <div class="flex flex-wrap items-center gap-1.5 sm:order-6 sm:flex-1 sm:min-w-0" id="fundingPills"></div>
+
+            <div class="flex justify-end sm:order-8 sm:shrink-0">
+              <button id="btnResetFilters" type="button" class="min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-sm sm:text-xs font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition whitespace-nowrap">
+                重設篩選
+              </button>
+            </div>
           </div>
         </div>
 
@@ -2015,8 +2040,8 @@
       month: "ALL",
       city: "ALL",
       search: "",
-      sort: "date_asc",
       view: "card",
+      moreFiltersOpen: false,
       savedOnly: false,
       subsidyOnly: false,
       // 分區二篩選
@@ -2247,14 +2272,7 @@
           if (pinDiff !== 0) return pinDiff;
           const aDate = String(a.sortDate || "9999-99-99");
           const bDate = String(b.sortDate || "9999-99-99");
-          if (state.sort === "date_desc") {
-            const ay = a.month === "YEAR_ROUND" ? 1 : 0;
-            const by = b.month === "YEAR_ROUND" ? 1 : 0;
-            if (ay !== by) return ay - by;
-            return bDate.localeCompare(aDate);
-          }
-          if (state.sort === "fee_asc") return (a.feeNum ?? 99999) - (b.feeNum ?? 99999);
-          // 預設 date_asc：確切開課日優先由近到遠，常態隨報隨上（YEAR_ROUND）置後
+          // 固定順序：置頂優先，確切開課日由近到遠，常態隨報隨上（YEAR_ROUND）置後
           const ay = a.month === "YEAR_ROUND" ? 1 : 0;
           const by = b.month === "YEAR_ROUND" ? 1 : 0;
           if (ay !== by) return ay - by;
@@ -2294,7 +2312,8 @@
     function loadViewPrefs() {
       try {
         const saved = JSON.parse(localStorage.getItem(VIEW_PREF_KEY) || "{}");
-        if (["card", "compact", "timeline"].includes(saved.view)) state.view = saved.view;
+        if (["card", "compact"].includes(saved.view)) state.view = saved.view;
+        else if (saved.view === "timeline") state.view = "card";
         if (["card", "compact", "timeline"].includes(saved.acadView)) state.acadView = saved.acadView;
       } catch (e) {}
     }
@@ -3109,13 +3128,9 @@
             closeAuthModal();
             state.portal = "training";
             renderAll();
+            setCalcPanelExpanded(true);
             const calcPanel = document.getElementById("calcPanel");
-            const calcChevron = document.getElementById("calcChevron");
-            if (calcPanel) {
-              calcPanel.classList.remove("hidden");
-              if (calcChevron) calcChevron.style.transform = "rotate(180deg)";
-              calcPanel.scrollIntoView({ behavior: "smooth", block: "center" });
-            }
+            if (calcPanel) calcPanel.scrollIntoView({ behavior: "smooth", block: "center" });
           });
           body.querySelectorAll("[data-passport-tab]").forEach(tabBtn => {
             tabBtn.addEventListener("click", () => {
@@ -3767,27 +3782,46 @@
         summaryEl.innerHTML = `共找到 <strong class="text-stone-900 text-sm sm:text-base">${filtered.length}</strong> 筆課程${subsidyTag}`;
       }
 
-      const btnCard = document.getElementById("btnViewCard");
-      const btnComp = document.getElementById("btnViewCompact");
-      const btnTime = document.getElementById("btnViewTimeline");
-      const tActive = "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#0E7490] shadow-sm flex items-center justify-center gap-1 transition";
-      const tInactive = "flex-1 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition";
-      btnCard.className = state.view === "card" ? tActive : tInactive;
-      if (btnComp) btnComp.className = state.view === "compact" ? tActive : tInactive;
-      btnTime.className = state.view === "timeline" ? tActive : tInactive;
+      if (state.view !== "card" && state.view !== "compact") state.view = "card";
+
+      const btnToggleView = document.getElementById("btnToggleView");
+      if (btnToggleView) {
+        const nextIsCompact = state.view === "card";
+        const targetLabel = nextIsCompact ? "切換為條列檢視" : "切換為卡片檢視";
+        btnToggleView.setAttribute("aria-label", targetLabel);
+        btnToggleView.setAttribute("title", targetLabel);
+        btnToggleView.innerHTML = nextIsCompact
+          ? `<i data-lucide="list" class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"></i><span class="sm:hidden">條列</span><span class="hidden sm:inline">條列檢視</span>`
+          : `<i data-lucide="layout-grid" class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"></i><span class="sm:hidden">卡片</span><span class="hidden sm:inline">卡片檢視</span>`;
+      }
+
+      const moreFilterCount =
+        (state.month !== "ALL" ? 1 : 0) +
+        (state.city !== "ALL" ? 1 : 0) +
+        (state.funding !== "全部費用" ? 1 : 0);
+      const moreFiltersLabel = document.getElementById("moreFiltersLabel");
+      if (moreFiltersLabel) {
+        moreFiltersLabel.textContent = moreFilterCount > 0 ? `更多篩選（${moreFilterCount}）` : "更多篩選";
+      }
+      const btnMoreFilters = document.getElementById("btnToggleMoreFilters");
+      if (btnMoreFilters) {
+        btnMoreFilters.className = moreFilterCount > 0
+          ? "sm:hidden flex-1 min-w-fit min-h-[44px] px-2.5 py-2 rounded-xl border border-[#06B6D4] bg-[#ECFEFF] text-[#0E7490] text-sm font-bold inline-flex items-center justify-center gap-1 transition whitespace-nowrap"
+          : "sm:hidden flex-1 min-w-fit min-h-[44px] px-2.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-sm font-semibold inline-flex items-center justify-center gap-1 transition whitespace-nowrap";
+      }
 
       const btnSaved = document.getElementById("btnSavedOnly");
-      btnSaved.className = state.savedOnly
-        ? "px-3 py-1.5 rounded-lg border border-rose-400 bg-rose-50 text-xs font-bold text-rose-700 flex items-center gap-1.5 transition"
-        : "px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 flex items-center gap-1.5 transition";
-      const btnSavedSpan = btnSaved.querySelector("span");
-      if (btnSavedSpan) btnSavedSpan.textContent = `只看收藏 (${state.savedIds.size})`;
+      if (btnSaved) {
+        btnSaved.className = state.savedOnly
+          ? "shrink-0 sm:order-7 min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg border border-rose-400 bg-rose-50 text-sm sm:text-xs font-bold text-rose-700 inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition"
+          : "shrink-0 sm:order-7 min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg border border-stone-300 bg-white text-sm sm:text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition";
+        const btnSavedSpan = btnSaved.querySelector("span");
+        if (btnSavedSpan) btnSavedSpan.textContent = `只看收藏 (${state.savedIds.size})`;
+      }
 
       const container = document.getElementById("courseContainer");
       if (state.view === "compact") {
         container.innerHTML = renderCompactListHtml(filtered, "orange", "btnEmptyReset");
-      } else if (state.view === "timeline") {
-        container.innerHTML = renderTimelineHtml(filtered, "orange", "btnEmptyReset");
       } else {
         container.innerHTML = renderCardsHtml(filtered, "orange", "btnEmptyReset", { showCourseBadges: true });
       }
@@ -4081,14 +4115,12 @@
       state.month = "ALL";
       state.city = "ALL";
       state.search = "";
-      state.sort = "date_asc";
       state.savedOnly = false;
       state.subsidyOnly = false;
       document.getElementById("searchInput").value = "";
       document.getElementById("btnClearSearch").classList.add("hidden");
       document.getElementById("monthSelect").value = "ALL";
       document.getElementById("citySelect").value = "ALL";
-      document.getElementById("sortSelect").value = "date_asc";
       renderAll();
       showToast("已重設職訓與積分篩選條件");
     }
@@ -4143,6 +4175,42 @@
       }
     }
 
+    // 手機版教具提示條關閉狀態（sessionStorage 記住，讀寫皆包 try/catch）
+    const TOOLKIT_BANNER_DISMISS_KEY = "enjoy_ltc_toolkit_banner_dismissed_v1";
+    (function initHubToolkitBannerDismiss() {
+      const banner = document.getElementById("hubToolkitBanner");
+      const dismissBtn = document.getElementById("btnDismissToolkitBanner");
+      if (!banner) return;
+      let dismissed = false;
+      try {
+        dismissed = sessionStorage.getItem(TOOLKIT_BANNER_DISMISS_KEY) === "1";
+      } catch (e) {}
+      if (dismissed) {
+        banner.classList.add("toolkit-dismissed-mobile");
+      }
+      if (dismissBtn) {
+        dismissBtn.addEventListener("click", () => {
+          banner.classList.add("toolkit-dismissed-mobile");
+          try {
+            sessionStorage.setItem(TOOLKIT_BANNER_DISMISS_KEY, "1");
+          } catch (e) {}
+        });
+      }
+    })();
+
+    function setMoreFiltersExpanded(expanded) {
+      state.moreFiltersOpen = !!expanded;
+      const panel = document.getElementById("moreFiltersPanel");
+      const btn = document.getElementById("btnToggleMoreFilters");
+      const chevron = document.getElementById("moreFiltersChevron");
+      if (panel) {
+        panel.classList.toggle("hidden", !state.moreFiltersOpen);
+        panel.classList.toggle("flex", state.moreFiltersOpen);
+      }
+      if (btn) btn.setAttribute("aria-expanded", state.moreFiltersOpen ? "true" : "false");
+      if (chevron) chevron.style.transform = state.moreFiltersOpen ? "rotate(180deg)" : "rotate(0deg)";
+    }
+
     // 兩大分區切換事件
     document.getElementById("btnPortalTraining").addEventListener("click", () => {
       state.portal = "training";
@@ -4167,10 +4235,18 @@
     });
     document.getElementById("monthSelect").addEventListener("change", (e) => { state.month = e.target.value; renderAll(); });
     document.getElementById("citySelect").addEventListener("change", (e) => { state.city = e.target.value; renderAll(); });
-    document.getElementById("sortSelect").addEventListener("change", (e) => { state.sort = e.target.value; renderAll(); });
-    document.getElementById("btnViewCard").addEventListener("click", () => { state.view = "card"; saveViewPrefs(); renderAll(); });
-    document.getElementById("btnViewCompact").addEventListener("click", () => { state.view = "compact"; saveViewPrefs(); renderAll(); });
-    document.getElementById("btnViewTimeline").addEventListener("click", () => { state.view = "timeline"; saveViewPrefs(); renderAll(); });
+    const btnToggleMoreFiltersEl = document.getElementById("btnToggleMoreFilters");
+    if (btnToggleMoreFiltersEl) {
+      btnToggleMoreFiltersEl.addEventListener("click", () => setMoreFiltersExpanded(!state.moreFiltersOpen));
+    }
+    const btnToggleViewEl = document.getElementById("btnToggleView");
+    if (btnToggleViewEl) {
+      btnToggleViewEl.addEventListener("click", () => {
+        state.view = state.view === "compact" ? "card" : "compact";
+        saveViewPrefs();
+        renderAll();
+      });
+    }
     document.getElementById("btnSavedOnly").addEventListener("click", () => { state.savedOnly = !state.savedOnly; renderAll(); });
     document.getElementById("btnResetFilters").addEventListener("click", resetFilters);
     const btnClearSubsidyOnly = document.getElementById("btnClearSubsidyOnly");
@@ -4549,11 +4625,24 @@
       showToast(keyword ? `已篩選「${keyword}」相關積分課程` : "已切換至全部 120 點繼續教育積分課程");
     }
 
+    function setCalcPanelExpanded(expanded) {
+      const isOpen = !!expanded;
+      const panel = document.getElementById("calcPanel");
+      const quickWrap = document.getElementById("calcQuickLinksWrap");
+      const chevron = document.getElementById("calcChevron");
+      const toggleBtn = document.getElementById("btnToggleCalc");
+      if (panel) panel.classList.toggle("hidden", !isOpen);
+      if (quickWrap) {
+        quickWrap.classList.toggle("hidden", !isOpen);
+        quickWrap.classList.toggle("block", isOpen);
+      }
+      if (chevron) chevron.style.transform = isOpen ? "rotate(180deg)" : "rotate(0deg)";
+      if (toggleBtn) toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    }
+
     document.getElementById("btnToggleCalc").addEventListener("click", () => {
       const panel = document.getElementById("calcPanel");
-      const chevron = document.getElementById("calcChevron");
-      const hidden = panel.classList.toggle("hidden");
-      chevron.style.transform = hidden ? "rotate(0deg)" : "rotate(180deg)";
+      setCalcPanelExpanded(panel ? panel.classList.contains("hidden") : true);
     });
     calcIds.forEach(id => {
       document.getElementById(id).addEventListener("input", () => updateCreditCalc(true));
@@ -4705,11 +4794,9 @@
       btn.addEventListener("click", () => {
         state.portal = "training";
         renderAll();
+        setCalcPanelExpanded(true);
         const calcPanel = document.getElementById("calcPanel");
-        const calcChevron = document.getElementById("calcChevron");
-        calcPanel.classList.remove("hidden");
-        calcChevron.style.transform = "rotate(180deg)";
-        calcPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (calcPanel) calcPanel.scrollIntoView({ behavior: "smooth", block: "center" });
         showToast("已開啟 120 點換證缺口試算器");
       });
     });
@@ -4728,6 +4815,7 @@
     });
 
     // Init
+    loadViewPrefs();
     syncAdminFormOptions();
     renderAll();
 
