@@ -410,7 +410,10 @@
         <!-- 電腦版：課程類型按鈕列（寬螢幕自動換行全覽） -->
         <div class="hidden sm:flex sm:flex-wrap items-center gap-2" id="categoryTabs"></div>
 
-        <!-- 搜尋、篩選與檢視控制（手機預設收合月份／縣市／費用／重設；電腦 >=640px 維持全部展開） -->
+        <!-- 在職訓練子分類列（僅選「在職訓練」時顯示；手機版高度 >= 44px、字級 >= 14px） -->
+        <div id="subCategoryBar" class="hidden w-full min-w-0 flex-wrap items-center gap-1.5 sm:gap-2" role="group" aria-label="在職訓練子分類"></div>
+
+        <!-- 搜尋、篩選與檢視控制（手機預設收合月份／縣市／費用／上課形式／重設；電腦 >=640px 維持全部展開） -->
         <div class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           <div class="order-1 w-full sm:flex-1 sm:min-w-[240px] relative">
             <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -433,7 +436,7 @@
               <span class="sm:hidden">條列</span><span class="hidden sm:inline">條列檢視</span>
             </button>
 
-            <button id="btnSavedOnly" type="button" class="shrink-0 sm:order-7 min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg border border-stone-300 bg-white text-sm sm:text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition">
+            <button id="btnSavedOnly" type="button" class="shrink-0 sm:order-9 min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg border border-stone-300 bg-white text-sm sm:text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition">
               <i data-lucide="bookmark" class="w-3.5 h-3.5 shrink-0"></i>
               <span>只看收藏</span>
             </button>
@@ -448,16 +451,20 @@
             </div>
 
             <div class="w-full sm:w-44 lg:w-48 sm:order-3">
-              <select id="citySelect" aria-label="按縣市篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">
-                <option value="ALL">全部縣市／線上</option>
+              <select id="citySelect" aria-label="按縣市篩選" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#06B6D4]">
+                <option value="ALL">全部縣市</option>
               </select>
             </div>
 
             <div class="hidden sm:block sm:basis-full sm:order-5 border-t border-stone-100"></div>
 
-            <div class="flex flex-wrap items-center gap-1.5 sm:order-6 sm:flex-1 sm:min-w-0" id="fundingPills"></div>
+            <div class="flex flex-wrap items-center gap-1.5 sm:order-6" id="fundingPills" role="group" aria-label="按費用篩選"></div>
 
-            <div class="flex justify-end sm:order-8 sm:shrink-0">
+            <div class="hidden sm:block sm:order-7 w-px h-5 bg-stone-200 shrink-0" aria-hidden="true"></div>
+
+            <div class="flex flex-wrap items-center gap-1.5 sm:order-8 sm:flex-1 sm:min-w-0" id="deliveryModePills" role="group" aria-label="按上課形式篩選"></div>
+
+            <div class="flex justify-end sm:order-10 sm:shrink-0">
               <button id="btnResetFilters" type="button" class="min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-sm sm:text-xs font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition whitespace-nowrap">
                 重設篩選
               </button>
@@ -1862,14 +1869,114 @@
     // 分區二：10 筆 116 學年度正規長照學歷／學分班實收資料
     const INITIAL_ACADEMIC = [{"id": "a-01", "section": "academic", "title": "國立臺北護理健康大學 116 學年度碩士班暨碩士在職專班招生（長期照護系等）", "category": "研究所／碩專班", "funding": "在職專班／碩士", "city": "台北市", "district": "北投區（校本部）", "month": "2026-12", "sortDate": "2027-01-11", "dateText": "報名 2026/12/01 – 2027/01/11（23:59 止）", "deadline": "2027/01/11 報名截止", "deadline_date": "2027-01-11", "feeNum": 1500, "feeText": "依 116 學年度碩士班暨在職專班簡章公告", "hoursOrCredits": "碩士學位（一般生／在職專班）", "organizer": "國立臺北護理健康大學", "institution_id": null, "mode": "網路報名・書審／面試", "status": "報名中", "sourceType": "auto", "workingFriendly": true, "pinned": true, "hidden": false, "tags": ["國立大學", "碩士在職專班", "長照指標系所", "報名中"], "summary": "台灣最具指標性的護理與長期照護專業國立大學，116 學年度碩士班暨在職專班現正受理網路報名至 116 年 1 月 11 日。", "url": "https://adm-acad.ntunhs.edu.tw/p/403-1066-2562.php?Lang=zh-tw", "last_verified_at": "2026-12-20"}, {"id": "a-02", "section": "academic", "title": "臺北醫學大學 116 學年度碩士班暨碩士在職專班入學考試（高齡健康暨長照相關）", "category": "研究所／碩專班", "funding": "在職專班／碩士", "city": "台北市", "district": "信義區（吳興街校區）", "month": "2026-12", "sortDate": "2026-12-22", "dateText": "報名 2026/12/22 – 2027/01/04｜面試 2027/02/18–02/20", "deadline": "2027/01/04 15:00 取號截止", "deadline_date": "2027-01-04", "feeNum": 1760, "feeText": "碩專班報名費 NT$1,760（碩士＋碩專 NT$3,460）", "hoursOrCredits": "碩士學位（修業 1–4 年）", "organizer": "臺北醫學大學", "institution_id": null, "mode": "網路報名・書審／面試", "status": "即將開始", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["醫學體系", "碩士在職專班", "2027/02/26放榜"], "summary": "116 學年度考試入學 12/22 開放系統，需留意 1/4 下午 3 點前取得繳費帳號、1/6 前推薦函上傳，2 月底放榜。", "url": "https://aca.tmu.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-03", "section": "academic", "title": "國立陽明交通大學 跨專業長期照顧與管理碩士學位學程（116 學年度招生）", "category": "研究所／碩專班", "funding": "一般碩士／甄試", "city": "台北市", "district": "北投區（陽明校區）", "month": "2026-12", "sortDate": "2026-12-08", "dateText": "甄試 2026/10/01–10/07｜考試入學 2026/12/08–12/15", "deadline": "116 學年度報名剛結束（追蹤 117 學年）", "deadline_date": null, "feeNum": 1500, "feeText": "國立大學收費標準（詳見招生簡章）", "hoursOrCredits": "跨專業長照與管理碩士學位", "organizer": "國立陽明交通大學", "institution_id": null, "mode": "甄試／考試入學", "status": "年度參考", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["頂尖國立", "跨專業長照", "政策與科技管理"], "summary": "整合醫護、管理與高齡科技之跨專業長照碩士學程，每年 10 月甄試、12 月考試入學，可提前收藏規劃下一年度報考。", "url": "https://mltc.nycu.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-04", "section": "academic", "title": "馬偕醫學大學 長期照護研究所（116 學年度碩士班暨碩士在職專班）", "category": "研究所／碩專班", "funding": "在職專班／碩士", "city": "新北市", "district": "三芝區", "month": "2026-12", "sortDate": "2026-12-28", "dateText": "116 學年度碩士班暨碩專班考試招生公告中", "deadline": "依官網招生組最新簡章", "deadline_date": null, "feeNum": 1500, "feeText": "依 116 學年度招生簡章公告", "hoursOrCredits": "長期照護碩士學位", "organizer": "馬偕醫學大學 長期照護研究所", "institution_id": null, "mode": "碩士班／碩士在職專班", "status": "招生公告", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["馬偕醫療體系", "碩士在職專班", "北海岸校區"], "summary": "結合馬偕醫院臨床照護與社區長照實務資源，提供一般生與在職專班進修管道。", "url": "https://ltc.mmu.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-05", "section": "academic", "title": "長庚科技大學 高齡暨健康照護管理系（116 學年度二技進修部／日間部單招）", "category": "大學／二技", "funding": "二技進修／單招", "city": "桃園市", "district": "龜山區（林口校區）", "month": "2027-04", "sortDate": "2027-04-15", "dateText": "116 學年度簡章預計 2027 年 4 月中旬公告", "deadline": "預計 2027 年 5–6 月報名", "deadline_date": "2027-06-15", "feeNum": 0, "feeText": "依二技單獨招生簡章公告", "hoursOrCredits": "二技學士學位（修業 2 年）", "organizer": "長庚科技大學", "institution_id": null, "mode": "進修部（週五六白天上課）", "status": "簡章預告", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["二技進修部", "週五六上課", "長照證照與Level採計加分"], "summary": "適合專科畢業或具同等學力之照服員／護理人員在職取得學士學位；書審高度採計專業能力（60%），含照服員證照與長照 Level 1–3 證明。", "url": "https://gd.cgust.edu.tw/p/404-1030-32287.php", "last_verified_at": "2026-12-20"}, {"id": "a-06", "section": "academic", "title": "國立臺灣大學「老人與長期照護學分學程」", "category": "大學／二技", "funding": "跨領域學分學程", "city": "台北市", "district": "中正區／大安區（醫學院物治系承辦）", "month": "SEMESTER", "sortDate": "2027-05-01", "dateText": "每年 5 月 1 日 – 6 月 30 日開放申請", "deadline": "依臺大醫學院年度公告", "deadline_date": null, "feeNum": 0, "feeText": "臺大系統在校生修讀（免額外學分班費）", "hoursOrCredits": "跨領域學分學程證明", "organizer": "國立臺灣大學 物理治療學系", "institution_id": null, "mode": "大學部／研究所跨領域選修", "status": "定期開放", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["臺大系統", "跨領域學程", "高齡與長照"], "summary": "開放國立臺灣大學系統各校大學部及研究所學生申請，透過跨領域必修與選修建立高齡社會與長期照護專業知能。", "url": "https://www.mc.ntu.edu.tw/ntucm/News.action?q_type=-1&q_itemCode=11883", "last_verified_at": "2026-12-20"}, {"id": "a-07", "section": "academic", "title": "中華醫事科技大學 五專「智慧健康與高齡福祉事業管理科」116 學年度招生", "category": "五專／專科", "funding": "五專免試入學", "city": "台南市", "district": "仁德區", "month": "2027-04", "sortDate": "2027-04-27", "dateText": "簡章 2027/01/15｜完全免試 04/27–05/03｜優先免試 05/17–05/21", "deadline": "聯合免試 2027/06/18–06/24", "deadline_date": "2027-06-24", "feeNum": 0, "feeText": "五專學制（免試入學新生助學金 NT$5,000）", "hoursOrCredits": "副學士學位（116 學年度名額 45 名）", "organizer": "中華醫事科技大學", "institution_id": null, "mode": "五專日間部（6 間長照實訓教室）", "status": "簡章預告", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["五專長照科", "智慧照護", "畢業具居服督導資格"], "summary": "整合長期照護、醫務管理與智慧照護科技，在學滿 16 歲修完學分與實習即可考取照服員單一級技術士，畢業即符合居服督導資格。", "url": "https://recruit.hwai.edu.tw/five-year-long-term-care-program", "last_verified_at": "2026-12-20"}, {"id": "a-08", "section": "academic", "title": "國立臺南護理專科學校 五專「老人服務事業科」116 學年度招生", "category": "五專／專科", "funding": "五專免試入學", "city": "台南市", "district": "中西區", "month": "2027-04", "sortDate": "2027-05-17", "dateText": "簡章 2027/01/15｜優先免試 05/17–05/21｜聯免 06/18–06/24", "deadline": "2027/07/07 聯合免試分發", "deadline_date": "2027-06-24", "feeNum": 0, "feeText": "國立五專學費標準（含原住民專班名額）", "hoursOrCredits": "副學士學位（國立護專長照指標科）", "organizer": "國立臺南護理專科學校", "institution_id": null, "mode": "五專日間部", "status": "簡章預告", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["國立五專", "老人服務事業科", "原住民專班"], "summary": "南台灣指標國立專科學校，設有老人服務事業科與原住民專班，銜接一線照服、居服督導與二技升學進路完整。", "url": "https://www.ntin.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-09", "section": "academic", "title": "中臺科技大學 推廣處「長期照顧碩士學位學程／高齡健康照護系」夢想起飛學分班", "category": "推廣學分班", "funding": "推廣學分班", "city": "台中市", "district": "北屯區", "month": "SEMESTER", "sortDate": "2027-02-24", "dateText": "每學期開課（春季班 2 月底開學／秋季班 9 月中開學）", "deadline": "每學期開學前受理報名", "deadline_date": null, "feeNum": 2200, "feeText": "學士級每學分 NT$2,200｜碩士級每學分 NT$6,300", "hoursOrCredits": "隨班附讀學分證明（考上後可申請抵免）", "organizer": "中臺科技大學 推廣教育處", "institution_id": null, "mode": "在職推廣學分班", "status": "每學期招生", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["碩士學分班", "學士學分班", "先修抵免", "在職回流"], "summary": "提供高中以上修讀高齡健康照護學士學分、大學以上修讀長期照顧碩士學分，兼顧工作與學歷升級的彈性起點。", "url": "https://course.ctust.edu.tw/?page_id=318", "last_verified_at": "2026-12-20"}, {"id": "a-10", "section": "academic", "title": "國立暨南國際大學 長期照顧經營管理碩士在職學位學程 推廣教育碩士學分班", "category": "推廣學分班", "funding": "推廣學分班", "city": "南投縣", "district": "埔里鎮", "month": "SEMESTER", "sortDate": "2027-02-20", "dateText": "每學期開班（詳見當期推廣教育簡章）", "deadline": "每學期受理報名", "deadline_date": null, "feeNum": 5000, "feeText": "依國立暨南大學當期碩士學分班簡章", "hoursOrCredits": "碩士學分證明（可銜接長照經營管理碩專班）", "organizer": "國立暨南國際大學", "institution_id": null, "mode": "碩士在職推廣學分班", "status": "每學期招生", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["國立大學", "長照經營管理", "碩士先修學分"], "summary": "聚焦長照機構經營管理與跨領域團隊合作，適合中台灣機構管理者與長照幹部先修碩士學分並銜接在職專班。", "url": "https://npo-ltc.ncnu.edu.tw/wp-content/uploads/2026/06/115-1%E9%95%B7%E6%9C%9F%E7%85%A7%E9%A1%A7%E5%AD%B8%E5%88%86%E7%8F%AD%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0LTC.pdf", "last_verified_at": "2026-12-20"}, {"id": "a-11", "section": "academic", "title": "國立成功大學 老年學研究所", "category": "研究所／碩專班", "funding": "一般碩士／甄試", "city": "台南市", "district": "東區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 國立成功大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "公立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：碩士班", "organizer": "國立成功大學 醫學院", "institution_id": null, "mode": "碩士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["公立大學", "教育部0921長照核定系所", "具碩博學制", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設碩士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.ncku.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-12", "section": "academic", "title": "國立暨南國際大學 長期照顧經營管理碩士在職學位學程", "category": "研究所／碩專班", "funding": "在職專班／碩士", "city": "南投縣", "district": "埔里鎮", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 國立暨南國際大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "公立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：碩士在職專班", "organizer": "國立暨南國際大學 人文學院", "institution_id": null, "mode": "碩士在職專班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["公立大學", "教育部0921長照核定系所", "在職進修友善", "具碩博學制"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設碩士在職專班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.ncnu.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-13", "section": "academic", "title": "國立臺東大學 高齡健康與照護管理二年制在職學位學程", "category": "大學／二技", "funding": "二技進修／單招", "city": "台東縣", "district": "台東市", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 國立臺東大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "公立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：二年制在職專班", "organizer": "國立臺東大學 理工學院", "institution_id": null, "mode": "二年制在職專班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["公立大學", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設二年制在職專班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.nttu.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-14", "section": "academic", "title": "國立臺北護理健康大學 高齡健康照護系", "category": "大學／二技", "funding": "日間學士／四技", "city": "台北市", "district": "北投區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 國立臺北護理健康大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "公立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技(日),碩士班", "organizer": "國立臺北護理健康大學 護理學院", "institution_id": null, "mode": "四技(日),碩士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["公立大學", "教育部0921長照核定系所", "具碩博學制", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技(日),碩士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.ntunhs.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-15", "section": "academic", "title": "國立金門大學 長期照護學系", "category": "大學／二技", "funding": "日間學士／四技", "city": "金門縣", "district": "金寧鄉", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 國立金門大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "公立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：學士班,碩士班", "organizer": "國立金門大學 健康護理學院", "institution_id": null, "mode": "學士班,碩士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["公立大學", "教育部0921長照核定系所", "具碩博學制", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設學士班,碩士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.nqu.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-16", "section": "academic", "title": "國立臺中科技大學 老人服務事業管理系", "category": "大學／二技", "funding": "二技進修／單招", "city": "台中市", "district": "北區（三民／民生校區）", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 國立臺中科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "公立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技進修部,二技(日),四技(日),二技進修部", "organizer": "國立臺中科技大學 中護健康學院", "institution_id": null, "mode": "四技進修部,二技(日),四技(日),二技進修部", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["公立大學", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技進修部,二技(日),四技(日),二技進修部；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.nutc.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-17", "section": "academic", "title": "東海大學 高齡健康與運動科學學士學位學程", "category": "大學／二技", "funding": "日間學士／四技", "city": "台中市", "district": "西屯區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 東海大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：學士班", "organizer": "東海大學 農業暨健康學院", "institution_id": null, "mode": "學士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設學士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.thu.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-18", "section": "academic", "title": "東海大學 高齡健康與運動科學研究所", "category": "研究所／碩專班", "funding": "一般碩士／甄試", "city": "台中市", "district": "西屯區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 東海大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：碩士班", "organizer": "東海大學 農業暨健康學院", "institution_id": null, "mode": "碩士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "具碩博學制", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設碩士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.thu.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-19", "section": "academic", "title": "輔仁大學 長期照護與健康管理進修學士學位學程", "category": "大學／二技", "funding": "二技進修／單招", "city": "新北市", "district": "新莊區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 輔仁大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：進修學士班", "organizer": "輔仁大學 醫學院", "institution_id": null, "mode": "進修學士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設進修學士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.fju.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-20", "section": "academic", "title": "輔仁大學 跨專業長期照護碩士學位學程", "category": "研究所／碩專班", "funding": "在職專班／碩士", "city": "新北市", "district": "新莊區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 輔仁大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：碩士在職專班", "organizer": "輔仁大學 醫學院", "institution_id": null, "mode": "碩士在職專班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "具碩博學制"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設碩士在職專班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.fju.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-21", "section": "academic", "title": "淡江大學 高齡健康管理學研究所", "category": "研究所／碩專班", "funding": "一般碩士／甄試", "city": "新北市", "district": "淡水區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 淡江大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：碩士班", "organizer": "淡江大學 精準健康學院", "institution_id": null, "mode": "碩士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "具碩博學制", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設碩士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.tku.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-22", "section": "academic", "title": "淡江大學 智慧照護產業學研究所", "category": "研究所／碩專班", "funding": "一般碩士／甄試", "city": "新北市", "district": "淡水區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 淡江大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：碩士班", "organizer": "淡江大學 精準健康學院", "institution_id": null, "mode": "碩士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "具碩博學制", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設碩士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.tku.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-23", "section": "academic", "title": "長庚大學 健康暨長期照護產業碩士學位學程", "category": "研究所／碩專班", "funding": "一般碩士／甄試", "city": "桃園市", "district": "龜山區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 長庚大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：碩士班", "organizer": "長庚大學 醫學院", "institution_id": null, "mode": "碩士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "具碩博學制", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設碩士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.cgu.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-24", "section": "academic", "title": "朝陽科技大學 銀髮產業管理系", "category": "大學／二技", "funding": "日間學士／四技", "city": "台中市", "district": "霧峰區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 朝陽科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技(日),碩士班", "organizer": "朝陽科技大學 管理學院", "institution_id": null, "mode": "四技(日),碩士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "具碩博學制", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技(日),碩士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://web.cyut.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-25", "section": "academic", "title": "高雄醫學大學 高齡長期照護碩士學位學程", "category": "研究所／碩專班", "funding": "一般碩士／甄試", "city": "高雄市", "district": "三民區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 高雄醫學大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：碩士班", "organizer": "高雄醫學大學 護理學院", "institution_id": null, "mode": "碩士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "具碩博學制", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設碩士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.kmu.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-26", "section": "academic", "title": "南臺科技大學 高齡福祉服務系", "category": "大學／二技", "funding": "二技進修／單招", "city": "台南市", "district": "永康區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 南臺科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技(日),二技進修部", "organizer": "南臺科技大學 智慧健康學院", "institution_id": null, "mode": "四技(日),二技進修部", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技(日),二技進修部；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.stust.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-27", "section": "academic", "title": "崑山科技大學 樂齡生活產業管理學士學位學程", "category": "大學／二技", "funding": "二技進修／單招", "city": "台南市", "district": "永康區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 崑山科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技(日),四技進修部", "organizer": "崑山科技大學 智慧生活管理學院", "institution_id": null, "mode": "四技(日),四技進修部", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技(日),四技進修部；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.ksu.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-28", "section": "academic", "title": "嘉南藥理大學 高齡福祉養生管理系", "category": "大學／二技", "funding": "二技進修／單招", "city": "台南市", "district": "仁德區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 嘉南藥理大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技(日),二技進修部", "organizer": "嘉南藥理大學 智慧生活學院", "institution_id": null, "mode": "四技(日),二技進修部", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技(日),二技進修部；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.cnu.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-29", "section": "academic", "title": "慈濟大學 長期照護研究所", "category": "研究所／碩專班", "funding": "一般碩士／甄試", "city": "花蓮縣", "district": "花蓮市", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 慈濟大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：碩士班", "organizer": "慈濟大學 護理學院", "institution_id": null, "mode": "碩士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "具碩博學制", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設碩士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.tcu.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-30", "section": "academic", "title": "臺北醫學大學 國際高齡健康暨長期照護博士學位學程", "category": "研究所／碩專班", "funding": "一般碩士／甄試", "city": "台北市", "district": "信義區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 臺北醫學大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：博士班", "organizer": "臺北醫學大學 護理學院", "institution_id": null, "mode": "博士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "具碩博學制", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設博士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.tmu.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-31", "section": "academic", "title": "輔英科技大學 高齡及長期照護事業系", "category": "大學／二技", "funding": "二技進修／單招", "city": "高雄市", "district": "大寮區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 輔英科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：二技(日),四技(日),碩士班,二技進修部,二專(日)", "organizer": "輔英科技大學 護理學院", "institution_id": null, "mode": "二技(日),四技(日),碩士班,二技進修部,二專(日)", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "具碩博學制"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設二技(日),四技(日),碩士班,二技進修部,二專(日)；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.fy.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-32", "section": "academic", "title": "明新科技大學 樂齡服務產業管理系", "category": "大學／二技", "funding": "二技進修／單招", "city": "新竹縣", "district": "新豐鄉", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 明新科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技(日),碩士班,二技進修部,四技進修部", "organizer": "明新科技大學 民生學院", "institution_id": null, "mode": "四技(日),碩士班,二技進修部,四技進修部", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "具碩博學制"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技(日),碩士班,二技進修部,四技進修部；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.must.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-33", "section": "academic", "title": "弘光科技大學 老人福利與長期照顧事業系", "category": "大學／二技", "funding": "二技進修／單招", "city": "台中市", "district": "沙鹿區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 弘光科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技進修部,四技(日),碩士班", "organizer": "弘光科技大學 醫療健康學院", "institution_id": null, "mode": "四技進修部,四技(日),碩士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "具碩博學制"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技進修部,四技(日),碩士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.hk.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-34", "section": "academic", "title": "正修科技大學 長期照護與健康管理系", "category": "大學／二技", "funding": "二技進修／單招", "city": "高雄市", "district": "鳥松區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 正修科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：二技(日),二技進修部", "organizer": "正修科技大學 健康暨管理學院", "institution_id": null, "mode": "二技(日),二技進修部", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設二技(日),二技進修部；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.csu.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-35", "section": "academic", "title": "聖約翰科技大學 樂齡福祉與健康促進系", "category": "大學／二技", "funding": "日間學士／四技", "city": "新北市", "district": "淡水區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 聖約翰科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技(日)", "organizer": "聖約翰科技大學 樂活設計學院", "institution_id": null, "mode": "四技(日)", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技(日)；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.sju.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-36", "section": "academic", "title": "中臺科技大學 高齡健康照護系", "category": "大學／二技", "funding": "二技進修／單招", "city": "台中市", "district": "北屯區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 中臺科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技進修部,四技(日),二技進修部", "organizer": "中臺科技大學 護理學院", "institution_id": null, "mode": "四技進修部,四技(日),二技進修部", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技進修部,四技(日),二技進修部；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.ctust.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-37", "section": "academic", "title": "中臺科技大學 長期照顧碩士學位學程", "category": "研究所／碩專班", "funding": "在職專班／碩士", "city": "台中市", "district": "北屯區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 中臺科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：碩士在職專班", "organizer": "中臺科技大學 護理學院", "institution_id": null, "mode": "碩士在職專班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "具碩博學制"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設碩士在職專班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.ctust.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-38", "section": "academic", "title": "開南大學 健康照護管理學院健康照護技術碩士班", "category": "研究所／碩專班", "funding": "一般碩士／甄試", "city": "桃園市", "district": "蘆竹區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 開南大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：碩士班", "organizer": "開南大學 健康照護管理學院", "institution_id": null, "mode": "碩士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "具碩博學制", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設碩士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.knu.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-39", "section": "academic", "title": "中信科技大學 高齡健康照護系", "category": "大學／二技", "funding": "日間學士／四技", "city": "台南市", "district": "新市區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 中信科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技(日)", "organizer": "中信科技大學 健康休閒學院", "institution_id": null, "mode": "四技(日)", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技(日)；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.ctbctech.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-40", "section": "academic", "title": "元培醫事科技大學 高齡福祉事業管理學士學位學程", "category": "大學／二技", "funding": "日間學士／四技", "city": "新竹市", "district": "香山區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 元培醫事科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技(日)", "organizer": "元培醫事科技大學 醫護學院", "institution_id": null, "mode": "四技(日)", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技(日)；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.ypu.edu.tw/index.php", "last_verified_at": "2026-12-20"}, {"id": "a-41", "section": "academic", "title": "元培醫事科技大學 高齡健康照護系", "category": "大學／二技", "funding": "日間學士／四技", "city": "新竹市", "district": "香山區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 元培醫事科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技(日)", "organizer": "元培醫事科技大學 醫護學院", "institution_id": null, "mode": "四技(日)", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技(日)；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.ypu.edu.tw/index.php", "last_verified_at": "2026-12-20"}, {"id": "a-42", "section": "academic", "title": "中華醫事科技大學 長期照顧經營管理系", "category": "大學／二技", "funding": "二技進修／單招", "city": "台南市", "district": "仁德區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 中華醫事科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：二技進修部", "organizer": "中華醫事科技大學 護理學院", "institution_id": null, "mode": "二技進修部", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設二技進修部；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.hwai.edu.tw/index.php", "last_verified_at": "2026-12-20"}, {"id": "a-43", "section": "academic", "title": "南開科技大學 長期照顧與管理系", "category": "大學／二技", "funding": "二技進修／單招", "city": "南投縣", "district": "草屯鎮", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 南開科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技(日),碩士在職專班,碩士班,二技進修部,四技進修部", "organizer": "南開科技大學 管理學院", "institution_id": null, "mode": "四技(日),碩士在職專班,碩士班,二技進修部,四技進修部", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "具碩博學制"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技(日),碩士在職專班,碩士班,二技進修部,四技進修部；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.nkut.edu.tw/index.php", "last_verified_at": "2026-12-20"}, {"id": "a-44", "section": "academic", "title": "美和科技大學 跨專業長期照護碩士學位學程", "category": "研究所／碩專班", "funding": "一般碩士／甄試", "city": "屏東縣", "district": "內埔鄉", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 美和科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：碩士班", "organizer": "美和科技大學 護理學院", "institution_id": null, "mode": "碩士班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "具碩博學制", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設碩士班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.meiho.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-45", "section": "academic", "title": "康寧大學 長期照護學系", "category": "大學／二技", "funding": "二技進修／單招", "city": "台北市", "district": "內湖區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 康寧大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立一般大學學費標準（依各學制公告）", "hoursOrCredits": "開設學制：學士班,二年制在職專班", "organizer": "康寧大學 護理健康學院", "institution_id": null, "mode": "學士班,二年制在職專班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設學士班,二年制在職專班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.ukn.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-46", "section": "academic", "title": "台北海洋科技大學 健康促進與銀髮保健系", "category": "大學／二技", "funding": "二技進修／單招", "city": "新北市", "district": "淡水區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 台北海洋科技大學 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技進修部,四技(日),二技進修部", "organizer": "台北海洋科技大學 樂活民生學院", "institution_id": null, "mode": "四技進修部,四技(日),二技進修部", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立大學", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技進修部,四技(日),二技進修部；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.tumt.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-47", "section": "academic", "title": "德育護理健康學院 高齡照顧福祉系", "category": "大學／二技", "funding": "二技進修／單招", "city": "基隆市", "district": "中山區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 德育護理健康學院 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：四技(日),二技進修部,二專進修部", "organizer": "德育護理健康學院 服務管理學群", "institution_id": null, "mode": "四技(日),二技進修部,二專進修部", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立專科", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設四技(日),二技進修部,二專進修部；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.dyhu.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-48", "section": "academic", "title": "馬偕醫護管理專科學校 智慧科技長期照顧科", "category": "五專／專科", "funding": "五專免試入學", "city": "台北市", "district": "北投區（關渡校區）", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 馬偕醫護管理專科學校 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：五專(日)", "organizer": "馬偕醫護管理專科學校 醫護管理", "institution_id": null, "mode": "五專(日)", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立專科", "教育部0921長照核定系所", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設五專(日)；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.mkc.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-49", "section": "academic", "title": "仁德醫護管理專科學校 高齡健康促進科", "category": "五專／專科", "funding": "五專免試入學", "city": "苗栗縣", "district": "後龍鎮", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 仁德醫護管理專科學校 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：二專在職專班,五專(日)", "organizer": "仁德醫護管理專科學校", "institution_id": null, "mode": "二專在職專班,五專(日)", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立專科", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設二專在職專班,五專(日)；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.jente.edu.tw/", "last_verified_at": "2026-12-20"}, {"id": "a-50", "section": "academic", "title": "耕莘健康管理專科學校 口腔衛生與健康照護科", "category": "五專／專科", "funding": "五專免試入學", "city": "新北市", "district": "新店區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 耕莘健康管理專科學校 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：二專在職專班,五專(日)", "organizer": "耕莘健康管理專科學校 護理學院", "institution_id": null, "mode": "二專在職專班,五專(日)", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立專科", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設二專在職專班,五專(日)；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.ctcn.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-51", "section": "academic", "title": "耕莘健康管理專科學校 健康照護科", "category": "五專／專科", "funding": "五專免試入學", "city": "新北市", "district": "新店區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 耕莘健康管理專科學校 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：二專進修部", "organizer": "耕莘健康管理專科學校 護理學院", "institution_id": null, "mode": "二專進修部", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立專科", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設二專進修部；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.ctcn.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-52", "section": "academic", "title": "敏惠醫護管理專科學校 長期照顧與健康促進管理科", "category": "五專／專科", "funding": "五專免試入學", "city": "台南市", "district": "柳營區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 敏惠醫護管理專科學校 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：二專進修部,二專在職專班,五專(日)", "organizer": "敏惠醫護管理專科學校", "institution_id": null, "mode": "二專進修部,二專在職專班,五專(日)", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立專科", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設二專進修部,二專在職專班,五專(日)；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.mhchcm.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-53", "section": "academic", "title": "育英醫護管理專科學校 老人健康服務事業管理科", "category": "五專／專科", "funding": "五專免試入學", "city": "高雄市", "district": "三民區", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 育英醫護管理專科學校 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：五專(日)", "organizer": "育英醫護管理專科學校 育英學群", "institution_id": null, "mode": "五專(日)", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立專科", "教育部0921長照核定系所", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設五專(日)；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.yuhing.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-54", "section": "academic", "title": "聖母醫護管理專科學校 智慧科技長期照顧科", "category": "五專／專科", "funding": "五專免試入學", "city": "宜蘭縣", "district": "三星鄉", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 聖母醫護管理專科學校 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：二專進修部", "organizer": "聖母醫護管理專科學校", "institution_id": null, "mode": "二專進修部", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立專科", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設二專進修部；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.smc.edu.tw/nss/p/index", "last_verified_at": "2026-12-20"}, {"id": "a-55", "section": "academic", "title": "新生醫護管理專科學校 長期照護科", "category": "五專／專科", "funding": "五專免試入學", "city": "桃園市", "district": "龍潭區", "month": "SEMESTER", "sortDate": "2027-02-15", "dateText": "依 新生醫護管理專科學校 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：二專在職專班", "organizer": "新生醫護管理專科學校", "institution_id": null, "mode": "二專在職專班", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": true, "pinned": false, "hidden": false, "tags": ["私立專科", "教育部0921長照核定系所", "在職進修友善", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設二專在職專班；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.hsc.edu.tw", "last_verified_at": "2026-12-20"}, {"id": "a-56", "section": "academic", "title": "崇仁醫護管理專科學校 老人服務事業管理科", "category": "五專／專科", "funding": "五專免試入學", "city": "嘉義縣", "district": "大林鎮", "month": "SEMESTER", "sortDate": "2027-03-01", "dateText": "依 崇仁醫護管理專科學校 116 學年度各學制招生簡章公告", "deadline": "常態年度招生（請查學校官網招生組）", "deadline_date": null, "feeNum": 0, "feeText": "私立技專校院學費標準（依各學制公告）", "hoursOrCredits": "開設學制：五專(日)", "organizer": "崇仁醫護管理專科學校 崇仁院群", "institution_id": null, "mode": "五專(日)", "status": "官方核定系所", "sourceType": "auto", "workingFriendly": false, "pinned": false, "hidden": false, "tags": ["私立專科", "教育部0921長照核定系所", "畢業符居督學歷"], "summary": "教育部學科標準分類 0921（老年人及失能成人照顧）正式核定系所，開設五專(日)；畢業學歷符合長照居家服務督導員等專業人員採認科系資格。", "url": "https://www.cjc.edu.tw/", "last_verified_at": "2026-12-20"}];
 
-    const CATEGORIES = [
-      "全部類型",
+    const RAW_CATEGORIES = [
       "照服員資格訓練",
       "長照小卡120點積分",
       "特殊訓練加給",
       "技能檢定與衝刺班"
     ];
-    const FUNDINGS = ["全部費用", "公費補助", "自費", "隨班附讀", "免費", "官方檢定"];
+    const RAW_FUNDINGS = ["公費補助", "自費", "隨班附讀", "免費", "官方檢定"];
+
+    const CATEGORIES = [
+      "全部課程",
+      "職前訓練（照服員資格）",
+      "在職訓練（積分與專業）",
+      "技能檢定"
+    ];
+    const IN_SERVICE_SUBCATEGORIES = [
+      { key: "ALL", label: "全部在職" },
+      { key: "長照小卡120點積分", label: "120 點積分課" },
+      { key: "特殊訓練加給", label: "特殊訓練・專業資格" }
+    ];
+    const FUNDINGS = ["全部費用", "免費", "公費補助", "自費"];
+    const DELIVERY_MODES = [
+      { key: "ALL", label: "不限形式" },
+      { key: "online", label: "線上課" },
+      { key: "inperson", label: "實體課" }
+    ];
+
+    const ONLINE_MODE_KEYWORDS = ["線上", "網路", "直播"];
+    const ONLINE_SPECIAL_CITIES = new Set(["線上／不限", "全國"]);
+
+    function normalizeTrainingCategory(rawCat) {
+      const s = String(rawCat || "").trim();
+      if (s === "照服員資格訓練" || s === "職前訓練（照服員資格）" || s === "職前訓練") {
+        return { category: "職前訓練（照服員資格）", subCategory: "ALL" };
+      }
+      if (s === "長照小卡120點積分" || s === "120 點積分課" || s === "120點積分課") {
+        return { category: "在職訓練（積分與專業）", subCategory: "長照小卡120點積分" };
+      }
+      if (s === "特殊訓練加給" || s === "特殊訓練・專業資格") {
+        return { category: "在職訓練（積分與專業）", subCategory: "特殊訓練加給" };
+      }
+      if (s === "在職訓練（積分與專業）" || s === "在職訓練") {
+        return { category: "在職訓練（積分與專業）", subCategory: "ALL" };
+      }
+      if (s === "技能檢定與衝刺班" || s === "技能檢定") {
+        return { category: "技能檢定", subCategory: "ALL" };
+      }
+      return { category: "全部課程", subCategory: "ALL" };
+    }
+
+    function setTrainingCategory(mainCat, subCat = "ALL") {
+      const validMain = CATEGORIES.includes(mainCat) ? mainCat : "全部課程";
+      state.category = validMain;
+      if (validMain === "在職訓練（積分與專業）") {
+        const validSub = IN_SERVICE_SUBCATEGORIES.some(x => x.key === subCat) ? subCat : "ALL";
+        state.subCategory = validSub;
+      } else {
+        state.subCategory = "ALL";
+      }
+    }
+
+    function matchesTrainingMainCategory(course, mainCat) {
+      if (!mainCat || mainCat === "全部課程") return true;
+      const raw = String((course && course.category) || "").trim();
+      if (mainCat === "職前訓練（照服員資格）") return raw === "照服員資格訓練";
+      if (mainCat === "在職訓練（積分與專業）") return raw === "長照小卡120點積分" || raw === "特殊訓練加給";
+      if (mainCat === "技能檢定") return raw === "技能檢定與衝刺班";
+      return raw === mainCat;
+    }
+
+    function matchesTrainingSubCategory(course, mainCat, subCat) {
+      if (!matchesTrainingMainCategory(course, mainCat)) return false;
+      if (mainCat !== "在職訓練（積分與專業）" || !subCat || subCat === "ALL") return true;
+      return String((course && course.category) || "").trim() === subCat;
+    }
+
+    function getNormalizedFunding(course) {
+      const raw = String((course && course.funding) || "").trim();
+      if (raw === "免費" || raw === "公費補助" || raw === "自費") return raw;
+      if (raw === "隨班附讀" || raw === "官方檢定") {
+        const feeNum = Number(course && course.feeNum);
+        if (Number.isFinite(feeNum) && feeNum > 0) return "自費";
+        return "";
+      }
+      return "";
+    }
+
+    function isOnlineCourse(course) {
+      if (!course) return false;
+      const city = String(course.city || "").trim();
+      const mode = String(course.mode || "").trim();
+      if (ONLINE_SPECIAL_CITIES.has(city)) return true;
+      const hasOnline = ONLINE_MODE_KEYWORDS.some(kw => mode.includes(kw));
+      const hasInPerson = mode.includes("實體");
+      return hasOnline && !hasInPerson;
+    }
+
+    function isInPersonCourse(course) {
+      if (!course) return false;
+      const mode = String(course.mode || "").trim();
+      return !isOnlineCourse(course) || mode.includes("實體");
+    }
+
+    function matchesDeliveryMode(course, deliveryMode) {
+      if (!deliveryMode || deliveryMode === "ALL") return true;
+      if (deliveryMode === "online") return isOnlineCourse(course);
+      if (deliveryMode === "inperson") return isInPersonCourse(course);
+      return true;
+    }
 
     const ACAD_LEVELS = [
       "全部學制",
@@ -1895,6 +2002,12 @@
     };
 
     const SPECIAL_CITIES = new Set(["線上／不限", "全台各考區", "全國"]);
+    const CITY_REGIONS = [
+      { label: "北部", cities: ["基隆市", "台北市", "新北市", "桃園市", "新竹市", "新竹縣", "宜蘭縣"] },
+      { label: "中部", cities: ["苗栗縣", "台中市", "彰化縣", "南投縣", "雲林縣"] },
+      { label: "南部", cities: ["嘉義市", "嘉義縣", "台南市", "高雄市", "屏東縣"] },
+      { label: "東部與離島", cities: ["花蓮縣", "台東縣", "澎湖縣", "金門縣", "連江縣"] }
+    ];
     const CITY_ORDER = [
       "線上／不限",
       "全台各考區",
@@ -1959,6 +2072,68 @@
       const table = forTimeline ? MONTH_LABELS : ACAD_MONTH_OPTION_LABELS;
       if (table[monthKey]) return table[monthKey];
       return formatTrainingMonthLabel(monthKey);
+    }
+
+    function buildTrainingCitySelectOptions(selectEl, items, currentVal, isDisabled) {
+      if (!selectEl) return;
+      const counts = new Map();
+      (items || []).forEach(item => {
+        const val = item && item.city;
+        if (!val || ONLINE_SPECIAL_CITIES.has(val)) return;
+        counts.set(val, (counts.get(val) || 0) + 1);
+      });
+
+      const activeVal = (!isDisabled && currentVal && currentVal !== "ALL" && !ONLINE_SPECIAL_CITIES.has(currentVal))
+        ? currentVal
+        : "ALL";
+
+      const parts = [`<option value="ALL">全部縣市</option>`];
+      const examCount = counts.get("全台各考區") || 0;
+      if (examCount > 0 || activeVal === "全台各考區") {
+        parts.push(`<option value="全台各考區">全台各考區（${examCount}）</option>`);
+      }
+
+      const emitted = new Set(["全台各考區", "線上／不限", "全國"]);
+      CITY_REGIONS.forEach(region => {
+        const regionCities = region.cities.filter(c => (counts.get(c) || 0) > 0 || c === activeVal);
+        if (!regionCities.length) return;
+        const optHtml = regionCities.map(c => {
+          emitted.add(c);
+          return `<option value="${escapeHtml(c)}">${escapeHtml(c)}（${counts.get(c) || 0}）</option>`;
+        }).join("");
+        parts.push(`<optgroup label="${escapeHtml(region.label)}">${optHtml}</optgroup>`);
+      });
+
+      const extraKeys = [];
+      counts.forEach((cnt, key) => {
+        if (!emitted.has(key) && cnt > 0) extraKeys.push(key);
+      });
+      if (activeVal !== "ALL" && !emitted.has(activeVal) && !extraKeys.includes(activeVal)) {
+        extraKeys.push(activeVal);
+      }
+      if (extraKeys.length) {
+        extraKeys.sort(compareCityKeys);
+        const extraHtml = extraKeys.map(k =>
+          `<option value="${escapeHtml(k)}">${escapeHtml(k)}（${counts.get(k) || 0}）</option>`
+        ).join("");
+        parts.push(`<optgroup label="其他">${extraHtml}</optgroup>`);
+      }
+
+      const html = parts.join("");
+      if (selectEl.dataset.optHtml !== html) {
+        selectEl.innerHTML = html;
+        selectEl.dataset.optHtml = html;
+      }
+      selectEl.disabled = !!isDisabled;
+      if (isDisabled) {
+        selectEl.setAttribute("title", "已選擇線上課，不限縣市");
+      } else {
+        selectEl.removeAttribute("title");
+      }
+      const targetVal = isDisabled ? "ALL" : activeVal;
+      if (selectEl.value !== targetVal) {
+        selectEl.value = targetVal;
+      }
     }
 
     function buildDynamicSelectOptions(selectEl, items, field, currentVal, opts) {
@@ -2035,8 +2210,10 @@
       courses: [...INITIAL_COURSES],
       academic: [...INITIAL_ACADEMIC],
       // 分區一篩選
-      category: "全部類型",
+      category: "全部課程",
+      subCategory: "ALL",
       funding: "全部費用",
+      deliveryMode: "ALL",
       month: "ALL",
       city: "ALL",
       search: "",
@@ -2255,9 +2432,10 @@
       const q = state.search.trim().toLowerCase();
       return state.courses
         .filter(c => {
-          if (state.category !== "全部類型" && c.category !== state.category) return false;
-          if (state.funding !== "全部費用" && c.funding !== state.funding) return false;
+          if (!matchesTrainingSubCategory(c, state.category, state.subCategory)) return false;
+          if (state.funding !== "全部費用" && getNormalizedFunding(c) !== state.funding) return false;
           if (state.subsidyOnly && !(c.funding === "公費補助" || c.funding === "免費")) return false;
+          if (state.deliveryMode !== "ALL" && !matchesDeliveryMode(c, state.deliveryMode)) return false;
           if (state.month !== "ALL" && c.month !== state.month) return false;
           if (state.city !== "ALL" && c.city !== state.city) return false;
           if (state.savedOnly && !state.savedIds.has(c.id)) return false;
@@ -3680,8 +3858,9 @@
     function getCoursesMatchingOtherFilters() {
       const q = state.search.trim().toLowerCase();
       return state.courses.filter(c => {
-        if (state.funding !== "全部費用" && c.funding !== state.funding) return false;
+        if (state.funding !== "全部費用" && getNormalizedFunding(c) !== state.funding) return false;
         if (state.subsidyOnly && !(c.funding === "公費補助" || c.funding === "免費")) return false;
+        if (state.deliveryMode !== "ALL" && !matchesDeliveryMode(c, state.deliveryMode)) return false;
         if (state.month !== "ALL" && c.month !== state.month) return false;
         if (state.city !== "ALL" && c.city !== state.city) return false;
         if (state.savedOnly && !state.savedIds.has(c.id)) return false;
@@ -3694,6 +3873,9 @@
     }
 
     function renderTrainingSection() {
+      if (state.deliveryMode === "online") {
+        state.city = "ALL";
+      }
       buildDynamicSelectOptions(
         document.getElementById("monthSelect"),
         state.courses,
@@ -3705,27 +3887,25 @@
           formatLabel: formatTrainingMonthLabel
         }
       );
-      buildDynamicSelectOptions(
+      buildTrainingCitySelectOptions(
         document.getElementById("citySelect"),
         state.courses,
-        "city",
         state.city,
-        {
-          allLabel: "全部縣市／線上",
-          sorter: compareCityKeys
-        }
+        state.deliveryMode === "online"
       );
 
       const baseForCats = getCoursesMatchingOtherFilters();
       const catCounts = {};
       CATEGORIES.forEach(cat => {
-        catCounts[cat] = cat === "全部類型" ? baseForCats.length : baseForCats.filter(c => c.category === cat).length;
+        catCounts[cat] = cat === "全部課程"
+          ? baseForCats.length
+          : baseForCats.filter(c => matchesTrainingMainCategory(c, cat)).length;
       });
 
       const catSelect = document.getElementById("categorySelect");
       if (catSelect) {
         catSelect.innerHTML = CATEGORIES.map(cat => {
-          const label = cat === "全部類型" ? `全部課程類型（${catCounts[cat]} 筆）` : `${cat}（${catCounts[cat]} 筆）`;
+          const label = `${cat}（${catCounts[cat]} 筆）`;
           return `<option value="${escapeHtml(cat)}"${state.category === cat ? " selected" : ""}>${escapeHtml(label)}</option>`;
         }).join("");
         catSelect.value = state.category;
@@ -3747,25 +3927,93 @@
           `;
         }).join("");
         catContainer.querySelectorAll(".cat-tab").forEach(btn => {
-          btn.addEventListener("click", () => { state.category = btn.dataset.cat; renderAll(); });
+          btn.addEventListener("click", () => {
+            setTrainingCategory(btn.dataset.cat, "ALL");
+            renderAll();
+          });
         });
       }
 
+      const subBar = document.getElementById("subCategoryBar");
+      if (subBar) {
+        const showSub = state.category === "在職訓練（積分與專業）";
+        subBar.classList.toggle("hidden", !showSub);
+        subBar.classList.toggle("flex", showSub);
+        if (showSub) {
+          const inServiceBase = baseForCats.filter(c => matchesTrainingMainCategory(c, "在職訓練（積分與專業）"));
+          subBar.innerHTML = IN_SERVICE_SUBCATEGORIES.map(sub => {
+            const cnt = sub.key === "ALL"
+              ? inServiceBase.length
+              : inServiceBase.filter(c => String(c.category || "").trim() === sub.key).length;
+            const active = state.subCategory === sub.key;
+            return `
+              <button type="button" data-subcat="${escapeHtml(sub.key)}"
+                class="subcat-pill min-h-[44px] sm:min-h-0 px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-xl sm:rounded-full text-sm sm:text-xs font-bold border transition inline-flex items-center justify-center gap-1.5 ${
+                  active
+                    ? "bg-[#0891B2] text-white border-[#0891B2] shadow-sm"
+                    : "bg-[#ECFEFF]/60 text-[#0E7490] border-[#A5F3FC] hover:bg-[#CFFAFE] hover:border-[#06B6D4]"
+                }">
+                <span>${escapeHtml(sub.label)}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-xs sm:text-[11px] ${active ? "bg-white/20 text-white" : "bg-white text-[#0E7490]"}">${cnt}</span>
+              </button>
+            `;
+          }).join("");
+          subBar.querySelectorAll(".subcat-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+              state.subCategory = btn.dataset.subcat || "ALL";
+              renderAll();
+            });
+          });
+        } else {
+          subBar.innerHTML = "";
+        }
+      }
+
       const fundContainer = document.getElementById("fundingPills");
-      fundContainer.innerHTML = FUNDINGS.map(f => {
-        const active = state.funding === f;
-        return `
-          <button type="button" data-funding="${escapeHtml(f)}"
-            class="funding-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-              active ? "bg-stone-900 text-white border-stone-900" : "bg-white text-stone-600 border-stone-300 hover:border-[#06B6D4] hover:text-[#0E7490]"
-            }">
-            ${escapeHtml(f)}
-          </button>
-        `;
-      }).join("");
-      fundContainer.querySelectorAll(".funding-pill").forEach(btn => {
-        btn.addEventListener("click", () => { state.funding = btn.dataset.funding; renderAll(); });
-      });
+      if (fundContainer) {
+        fundContainer.innerHTML = FUNDINGS.map(f => {
+          const active = state.funding === f;
+          return `
+            <button type="button" data-funding="${escapeHtml(f)}"
+              class="funding-pill min-h-[44px] sm:min-h-0 px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-full text-sm sm:text-xs font-semibold border transition inline-flex items-center justify-center ${
+                active ? "bg-stone-900 text-white border-stone-900" : "bg-white text-stone-600 border-stone-300 hover:border-[#06B6D4] hover:text-[#0E7490]"
+              }">
+              ${escapeHtml(f)}
+            </button>
+          `;
+        }).join("");
+        fundContainer.querySelectorAll(".funding-pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.funding = btn.dataset.funding;
+            state.subsidyOnly = false;
+            renderAll();
+          });
+        });
+      }
+
+      const modeContainer = document.getElementById("deliveryModePills");
+      if (modeContainer) {
+        modeContainer.innerHTML = DELIVERY_MODES.map(m => {
+          const active = state.deliveryMode === m.key;
+          return `
+            <button type="button" data-delivery="${escapeHtml(m.key)}"
+              class="delivery-pill min-h-[44px] sm:min-h-0 px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-full text-sm sm:text-xs font-semibold border transition inline-flex items-center justify-center ${
+                active ? "bg-[#0E7490] text-white border-[#0E7490]" : "bg-white text-stone-600 border-stone-300 hover:border-[#06B6D4] hover:text-[#0E7490]"
+              }">
+              ${escapeHtml(m.label)}
+            </button>
+          `;
+        }).join("");
+        modeContainer.querySelectorAll(".delivery-pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.deliveryMode = btn.dataset.delivery || "ALL";
+            if (state.deliveryMode === "online") {
+              state.city = "ALL";
+            }
+            renderAll();
+          });
+        });
+      }
 
       const subsidyOnlyBar = document.getElementById("subsidyOnlyBar");
       if (subsidyOnlyBar) {
@@ -3798,7 +4046,8 @@
       const moreFilterCount =
         (state.month !== "ALL" ? 1 : 0) +
         (state.city !== "ALL" ? 1 : 0) +
-        (state.funding !== "全部費用" ? 1 : 0);
+        (state.funding !== "全部費用" ? 1 : 0) +
+        (state.deliveryMode !== "ALL" ? 1 : 0);
       const moreFiltersLabel = document.getElementById("moreFiltersLabel");
       if (moreFiltersLabel) {
         moreFiltersLabel.textContent = moreFilterCount > 0 ? `更多篩選（${moreFilterCount}）` : "更多篩選";
@@ -3813,8 +4062,8 @@
       const btnSaved = document.getElementById("btnSavedOnly");
       if (btnSaved) {
         btnSaved.className = state.savedOnly
-          ? "shrink-0 sm:order-7 min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg border border-rose-400 bg-rose-50 text-sm sm:text-xs font-bold text-rose-700 inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition"
-          : "shrink-0 sm:order-7 min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg border border-stone-300 bg-white text-sm sm:text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition";
+          ? "shrink-0 sm:order-9 min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg border border-rose-400 bg-rose-50 text-sm sm:text-xs font-bold text-rose-700 inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition"
+          : "shrink-0 sm:order-9 min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg border border-stone-300 bg-white text-sm sm:text-xs font-semibold text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition";
         const btnSavedSpan = btnSaved.querySelector("span");
         if (btnSavedSpan) btnSavedSpan.textContent = `只看收藏 (${state.savedIds.size})`;
       }
@@ -4110,8 +4359,10 @@
     }
 
     function resetFilters() {
-      state.category = "全部類型";
+      state.category = "全部課程";
+      state.subCategory = "ALL";
       state.funding = "全部費用";
+      state.deliveryMode = "ALL";
       state.month = "ALL";
       state.city = "ALL";
       state.search = "";
@@ -4120,7 +4371,11 @@
       document.getElementById("searchInput").value = "";
       document.getElementById("btnClearSearch").classList.add("hidden");
       document.getElementById("monthSelect").value = "ALL";
-      document.getElementById("citySelect").value = "ALL";
+      const cityEl = document.getElementById("citySelect");
+      if (cityEl) {
+        cityEl.disabled = false;
+        cityEl.value = "ALL";
+      }
       renderAll();
       showToast("已重設職訓與積分篩選條件");
     }
@@ -4148,8 +4403,8 @@
       const monthSel = document.getElementById("fMonth");
 
       if (sec === "training") {
-        catSel.innerHTML = CATEGORIES.slice(1).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-        fundSel.innerHTML = FUNDINGS.slice(1).map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+        catSel.innerHTML = RAW_CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+        fundSel.innerHTML = RAW_FUNDINGS.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
         monthSel.innerHTML = `
           <option value="2027-01">2027 年 1 月</option>
           <option value="2027-02">2027 年 2 月</option>
@@ -4301,7 +4556,7 @@
 
     // 手機版類型／學制下拉選單事件
     const catSelectEl = document.getElementById("categorySelect");
-    if (catSelectEl) catSelectEl.addEventListener("change", (e) => { state.category = e.target.value; renderAll(); });
+    if (catSelectEl) catSelectEl.addEventListener("change", (e) => { setTrainingCategory(e.target.value, "ALL"); renderAll(); });
     const acadLevelSelectEl = document.getElementById("acadLevelSelect");
     if (acadLevelSelectEl) acadLevelSelectEl.addEventListener("change", (e) => { state.acadLevel = e.target.value; renderAll(); });
 
@@ -4610,8 +4865,11 @@
 
     function jumpToCreditFilter(keyword) {
       state.portal = "training";
-      state.category = "長照小卡120點積分";
+      const resolved = normalizeTrainingCategory("長照小卡120點積分");
+      setTrainingCategory(resolved.category, resolved.subCategory);
       state.funding = "全部費用";
+      state.deliveryMode = "ALL";
+      state.subsidyOnly = false;
       state.month = "ALL";
       state.city = "ALL";
       state.savedOnly = false;
@@ -4619,7 +4877,11 @@
       document.getElementById("searchInput").value = state.search;
       document.getElementById("btnClearSearch").classList.toggle("hidden", !state.search);
       document.getElementById("monthSelect").value = "ALL";
-      document.getElementById("citySelect").value = "ALL";
+      const cityEl = document.getElementById("citySelect");
+      if (cityEl) {
+        cityEl.disabled = false;
+        cityEl.value = "ALL";
+      }
       renderAll();
       document.getElementById("courseContainer").scrollIntoView({ behavior: "smooth", block: "start" });
       showToast(keyword ? `已篩選「${keyword}」相關積分課程` : "已切換至全部 120 點繼續教育積分課程");
@@ -4744,11 +5006,14 @@
     // 從資格地圖一鍵跳轉回課程看板或正規學歷或試算器
     document.querySelectorAll("[data-guide-cat]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const cat = btn.getAttribute("data-guide-cat") || "全部類型";
+        const rawCat = btn.getAttribute("data-guide-cat") || "全部課程";
         const kw = btn.getAttribute("data-guide-kw") || "";
+        const resolved = normalizeTrainingCategory(rawCat);
         state.portal = "training";
-        state.category = cat;
+        setTrainingCategory(resolved.category, resolved.subCategory);
         state.funding = "全部費用";
+        state.deliveryMode = "ALL";
+        state.subsidyOnly = false;
         state.month = "ALL";
         state.city = "ALL";
         state.savedOnly = false;
@@ -4756,10 +5021,16 @@
         document.getElementById("searchInput").value = kw;
         document.getElementById("btnClearSearch").classList.toggle("hidden", !kw);
         document.getElementById("monthSelect").value = "ALL";
-        document.getElementById("citySelect").value = "ALL";
+        const cityEl = document.getElementById("citySelect");
+        if (cityEl) {
+          cityEl.disabled = false;
+          cityEl.value = "ALL";
+        }
         renderAll();
         document.getElementById("courseContainer").scrollIntoView({ behavior: "smooth", block: "start" });
-        showToast(kw ? `已篩選「${kw}」相關課程` : `已切換至「${cat}」課程列表`);
+        const subObj = IN_SERVICE_SUBCATEGORIES.find(s => s.key === resolved.subCategory);
+        const toastCatLabel = (resolved.subCategory !== "ALL" && subObj) ? subObj.label : resolved.category;
+        showToast(kw ? `已篩選「${kw}」相關課程` : `已切換至「${toastCatLabel}」課程列表`);
       });
     });
 
@@ -5179,7 +5450,8 @@
     });
     document.getElementById("btnVideoToCredits").addEventListener("click", () => {
       state.portal = "training";
-      state.category = "長照小卡120點積分";
+      const resolved = normalizeTrainingCategory("長照小卡120點積分");
+      setTrainingCategory(resolved.category, resolved.subCategory);
       renderAll();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
@@ -5263,8 +5535,14 @@
         const rawCounty = sp.get("county") || sp.get("city") || "";
         if (rawCounty) {
           const normCity = rawCounty.trim().replace(/臺/g, "台");
-          if (state.portal === "academic") state.acadCity = normCity;
-          else state.city = normCity;
+          if (state.portal === "academic") {
+            state.acadCity = normCity;
+          } else if (ONLINE_SPECIAL_CITIES.has(normCity)) {
+            state.deliveryMode = "online";
+            state.city = "ALL";
+          } else {
+            state.city = normCity;
+          }
         }
         const freeParam = sp.get("free") || "";
         if (freeParam === "1" || freeParam === "true") {
@@ -5272,7 +5550,8 @@
         }
         const catParam = sp.get("cat") || "";
         if (catParam && state.portal === "training") {
-          state.category = catParam;
+          const resolved = normalizeTrainingCategory(catParam);
+          setTrainingCategory(resolved.category, resolved.subCategory);
         }
         const topicParam = sp.get("topic") || "";
         if (topicParam) {
