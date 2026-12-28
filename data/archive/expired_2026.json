@@ -661,5 +661,39 @@
     "last_verified_at": "2026-12-22",
     "_expired_reason": "sortDate=2026-12-05 已過期超過 7 天",
     "archived_at": "2026-12-22"
+  },
+  {
+    "id": "auto-b07-b11da1c2",
+    "section": "training",
+    "title": "116年第一期失智症照顧服務20小時訓練課程",
+    "category": "特殊訓練加給",
+    "funding": "公費補助",
+    "city": "台北市",
+    "district": "臺北市職能發展學院（士林區承德路七段37號）",
+    "month": "2027-01",
+    "sortDate": "2027-01-08",
+    "dateText": "2027/01/08 - 2027/01/10",
+    "deadline": "即日起至115年12月20日止",
+    "deadline_date": "2026-12-20",
+    "feeNum": 0,
+    "feeText": "符合特定勞工身分具就保/勞保/農保者享有政府公費職業訓練補助",
+    "hoursOrCredits": "失智特殊訓 20 小時",
+    "organizer": "臺北市職能發展學院",
+    "institution_id": null,
+    "mode": "實體訓練",
+    "status": "即將開始",
+    "sourceType": "auto",
+    "pinned": false,
+    "hidden": false,
+    "tags": [
+      "失智症20小時",
+      "公費補助",
+      "台北市職能發展學院"
+    ],
+    "summary": "臺北市官方開辦之失智症照顧服務20小時訓練，協助在職勞工取得失智照顧服務資格註記。",
+    "url": "https://www.beclass.com/rid=305283a6ab1d1ed434fb",
+    "last_verified_at": "2026-12-21",
+    "_expired_reason": "deadline_date=2026-12-20 已過期超過 7 天",
+    "archived_at": "2026-12-28"
   }
 ]

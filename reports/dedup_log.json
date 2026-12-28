@@ -1,14 +1,14 @@
 {
-  "checked_at": "2026-12-25T20:27:48+08:00",
-  "merged_count": 12,
+  "checked_at": "2026-12-28T10:00:20+08:00",
+  "merged_count": 13,
   "records": [
     {
       "rule": "national_exam_key",
       "key": "national-exam:116:batch-1",
       "kept_id": "c-15",
       "kept_title": "116年照顧服務員單一級技術士技能檢定（全國第 1 梯次）",
-      "dropped_id": "auto-b10-effbe60c",
-      "dropped_title": "116年度照顧服務員單一級技術士技能檢定 - 第一梯次"
+      "dropped_id": "auto-b10-d40e6b04",
+      "dropped_title": "116年度第1梯次全國技術士技能檢定（照顧服務員職類單一級）"
     },
     {
       "rule": "same_city_and_date",
@@ -19,68 +19,28 @@
       "dropped_title": "【長照+護理積分課程】從自主到舒適：高齡及安寧照護實務"
     },
     {
+      "rule": "high_title_similarity",
+      "similarity": 1.0,
+      "kept_id": "auto-b04-965a4e50",
+      "kept_title": "長期照顧服務人員三合一繼續教育訓練（高雄旗山場）",
+      "dropped_id": "auto-b04-85cd7324",
+      "dropped_title": "長期照顧服務人員三合一繼續教育訓練（高雄旗山場）"
+    },
+    {
       "rule": "same_org_and_date",
-      "similarity": 0.697,
-      "kept_id": "auto-b09-36666657",
-      "kept_title": "長期照顧居家督導人員專業課程(Level Ⅱ)培訓計畫",
-      "dropped_id": "auto-b09-1f413ff0",
-      "dropped_title": "臺灣醫事繼續教育學會-長期照顧居家督導人員專業課程(Level Ⅱ)培訓計畫"
+      "similarity": 0.743,
+      "kept_id": "auto-b02-b60bd576",
+      "kept_title": "【彰化二林慈恩-實體】116慈恩老人在職繼續教育訓練-長照八合一(一)",
+      "dropped_id": "auto-b02-43a97429",
+      "dropped_title": "【彰化二林慈恩-實體】116慈恩老人在職繼續教育訓練-長照八合一(一)｜照服員課程假日班"
     },
     {
       "rule": "same_org_and_date",
       "similarity": 0.833,
       "kept_id": "c-16",
       "kept_title": "116年度照顧服務員單一級技術士衝刺班（第 1 梯・即測即評）",
-      "dropped_id": "auto-b02-4f09f765",
+      "dropped_id": "auto-b01-4f09f765",
       "dropped_title": "116年度照顧服務員/單一級技術士衝刺班(第一梯)"
-    },
-    {
-      "rule": "same_org_and_date",
-      "similarity": 0.769,
-      "kept_id": "c-10",
-      "kept_title": "116年長期照顧服務人員「六合一課程」第一梯次（1月班）",
-      "dropped_id": "auto-b02-66fb8ec6",
-      "dropped_title": "116年度長期照顧服務人員~六合一課程-第一梯次(1月班)"
-    },
-    {
-      "rule": "same_org_and_date",
-      "similarity": 0.5,
-      "kept_id": "c-04",
-      "kept_title": "(自費班) 照顧服務員假日班 第 1 期",
-      "dropped_id": "auto-b03-e53d4cd4",
-      "dropped_title": "116年照顧服務員自費班假日班（屏東班第1期）"
-    },
-    {
-      "rule": "high_title_similarity",
-      "similarity": 1.0,
-      "kept_id": "auto-b05-560c6df4",
-      "kept_title": "116.03/28 長照必修四合一+護理人員專業課程【線上同步課程】",
-      "dropped_id": "auto-b04-840b71d0",
-      "dropped_title": "116.03/28-長照必修四合一+護理人員專業課程【線上同步課程】"
-    },
-    {
-      "rule": "same_city_and_date",
-      "similarity": 0.6,
-      "kept_id": "auto-b06-0f0434c3",
-      "kept_title": "文化安全與原住民族長期照顧（網路數位課程）",
-      "dropped_id": "auto-b06-f7e50cc9",
-      "dropped_title": "【菁耆】文化安全與原住民族長期照顧（網路繼續教育課程）"
-    },
-    {
-      "rule": "same_org_and_date",
-      "similarity": 0.519,
-      "kept_id": "auto-b02-5b158445",
-      "kept_title": "116/01/16-01/30照顧服務員實習實作(假日班)",
-      "dropped_id": "auto-b02-910f11b5",
-      "dropped_title": "【彰化和美】116/1/17-1/31照顧服務員實習實作(假日班)"
-    },
-    {
-      "rule": "same_city_and_date",
-      "similarity": 0.65,
-      "kept_id": "auto-b01-8801ee83",
-      "kept_title": "新竹縣116年度照顧服務員職業訓練班",
-      "dropped_id": "auto-b01-dda9e548",
-      "dropped_title": "116年度新竹縣照顧服務員職業訓練專班"
     },
     {
       "rule": "same_org_and_date",
@@ -91,12 +51,60 @@
       "dropped_title": "116年長期照顧服務人員~六合一課程-第一梯次(1月班)"
     },
     {
+      "rule": "same_org_and_date",
+      "similarity": 0.605,
+      "kept_id": "auto-b02-982a7e72",
+      "kept_title": "臺中市私立頤安心居家長照機構 照顧服務員資格訓練平日班第9期",
+      "dropped_id": "auto-b02-ef20a517",
+      "dropped_title": "台中市私立頤安心居家長照機構 116年照顧服務員資格訓練假日班第10期"
+    },
+    {
+      "rule": "same_org_and_date",
+      "similarity": 0.714,
+      "kept_id": "auto-b01-315426bb",
+      "kept_title": "桃園市116年度「有頭鹿」職能訓練場照顧服務員專班",
+      "dropped_id": "auto-b01-9663609c",
+      "dropped_title": "桃園市政府「有頭鹿」職能訓練場 116年度照顧服務員專班"
+    },
+    {
+      "rule": "same_org_and_date",
+      "similarity": 0.516,
+      "kept_id": "auto-b07-251cd80b",
+      "kept_title": "116年1月【齡活】新莊教室失智症照顧服務20小時訓練課程",
+      "dropped_id": "auto-b07-ef4a2eb3",
+      "dropped_title": "新北新莊：失智症照顧服務20小時訓練課程 (1月班)"
+    },
+    {
       "rule": "same_city_and_date",
-      "similarity": 0.838,
-      "kept_id": "auto-b04-32c5899b",
-      "kept_title": "【線上】1/27 長照機構勞動法規實務（上）：雇主常見勞動法規誤區與勞資爭議案例解析｜長照積分課程",
-      "dropped_id": "auto-b04-dbac8744",
-      "dropped_title": "【線上】1/27 長照機構勞動法規實務（上）：雇主常見勞動法規誤區與勞資爭議案例解析"
+      "similarity": 0.733,
+      "kept_id": "auto-b10-c7a356eb",
+      "kept_title": "116年度照顧服務員單一級檢定技能考試訓練加強班(1月假日班)",
+      "dropped_id": "auto-b10-2132f2c0",
+      "dropped_title": "116年度照顧服務員單一級技能檢定訓練加強班1月假日班"
+    },
+    {
+      "rule": "high_title_similarity",
+      "similarity": 1.0,
+      "kept_id": "auto-b03-af872502",
+      "kept_title": "116年度照顧服務員【單一級技術士檢定－術科加強班】第一梯",
+      "dropped_id": "auto-b10-ecc2b5e9",
+      "dropped_title": "116年度照顧服務員【單一級技術士檢定－術科加強班】第一梯"
+    },
+    {
+      "rule": "same_org_and_date",
+      "similarity": 0.579,
+      "kept_id": "c-04",
+      "kept_title": "(自費班) 照顧服務員假日班 第 1 期",
+      "dropped_id": "auto-b03-7e989fc4",
+      "dropped_title": "116年照顧服務員自費班假日班第1期"
+    },
+    {
+      "rule": "high_title_similarity",
+      "similarity": 1.0,
+      "kept_id": "auto-b03-6542aa6c",
+      "kept_title": "【高雄場】116年南區照顧服務員基礎訓練數位假日班",
+      "dropped_id": "auto-b03-b1735888",
+      "dropped_title": "【高雄場】116年-南區照顧服務員基礎訓練數位假日班"
     }
   ]
 }
