@@ -1,5 +1,98 @@
 [
   {
+    "quarantine_id": "q-9c95a2e9cc",
+    "reason": "suspected_duplicate",
+    "reason_label": "疑似重複課程（相似度 42%）",
+    "detected_at": "2026-12-31T10:20:08+08:00",
+    "item": {
+      "id": "auto-b01-468d6a8d",
+      "section": "training",
+      "title": "新北市政府職業訓練中心自辦116年度「照顧服務員產訓合作專班(1)」",
+      "category": "照服員資格訓練",
+      "funding": "公費補助",
+      "city": "新北市",
+      "district": "淡水區／三重區",
+      "month": "2027-01",
+      "sortDate": "2027-01-11",
+      "dateText": "2027/01/11 - 2027/01/29",
+      "deadline": "2026/12/31 截止",
+      "deadline_date": "2026-12-31",
+      "feeNum": 1858,
+      "feeText": "符合規定之失業者補助，一般身分自負1,858元",
+      "hoursOrCredits": "100小時",
+      "organizer": "新北市政府職業訓練中心",
+      "institution_id": null,
+      "mode": "實體訓練",
+      "status": "即將開始",
+      "sourceType": "auto",
+      "pinned": false,
+      "hidden": false,
+      "tags": [
+        "新北市",
+        "產訓合作",
+        "照服員",
+        "公費補助"
+      ],
+      "summary": "新北市職訓中心自辦之產訓合作專班，學科於淡水、術科於三重護理之家進行，結訓後直接輔導就業。",
+      "url": "https://ilabor.ntpc.gov.tw/",
+      "last_verified_at": "2026-12-31"
+    },
+    "matched_with": {
+      "id": "c-01",
+      "title": "116年照顧服務員產訓合作專班(1)｜職前訓練",
+      "organizer": "新北市政府職業訓練中心",
+      "sortDate": "2027-01-11",
+      "url": "https://www.1111edu.com.tw/advancedStudies_courseContent.php?autono=962608"
+    },
+    "similarity": 0.429
+  },
+  {
+    "quarantine_id": "q-e1c1708a03",
+    "reason": "suspected_duplicate",
+    "reason_label": "疑似重複課程（相似度 40%）",
+    "detected_at": "2026-12-31T10:20:08+08:00",
+    "item": {
+      "id": "auto-b07-251cd80b",
+      "section": "training",
+      "title": "116年1月【齡活】新莊教室失智症照顧服務20小時訓練課程",
+      "category": "特殊訓練加給",
+      "funding": "自費",
+      "city": "新北市",
+      "district": "新莊區思源路106號2樓",
+      "month": "2027-01",
+      "sortDate": "2027-01-23",
+      "dateText": "2027/01/23、01/24、01/30",
+      "deadline": "額滿為止",
+      "deadline_date": null,
+      "feeNum": 1700,
+      "feeText": "早鳥優惠價 1,700 元（團報另有優惠）",
+      "hoursOrCredits": "失智特殊訓 20 小時 / 長照積分 24 點",
+      "organizer": "齡活股份有限公司附設新北市私立齡活居家長照機構",
+      "institution_id": null,
+      "mode": "實體訓練",
+      "status": "報名中",
+      "sourceType": "auto",
+      "pinned": false,
+      "hidden": false,
+      "tags": [
+        "失智症照護",
+        "新北市",
+        "特殊訓練"
+      ],
+      "summary": "新北市新莊區定期開辦之失智症照顧服務20小時訓練，協助照服員取得失智個案服務資格。",
+      "url": "https://seniorlifeot.com/",
+      "last_verified_at": "2026-12-24"
+    },
+    "matched_with": {
+      "id": "auto-b07-0045f602",
+      "title": "新北市私立齡活居家長照機構：失智症照顧服務 20 小時訓練課程（1月班）",
+      "organizer": "齡活股份有限公司附設新北市私立齡活居家長照機構",
+      "sortDate": "2027-01-23",
+      "url": "https://seniorlifeot.com/"
+    },
+    "similarity": 0.4
+  },
+  {
     "quarantine_id": "q-387647e062",
     "reason": "suspected_duplicate",
     "reason_label": "疑似重複課程（相似度 38%）",
