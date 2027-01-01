@@ -22,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CHANNELS_PATH = ROOT / "data" / "video_channels.json"
 VIDEOS_PATH = ROOT / "data" / "auto_videos.json"
+MANIFEST_PATH = ROOT / "data" / "manifest.json"
 TZ_TW = timezone(timedelta(hours=8))
 
 DEFAULT_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
@@ -284,6 +285,26 @@ def summarize_with_gemini(video: dict, gemini_key: str) -> dict:
     }
 
 
+def update_manifest_video_count(video_count: int, manifest_path: Path | None = None) -> bool:
+    """在影片清單成功更新後，同步寫入 data/manifest.json 的 video_count（不改動其他欄位）。"""
+    target_path = manifest_path if manifest_path is not None else MANIFEST_PATH
+    if video_count <= 0 or not target_path.exists():
+        return False
+    try:
+        manifest = json.loads(target_path.read_text(encoding="utf-8"))
+        if not isinstance(manifest, dict):
+            return False
+    except Exception as exc:
+        print(f"[fetch_videos] 讀取 manifest.json 失敗，保留原值：{exc}", file=sys.stderr)
+        return False
+
+    manifest["video_count"] = video_count
+    if "videos_count" in manifest:
+        manifest["videos_count"] = video_count
+    target_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
@@ -317,6 +338,7 @@ def main():
 
     added_cnt = 0
     updated_cnt = 0
+    succeeded_sources = 0
     replaced_ocw_ids = set()
 
     for ch in channels:
@@ -330,6 +352,7 @@ def main():
         except Exception as exc:
             print(f"[fetch_videos] 來源 {ch['name']} 抓取失敗：{exc}", file=sys.stderr)
             continue
+        succeeded_sources += 1
 
         picked = 0
         for v in candidates:
@@ -375,11 +398,23 @@ def main():
             if ch.get("replacesOcwId"):
                 replaced_ocw_ids.add(ch["replacesOcwId"])
 
+    if channels and succeeded_sources == 0:
+        print(
+            f"[fetch_videos] 所有 {len(channels)} 個影片來源皆抓取失敗，保留現有 data/auto_videos.json 與 manifest.json 的 video_count。",
+            file=sys.stderr,
+        )
+        return 1
+
     kept_non_yt = [v for k, v in non_yt_by_id.items() if k not in replaced_ocw_ids]
     yt_sorted = sorted(by_vid.values(), key=lambda x: x.get("views", 0), reverse=True)
     merged = yt_sorted + kept_non_yt
     VIDEOS_PATH.write_text(json.dumps(merged, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"[fetch_videos] 完成！共 {len(merged)} 筆（YouTube {len(yt_sorted)} 支 + 公開課外連 {len(kept_non_yt)} 筆；本次新增 {added_cnt}、更新觀看數 {updated_cnt}）。")
+    manifest_updated = update_manifest_video_count(len(merged))
+    manifest_note = f"；manifest.json video_count 已更新為 {len(merged)}" if manifest_updated else "；manifest.json 未更動（保留原值）"
+    print(
+        f"[fetch_videos] 完成！共 {len(merged)} 筆（YouTube {len(yt_sorted)} 支 + 公開課外連 {len(kept_non_yt)} 筆；"
+        f"本次新增 {added_cnt}、更新觀看數 {updated_cnt}、來源成功 {succeeded_sources}/{len(channels)}）{manifest_note}。"
+    )
     return 0
 
 
