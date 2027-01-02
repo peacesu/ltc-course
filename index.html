@@ -2241,12 +2241,111 @@
       ownerUid: "",
       seniorMode: false,
       savedIds: new Set(),
+      favoriteAddedAt: {},
+      favoriteRemovedAt: {},
       activeItemId: null
     };
 
     const SAVED_STORAGE_KEY = "enjoy_ltc_saved_courses";
+    const SAVED_META_STORAGE_KEY = "enjoy_ltc_saved_ts_v1";
+    const HELPFUL_META_STORAGE_KEY = "enjoy_ltc_helpful_ts_v1";
     const OWNER_STORAGE_KEY = "enjoy_ltc_owner_uid_v1";
     const PENDING_BY_UID_KEY = "enjoy_ltc_pending_by_uid_v1";
+    const MAX_REMOVED_TS_ENTRIES = 300;
+
+    function parseTimestampMs(val) {
+      if (typeof val === "number") return Number.isFinite(val) && val > 0 ? val : 0;
+      if (val && typeof val === "object" && typeof val.toMillis === "function") {
+        try {
+          const ms = val.toMillis();
+          return Number.isFinite(ms) && ms > 0 ? ms : 0;
+        } catch (e) { return 0; }
+      }
+      if (typeof val !== "string") return 0;
+      const s = val.trim();
+      if (!s) return 0;
+      if (/^\d+$/.test(s)) {
+        const n = Number(s);
+        return Number.isFinite(n) && n > 0 ? n : 0;
+      }
+      const ms = Date.parse(s);
+      return Number.isFinite(ms) && ms > 0 ? ms : 0;
+    }
+
+    function sanitizeTsMap(obj) {
+      const out = {};
+      if (!obj || typeof obj !== "object") return out;
+      for (const [k, v] of Object.entries(obj)) {
+        if (!k) continue;
+        const ms = parseTimestampMs(v);
+        if (ms > 0) out[k] = ms;
+      }
+      return out;
+    }
+
+    function pruneTsMap(map, maxEntries = MAX_REMOVED_TS_ENTRIES) {
+      const clean = sanitizeTsMap(map);
+      const entries = Object.entries(clean);
+      if (entries.length <= maxEntries) return clean;
+      entries.sort((a, b) => b[1] - a[1]);
+      const pruned = {};
+      for (let i = 0; i < maxEntries; i++) {
+        pruned[entries[i][0]] = entries[i][1];
+      }
+      return pruned;
+    }
+
+    function canonicalizeTsMap(map) {
+      const clean = sanitizeTsMap(map);
+      const keys = Object.keys(clean).sort();
+      return "{" + keys.map(k => JSON.stringify(k) + ":" + clean[k]).join(",") + "}";
+    }
+
+    function mergeTimestampedIdSet(localIds, localAdded, localRemoved, cloudIds, cloudAdded, cloudRemoved, maxRemoved = MAX_REMOVED_TS_ENTRIES) {
+      const lArr = Array.isArray(localIds) ? localIds.filter(Boolean).map(String) : [];
+      const cArr = Array.isArray(cloudIds) ? cloudIds.filter(Boolean).map(String) : [];
+      const lSet = new Set(lArr);
+      const cSet = new Set(cArr);
+      const lAdd = sanitizeTsMap(localAdded);
+      const cAdd = sanitizeTsMap(cloudAdded);
+      const lRem = sanitizeTsMap(localRemoved);
+      const cRem = sanitizeTsMap(cloudRemoved);
+
+      const allIds = new Set([
+        ...cArr,
+        ...lArr,
+        ...Object.keys(lAdd),
+        ...Object.keys(cAdd),
+        ...Object.keys(lRem),
+        ...Object.keys(cRem)
+      ]);
+
+      const mergedAddedRaw = {};
+      const mergedRemovedRaw = {};
+      const activeSet = new Set();
+
+      for (const id of allIds) {
+        const addedMs = Math.max(lAdd[id] || 0, cAdd[id] || 0);
+        const removedMs = Math.max(lRem[id] || 0, cRem[id] || 0);
+        const inLocal = lSet.has(id);
+        const inCloud = cSet.has(id);
+        // 舊資料沒有時間紀錄一律視為保留；有時間紀錄時以時間較晚的動作為準（同毫秒優先保留）
+        const isActive = (inLocal || inCloud) && (removedMs === 0 || addedMs >= removedMs);
+        if (isActive) activeSet.add(id);
+        if (addedMs > 0) mergedAddedRaw[id] = addedMs;
+        if (removedMs > 0) mergedRemovedRaw[id] = removedMs;
+      }
+
+      const ids = [...new Set([...cArr, ...lArr])].filter(id => activeSet.has(id));
+      const removedAt = pruneTsMap(mergedRemovedRaw, maxRemoved);
+      const addedAt = {};
+      for (const [id, ms] of Object.entries(mergedAddedRaw)) {
+        if (activeSet.has(id) || removedAt[id]) {
+          addedAt[id] = ms;
+        }
+      }
+      return { ids, addedAt, removedAt };
+    }
 
     function loadOwnerUid() {
       try {
@@ -2291,6 +2390,32 @@
       }
     } catch (e) {}
 
+    try {
+      const savedTsRaw = localStorage.getItem(SAVED_META_STORAGE_KEY);
+      if (savedTsRaw) {
+        const parsedTs = JSON.parse(savedTsRaw);
+        state.favoriteAddedAt = sanitizeTsMap(parsedTs?.addedAt);
+        state.favoriteRemovedAt = pruneTsMap(parsedTs?.removedAt, MAX_REMOVED_TS_ENTRIES);
+      }
+    } catch (e) {}
+
+    function addSavedId(id, ts = Date.now()) {
+      if (!id) return;
+      const prevRemoved = state.favoriteRemovedAt[id] || 0;
+      const effectiveTs = Math.max(ts, prevRemoved + 1);
+      state.savedIds.add(id);
+      state.favoriteAddedAt[id] = effectiveTs;
+    }
+
+    function removeSavedId(id, ts = Date.now()) {
+      if (!id) return;
+      const prevAdded = state.favoriteAddedAt[id] || 0;
+      const effectiveTs = Math.max(ts, prevAdded + 1);
+      state.savedIds.delete(id);
+      state.favoriteRemovedAt[id] = effectiveTs;
+      state.favoriteRemovedAt = pruneTsMap(state.favoriteRemovedAt, MAX_REMOVED_TS_ENTRIES);
+    }
+
     function persistSaved(skipStash) {
       if (!canWriteSharedStorage()) {
         if (!skipStash && getMemoryOwnerUid() && typeof stashPendingForUid === "function" && typeof getLocalCourseData === "function") {
@@ -2300,6 +2425,10 @@
       }
       try {
         localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify([...state.savedIds]));
+        localStorage.setItem(SAVED_META_STORAGE_KEY, JSON.stringify({
+          addedAt: sanitizeTsMap(state.favoriteAddedAt),
+          removedAt: pruneTsMap(state.favoriteRemovedAt, MAX_REMOVED_TS_ENTRIES)
+        }));
       } catch (e) {}
       return true;
     }
@@ -2669,6 +2798,8 @@
       user: null,
       activeVideoId: null,
       helpfulIds: new Set(),
+      helpfulAddedAt: {},
+      helpfulRemovedAt: {},
       viewedSession: new Set(),
       statsMap: {},
       reviewsCache: {},
@@ -2676,6 +2807,10 @@
       calcLocalData: null,
       calcLocalUpdatedAt: 0,
       calcEditSeq: 0,
+      savedEditSeq: 0,
+      helpfulEditSeq: 0,
+      pendingCalcDomSync: false,
+      queuedFollowupSync: false,
       isSigningOut: false,
       isSyncing: false,
       activeSyncPromise: null,
@@ -2698,6 +2833,13 @@
         if (Array.isArray(h)) h.forEach(id => fbState.helpfulIds.add(id));
       } catch (e) {}
       try {
+        const ht = JSON.parse(localStorage.getItem(HELPFUL_META_STORAGE_KEY) || "null");
+        if (ht && typeof ht === "object") {
+          fbState.helpfulAddedAt = sanitizeTsMap(ht.addedAt);
+          fbState.helpfulRemovedAt = pruneTsMap(ht.removedAt, MAX_REMOVED_TS_ENTRIES);
+        }
+      } catch (e) {}
+      try {
         const vs = JSON.parse(sessionStorage.getItem(VIEWED_SESSION_KEY) || "[]");
         if (Array.isArray(vs)) vs.forEach(id => fbState.viewedSession.add(id));
       } catch (e) {}
@@ -2707,6 +2849,23 @@
       } catch (e) {}
     })();
 
+    function addHelpfulId(id, ts = Date.now()) {
+      if (!id) return;
+      const prevRemoved = fbState.helpfulRemovedAt[id] || 0;
+      const effectiveTs = Math.max(ts, prevRemoved + 1);
+      fbState.helpfulIds.add(id);
+      fbState.helpfulAddedAt[id] = effectiveTs;
+    }
+
+    function removeHelpfulId(id, ts = Date.now()) {
+      if (!id) return;
+      const prevAdded = fbState.helpfulAddedAt[id] || 0;
+      const effectiveTs = Math.max(ts, prevAdded + 1);
+      fbState.helpfulIds.delete(id);
+      fbState.helpfulRemovedAt[id] = effectiveTs;
+      fbState.helpfulRemovedAt = pruneTsMap(fbState.helpfulRemovedAt, MAX_REMOVED_TS_ENTRIES);
+    }
+
     function persistHelpful(skipStash) {
       if (!canWriteSharedStorage()) {
         if (!skipStash && getMemoryOwnerUid() && typeof stashPendingForUid === "function" && typeof getLocalCourseData === "function") {
@@ -2714,7 +2873,13 @@
         }
         return false;
       }
-      try { localStorage.setItem(HELPFUL_STORAGE_KEY, JSON.stringify([...fbState.helpfulIds])); } catch (e) {}
+      try {
+        localStorage.setItem(HELPFUL_STORAGE_KEY, JSON.stringify([...fbState.helpfulIds]));
+        localStorage.setItem(HELPFUL_META_STORAGE_KEY, JSON.stringify({
+          addedAt: sanitizeTsMap(fbState.helpfulAddedAt),
+          removedAt: pruneTsMap(fbState.helpfulRemovedAt, MAX_REMOVED_TS_ENTRIES)
+        }));
+      } catch (e) {}
       return true;
     }
 
@@ -2761,13 +2926,14 @@
       if (!itemId) return;
       let delta = 0;
       if (fbState.helpfulIds.has(itemId)) {
-        fbState.helpfulIds.delete(itemId);
+        removeHelpfulId(itemId);
         delta = -1;
       } else {
-        fbState.helpfulIds.add(itemId);
+        addHelpfulId(itemId);
         delta = 1;
         showToast("感謝回饋！已標記為實用");
       }
+      fbState.helpfulEditSeq = (fbState.helpfulEditSeq || 0) + 1;
       if (fbState.user && !fbState.user.isAnonymous) {
         fbState.hasPendingLocalChanges = true;
         if (typeof navigator !== "undefined" && navigator.onLine === false) {
@@ -3068,23 +3234,9 @@
     const TAB_REFRESH_COOLDOWN_MS = 30000;
     const calcIds = ["calcProf", "calcQel", "calcMand4", "calcOnline", "calcInd", "calcMulti"];
 
-    function parseTimestampMs(val) {
-      if (typeof val === "number") return Number.isFinite(val) && val > 0 ? val : 0;
-      if (val && typeof val === "object" && typeof val.toMillis === "function") {
-        try {
-          const ms = val.toMillis();
-          return Number.isFinite(ms) && ms > 0 ? ms : 0;
-        } catch (e) { return 0; }
-      }
-      if (typeof val !== "string") return 0;
-      const s = val.trim();
-      if (!s) return 0;
-      if (/^\d+$/.test(s)) {
-        const n = Number(s);
-        return Number.isFinite(n) && n > 0 ? n : 0;
-      }
-      const ms = Date.parse(s);
-      return Number.isFinite(ms) && ms > 0 ? ms : 0;
+    function isEditingCalcInputs() {
+      const active = document.activeElement;
+      return Boolean(active && active.id && calcIds.includes(active.id));
     }
 
     function calcCreditSummary(raw) {
@@ -3228,7 +3380,9 @@
     function hasMeaningfulCourseData(d) {
       if (!d || typeof d !== "object") return false;
       if (Array.isArray(d.savedIds) && d.savedIds.length > 0) return true;
+      if (d.favoriteRemovedAt && Object.keys(sanitizeTsMap(d.favoriteRemovedAt)).length > 0) return true;
       if (Array.isArray(d.helpfulIds) && d.helpfulIds.length > 0) return true;
+      if (d.helpfulRemovedAt && Object.keys(sanitizeTsMap(d.helpfulRemovedAt)).length > 0) return true;
       if (hasCreditCalcData(d.creditCalc)) return true;
       return false;
     }
@@ -3237,7 +3391,11 @@
       const calcClean = sanitizeCreditCalc(fbState.calcLocalData);
       return {
         savedIds: [...state.savedIds],
+        favoriteAddedAt: sanitizeTsMap(state.favoriteAddedAt),
+        favoriteRemovedAt: pruneTsMap(state.favoriteRemovedAt, MAX_REMOVED_TS_ENTRIES),
         helpfulIds: [...fbState.helpfulIds],
+        helpfulAddedAt: sanitizeTsMap(fbState.helpfulAddedAt),
+        helpfulRemovedAt: pruneTsMap(fbState.helpfulRemovedAt, MAX_REMOVED_TS_ENTRIES),
         creditCalc: calcClean,
         creditCalcUpdatedAt: calcClean ? parseTimestampMs(fbState.calcLocalUpdatedAt) : 0,
         calcPending: Boolean(calcClean && (opts.calcPending !== undefined ? opts.calcPending : fbState.hasPendingCalcChanges))
@@ -3247,8 +3405,16 @@
     function mergePendingCourseData(a, b) {
       const x = a && typeof a === "object" ? a : {};
       const y = b && typeof b === "object" ? b : {};
-      const savedIds = [...new Set([...(Array.isArray(y.savedIds) ? y.savedIds : []), ...(Array.isArray(x.savedIds) ? x.savedIds : [])])];
-      const helpfulIds = [...new Set([...(Array.isArray(y.helpfulIds) ? y.helpfulIds : []), ...(Array.isArray(x.helpfulIds) ? x.helpfulIds : [])])];
+      const mergedFav = mergeTimestampedIdSet(
+        x.savedIds, x.favoriteAddedAt, x.favoriteRemovedAt,
+        y.savedIds, y.favoriteAddedAt, y.favoriteRemovedAt,
+        MAX_REMOVED_TS_ENTRIES
+      );
+      const mergedHelp = mergeTimestampedIdSet(
+        x.helpfulIds, x.helpfulAddedAt, x.helpfulRemovedAt,
+        y.helpfulIds, y.helpfulAddedAt, y.helpfulRemovedAt,
+        MAX_REMOVED_TS_ENTRIES
+      );
       const xCalc = sanitizeCreditCalc(x.creditCalc);
       const yCalc = sanitizeCreditCalc(y.creditCalc);
       const xTs = parseTimestampMs(x.creditCalcUpdatedAt);
@@ -3275,7 +3441,17 @@
         creditCalcUpdatedAt = yTs;
         calcPending = Boolean(y.calcPending);
       }
-      return { savedIds, helpfulIds, creditCalc, creditCalcUpdatedAt, calcPending };
+      return {
+        savedIds: mergedFav.ids,
+        favoriteAddedAt: mergedFav.addedAt,
+        favoriteRemovedAt: mergedFav.removedAt,
+        helpfulIds: mergedHelp.ids,
+        helpfulAddedAt: mergedHelp.addedAt,
+        helpfulRemovedAt: mergedHelp.removedAt,
+        creditCalc,
+        creditCalcUpdatedAt,
+        calcPending
+      };
     }
 
     function stashPendingForUid(uid, courseData) {
@@ -3340,14 +3516,15 @@
       }
     }
 
-    function refreshOpenModalsAfterUserChange() {
+    function refreshOpenModalsAfterUserChange(opts = {}) {
+      const reloadReviews = opts.reloadReviews !== false;
       if (state.activeItemId && !document.getElementById("detailModal")?.classList.contains("hidden")) {
         if (typeof updateModalBookmarkBtn === "function") updateModalBookmarkBtn();
         if (typeof updateModalHelpfulBtn === "function") updateModalHelpfulBtn();
       }
       if (fbState.activeVideoId && !document.getElementById("videoModal")?.classList.contains("hidden")) {
         if (typeof updateVideoModalEngagementBtns === "function") updateVideoModalEngagementBtns();
-        if (typeof loadAndRenderVideoReviews === "function") loadAndRenderVideoReviews(fbState.activeVideoId);
+        if (reloadReviews && typeof loadAndRenderVideoReviews === "function") loadAndRenderVideoReviews(fbState.activeVideoId);
       }
       if (!document.getElementById("authModal")?.classList.contains("hidden")) {
         if (typeof openAuthModal === "function") openAuthModal();
@@ -3359,12 +3536,21 @@
         clearTimeout(fbState.calcSyncTimer);
         fbState.calcSyncTimer = null;
       }
+      if (isEditingCalcInputs() && document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
       state.ownerUid = "";
       state.savedIds = new Set();
+      state.favoriteAddedAt = {};
+      state.favoriteRemovedAt = {};
       fbState.helpfulIds = new Set();
+      fbState.helpfulAddedAt = {};
+      fbState.helpfulRemovedAt = {};
       fbState.calcLocalData = null;
       fbState.calcLocalUpdatedAt = 0;
       fbState.hasPendingCalcChanges = false;
+      fbState.pendingCalcDomSync = false;
+      fbState.queuedFollowupSync = false;
       fbState.crossSiteCloud = { mapItems: [], newsItems: [] };
       fbState.lastSyncedAt = "";
       fbState.siteOff = null;
@@ -3372,7 +3558,7 @@
       if (typeof loadCalcInputs === "function") loadCalcInputs(null);
       if (typeof updateCreditCalc === "function") updateCreditCalc(false);
       if (typeof renderAll === "function") renderAll();
-      refreshOpenModalsAfterUserChange();
+      refreshOpenModalsAfterUserChange({ reloadReviews: true });
     }
 
     function clearLocalUserData(expectedStorageOwner = "") {
@@ -3380,12 +3566,21 @@
         clearTimeout(fbState.calcSyncTimer);
         fbState.calcSyncTimer = null;
       }
+      if (isEditingCalcInputs() && document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
       state.ownerUid = "";
       state.savedIds = new Set();
+      state.favoriteAddedAt = {};
+      state.favoriteRemovedAt = {};
       fbState.helpfulIds = new Set();
+      fbState.helpfulAddedAt = {};
+      fbState.helpfulRemovedAt = {};
       fbState.calcLocalData = null;
       fbState.calcLocalUpdatedAt = 0;
       fbState.hasPendingCalcChanges = false;
+      fbState.pendingCalcDomSync = false;
+      fbState.queuedFollowupSync = false;
       fbState.crossSiteCloud = { mapItems: [], newsItems: [] };
       fbState.lastSyncedAt = "";
       fbState.siteOff = null;
@@ -3396,7 +3591,9 @@
       if (shouldClearStorage) {
         try {
           localStorage.removeItem(SAVED_STORAGE_KEY);
+          localStorage.removeItem(SAVED_META_STORAGE_KEY);
           localStorage.removeItem(HELPFUL_STORAGE_KEY);
+          localStorage.removeItem(HELPFUL_META_STORAGE_KEY);
           localStorage.removeItem(CALC_STORAGE_KEY);
           localStorage.removeItem(CALC_META_STORAGE_KEY);
           localStorage.removeItem(OWNER_STORAGE_KEY);
@@ -3405,7 +3602,7 @@
       if (typeof loadCalcInputs === "function") loadCalcInputs(null);
       if (typeof updateCreditCalc === "function") updateCreditCalc(false);
       if (typeof renderAll === "function") renderAll();
-      refreshOpenModalsAfterUserChange();
+      refreshOpenModalsAfterUserChange({ reloadReviews: true });
     }
 
     function handleAccountSignedOut(prevUid, opts = {}) {
@@ -3430,6 +3627,7 @@
       fbState.hasPendingLocalChanges = false;
       fbState.hasPendingCalcChanges = false;
       fbState.needsPullBeforePush = false;
+      fbState.queuedFollowupSync = false;
       fbState.lastCloudDoc = null;
       fbState.lastCloudPullAt = 0;
       fbState.siteOff = null;
@@ -3472,8 +3670,11 @@
       return { creditCalc: cClean, creditCalcUpdatedAt: cMs, shouldPushCalc: false };
     }
 
-    function applyResolvedCalcLocal(creditCalc, updatedAt, dirty, uid) {
+    function applyResolvedCalcLocal(creditCalc, updatedAt, dirty, uid, opts = {}) {
+      const prevCalcKey = canonicalizeCalcObj(fbState.calcLocalData);
       const clean = sanitizeCreditCalc(creditCalc);
+      const nextCalcKey = canonicalizeCalcObj(clean);
+      const calcChanged = prevCalcKey !== nextCalcKey;
       const ts = clean ? parseTimestampMs(updatedAt) : 0;
       fbState.calcLocalData = clean;
       fbState.calcLocalUpdatedAt = ts;
@@ -3489,8 +3690,20 @@
           }
         } catch (e) {}
       }
-      if (typeof loadCalcInputs === "function") loadCalcInputs(clean);
-      if (typeof updateCreditCalc === "function") updateCreditCalc(false);
+      if (opts.forceDom) {
+        fbState.pendingCalcDomSync = false;
+        if (typeof loadCalcInputs === "function") loadCalcInputs(clean);
+        if (typeof updateCreditCalc === "function") updateCreditCalc(false);
+      } else if (calcChanged) {
+        if (isEditingCalcInputs()) {
+          fbState.pendingCalcDomSync = true;
+        } else {
+          fbState.pendingCalcDomSync = false;
+          if (typeof loadCalcInputs === "function") loadCalcInputs(clean);
+          if (typeof updateCreditCalc === "function") updateCreditCalc(false);
+        }
+      }
+      return calcChanged;
     }
 
     function resolveSavedCourseItems() {
@@ -3550,17 +3763,34 @@
           const cloudData = snap.exists ? (snap.data() || {}) : {};
           fbState.lastCloudDoc = cloudData;
           fbState.lastCloudPullAt = Date.now();
-          const cloudSaved = Array.isArray(cloudData.savedIds) ? cloudData.savedIds : (Array.isArray(cloudData.courseData?.savedIds) ? cloudData.courseData.savedIds : []);
-          const cloudHelpful = Array.isArray(cloudData.helpfulIds) ? cloudData.helpfulIds : [];
+          const cloudSaved = Array.isArray(cloudData.savedIds)
+            ? cloudData.savedIds.filter(Boolean)
+            : (Array.isArray(cloudData.courseData?.savedIds) ? cloudData.courseData.savedIds.filter(Boolean) : []);
+          const cloudFavAdded = sanitizeTsMap(cloudData.courseData?.favoriteAddedAt);
+          const cloudFavRemoved = pruneTsMap(cloudData.courseData?.favoriteRemovedAt, MAX_REMOVED_TS_ENTRIES);
+          const cloudHelpful = Array.isArray(cloudData.helpfulIds) ? cloudData.helpfulIds.filter(Boolean) : [];
+          const cloudHelpAdded = sanitizeTsMap(cloudData.courseData?.helpfulAddedAt);
+          const cloudHelpRemoved = pruneTsMap(cloudData.courseData?.helpfulRemovedAt, MAX_REMOVED_TS_ENTRIES);
           const cloudCalc = hasCreditCalcData(cloudData.creditCalc) ? sanitizeCreditCalc(cloudData.creditCalc) : null;
           const cloudCalcTs = parseTimestampMs(cloudData.courseData?.creditCalcUpdatedAt ?? cloudData.creditCalcUpdatedAt);
+
+          const prevSavedKey = canonicalizeIdSet(state.savedIds);
+          const prevHelpfulKey = canonicalizeIdSet(fbState.helpfulIds);
 
           const pendingForUser = getPendingForUid(pushUid);
           let localBase = getLocalCourseData({ calcPending: fbState.hasPendingCalcChanges });
           if (pendingForUser) localBase = mergePendingCourseData(localBase, pendingForUser);
 
-          const mergedSaved = [...new Set([...cloudSaved, ...localBase.savedIds])];
-          const mergedHelpful = [...new Set([...cloudHelpful, ...localBase.helpfulIds])];
+          const mergedFav = mergeTimestampedIdSet(
+            localBase.savedIds, localBase.favoriteAddedAt, localBase.favoriteRemovedAt,
+            cloudSaved, cloudFavAdded, cloudFavRemoved,
+            MAX_REMOVED_TS_ENTRIES
+          );
+          const mergedHelp = mergeTimestampedIdSet(
+            localBase.helpfulIds, localBase.helpfulAddedAt, localBase.helpfulRemovedAt,
+            cloudHelpful, cloudHelpAdded, cloudHelpRemoved,
+            MAX_REMOVED_TS_ENTRIES
+          );
           const calcRes = resolveCreditCalc(
             localBase.creditCalc,
             localBase.creditCalcUpdatedAt,
@@ -3569,11 +3799,29 @@
             cloudCalcTs
           );
 
-          state.savedIds = new Set(mergedSaved);
+          state.savedIds = new Set(mergedFav.ids);
+          state.favoriteAddedAt = mergedFav.addedAt;
+          state.favoriteRemovedAt = mergedFav.removedAt;
           persistSaved(true);
-          fbState.helpfulIds = new Set(mergedHelpful);
+
+          fbState.helpfulIds = new Set(mergedHelp.ids);
+          fbState.helpfulAddedAt = mergedHelp.addedAt;
+          fbState.helpfulRemovedAt = mergedHelp.removedAt;
           persistHelpful(true);
-          applyResolvedCalcLocal(calcRes.creditCalc, calcRes.creditCalcUpdatedAt, Boolean(calcRes.shouldPushCalc), pushUid);
+
+          const calcChanged = applyResolvedCalcLocal(calcRes.creditCalc, calcRes.creditCalcUpdatedAt, Boolean(calcRes.shouldPushCalc), pushUid);
+          const savedUiChanged = canonicalizeIdSet(mergedFav.ids) !== prevSavedKey;
+          const helpfulUiChanged = canonicalizeIdSet(mergedHelp.ids) !== prevHelpfulKey;
+          if (savedUiChanged || helpfulUiChanged) {
+            renderAll();
+            updateAuthUI();
+            refreshOpenModalsAfterUserChange({ reloadReviews: false });
+          } else if (calcChanged) {
+            updateAuthUI();
+            if (!document.getElementById("authModal")?.classList.contains("hidden")) {
+              openAuthModal();
+            }
+          }
         }
 
         if ((fbState.isSigningOut && !allowDuringSignOut) || !fbState.user || fbState.user.uid !== pushUid || hasOwnerMismatch(pushUid)) {
@@ -3583,6 +3831,8 @@
 
         const preWriteCalcUpdatedAt = fbState.calcLocalUpdatedAt;
         const preWriteCalcEditSeq = fbState.calcEditSeq;
+        const preWriteSavedEditSeq = fbState.savedEditSeq;
+        const preWriteHelpfulEditSeq = fbState.helpfulEditSeq;
         const calcRaw = sanitizeCreditCalc(fbState.calcLocalData);
         const hasCalc = hasCreditCalcData(calcRaw);
         const shouldWriteCalc = Boolean(hasCalc && (fbState.hasPendingCalcChanges || opts.pushCalc));
@@ -3590,9 +3840,17 @@
         const savedSummary = resolveSavedCourseItems().slice(0, 30).map(x => ({
           id: x.id, title: x.title, sub: x.sub, kind: x.kind, url: x.url
         }));
+        const favAddedPayload = sanitizeTsMap(state.favoriteAddedAt);
+        const favRemovedPayload = pruneTsMap(state.favoriteRemovedAt, MAX_REMOVED_TS_ENTRIES);
+        const helpAddedPayload = sanitizeTsMap(fbState.helpfulAddedAt);
+        const helpRemovedPayload = pruneTsMap(fbState.helpfulRemovedAt, MAX_REMOVED_TS_ENTRIES);
         const courseDataPayload = {
           savedIds: [...state.savedIds],
           savedItems: savedSummary,
+          favoriteAddedAt: favAddedPayload,
+          favoriteRemovedAt: favRemovedPayload,
+          helpfulAddedAt: helpAddedPayload,
+          helpfulRemovedAt: helpRemovedPayload,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
         const payload = {
@@ -3614,8 +3872,11 @@
         const calcChangedDuringWrite =
           fbState.calcLocalUpdatedAt !== preWriteCalcUpdatedAt ||
           fbState.calcEditSeq !== preWriteCalcEditSeq;
+        const engagementChangedDuringWrite =
+          fbState.savedEditSeq !== preWriteSavedEditSeq ||
+          fbState.helpfulEditSeq !== preWriteHelpfulEditSeq;
         setOwnerUid(pushUid);
-        if (!calcChangedDuringWrite) {
+        if (!calcChangedDuringWrite && !engagementChangedDuringWrite) {
           clearPendingForUid(pushUid);
           if (shouldWriteCalc) {
             fbState.calcLocalUpdatedAt = calcTs;
@@ -3626,7 +3887,16 @@
           fbState.needsPullBeforePush = false;
         } else {
           fbState.hasPendingLocalChanges = true;
-          fbState.hasPendingCalcChanges = true;
+          if (calcChangedDuringWrite) {
+            fbState.hasPendingCalcChanges = true;
+          } else if (shouldWriteCalc) {
+            fbState.calcLocalUpdatedAt = calcTs;
+            writeSavedCreditCalcMeta(calcTs, false, pushUid);
+            fbState.hasPendingCalcChanges = false;
+          }
+          if (engagementChangedDuringWrite && !allowDuringSignOut) {
+            fbState.queuedFollowupSync = true;
+          }
         }
         fbState.lastSyncedAt = formatSyncTime();
         fbState.lastCloudPullAt = Date.now();
@@ -3640,6 +3910,10 @@
             ...(fbState.lastCloudDoc?.courseData || {}),
             savedIds: courseDataPayload.savedIds,
             savedItems: courseDataPayload.savedItems,
+            favoriteAddedAt: favAddedPayload,
+            favoriteRemovedAt: favRemovedPayload,
+            helpfulAddedAt: helpAddedPayload,
+            helpfulRemovedAt: helpRemovedPayload,
             ...(shouldWriteCalc ? { creditTotal: courseDataPayload.creditTotal, creditCalcUpdatedAt: calcTs } : {})
           }
         };
@@ -3709,7 +3983,11 @@
           const cloudSaved = Array.isArray(data.savedIds)
             ? data.savedIds.filter(Boolean)
             : (Array.isArray(data.courseData?.savedIds) ? data.courseData.savedIds.filter(Boolean) : []);
+          const cloudFavAdded = sanitizeTsMap(data.courseData?.favoriteAddedAt);
+          const cloudFavRemoved = pruneTsMap(data.courseData?.favoriteRemovedAt, MAX_REMOVED_TS_ENTRIES);
           const cloudHelpful = Array.isArray(data.helpfulIds) ? data.helpfulIds.filter(Boolean) : [];
+          const cloudHelpAdded = sanitizeTsMap(data.courseData?.helpfulAddedAt);
+          const cloudHelpRemoved = pruneTsMap(data.courseData?.helpfulRemovedAt, MAX_REMOVED_TS_ENTRIES);
           const cloudCalc = hasCreditCalcData(data.creditCalc) ? sanitizeCreditCalc(data.creditCalc) : null;
           const cloudCalcTs = parseTimestampMs(data.courseData?.creditCalcUpdatedAt ?? data.creditCalcUpdatedAt);
           const cloudCreditTotal = data.courseData?.creditTotal;
@@ -3717,11 +3995,19 @@
           const pendingForUser = getPendingForUid(targetUid);
           const savedCalcMeta = readSavedCreditCalcMeta();
 
+          const prevSavedKey = canonicalizeIdSet(state.savedIds);
+          const prevHelpfulKey = canonicalizeIdSet(fbState.helpfulIds);
+          const prevCrossSiteKey = JSON.stringify(fbState.crossSiteCloud || {});
+
           let localBase;
           if (isDifferentOwner) {
             localBase = pendingForUser
               ? mergePendingCourseData(pendingForUser, {})
-              : { savedIds: [], helpfulIds: [], creditCalc: null, creditCalcUpdatedAt: 0, calcPending: false };
+              : {
+                  savedIds: [], favoriteAddedAt: {}, favoriteRemovedAt: {},
+                  helpfulIds: [], helpfulAddedAt: {}, helpfulRemovedAt: {},
+                  creditCalc: null, creditCalcUpdatedAt: 0, calcPending: false
+                };
           } else {
             localBase = getLocalCourseData({ calcPending: fbState.hasPendingCalcChanges });
             if (pendingForUser) {
@@ -3740,8 +4026,16 @@
             (isKnownSameOwner && fbState.hasPendingCalcChanges)
           );
 
-          const mergedSaved = [...new Set([...cloudSaved, ...localBase.savedIds])];
-          const mergedHelpful = [...new Set([...cloudHelpful, ...localBase.helpfulIds])];
+          const mergedFav = mergeTimestampedIdSet(
+            localBase.savedIds, localBase.favoriteAddedAt, localBase.favoriteRemovedAt,
+            cloudSaved, cloudFavAdded, cloudFavRemoved,
+            MAX_REMOVED_TS_ENTRIES
+          );
+          const mergedHelp = mergeTimestampedIdSet(
+            localBase.helpfulIds, localBase.helpfulAddedAt, localBase.helpfulRemovedAt,
+            cloudHelpful, cloudHelpAdded, cloudHelpRemoved,
+            MAX_REMOVED_TS_ENTRIES
+          );
           const calcRes = resolveCreditCalc(
             localBase.creditCalc,
             localBase.creditCalcUpdatedAt,
@@ -3753,23 +4047,47 @@
           if (!fbState.user || fbState.user.uid !== targetUid || fbState.isSigningOut) return false;
 
           setOwnerUid(targetUid);
-          state.savedIds = new Set(mergedSaved);
+          state.savedIds = new Set(mergedFav.ids);
+          state.favoriteAddedAt = mergedFav.addedAt;
+          state.favoriteRemovedAt = mergedFav.removedAt;
           persistSaved(true);
-          fbState.helpfulIds = new Set(mergedHelpful);
+
+          fbState.helpfulIds = new Set(mergedHelp.ids);
+          fbState.helpfulAddedAt = mergedHelp.addedAt;
+          fbState.helpfulRemovedAt = mergedHelp.removedAt;
           persistHelpful(true);
-          applyResolvedCalcLocal(calcRes.creditCalc, calcRes.creditCalcUpdatedAt, Boolean(calcRes.shouldPushCalc), targetUid);
+
+          const calcChanged = applyResolvedCalcLocal(
+            calcRes.creditCalc,
+            calcRes.creditCalcUpdatedAt,
+            Boolean(calcRes.shouldPushCalc),
+            targetUid,
+            { forceDom: isDifferentOwner }
+          );
 
           // 讀取跨站收藏（長照地圖 mapData 與長照日報 newsData）
           const mapRaw = data.mapData?.savedItems || data.mapData?.favorites || data.mapData?.savedIds || data.mapFavorites || [];
           const newsRaw = data.newsData?.savedItems || data.newsData?.bookmarks || data.newsData?.savedIds || data.newsBookmarks || [];
-          fbState.crossSiteCloud = {
+          const nextCrossSite = {
             mapItems: normalizeCrossSiteList(mapRaw),
             newsItems: normalizeCrossSiteList(newsRaw)
           };
+          fbState.crossSiteCloud = nextCrossSite;
           fbState.lastSyncedAt = formatSyncTime();
-          renderAll();
-          updateAuthUI();
-          refreshOpenModalsAfterUserChange();
+
+          const savedChanged = canonicalizeIdSet(mergedFav.ids) !== prevSavedKey;
+          const helpfulChanged = canonicalizeIdSet(mergedHelp.ids) !== prevHelpfulKey;
+          const crossSiteChanged = JSON.stringify(nextCrossSite) !== prevCrossSiteKey;
+
+          if (savedChanged || helpfulChanged || isDifferentOwner) {
+            renderAll();
+          }
+          if (savedChanged || helpfulChanged || calcChanged || opts.fromLogin || isDifferentOwner) {
+            updateAuthUI();
+          }
+          if (savedChanged || helpfulChanged || calcChanged || crossSiteChanged || isDifferentOwner) {
+            refreshOpenModalsAfterUserChange({ reloadReviews: isDifferentOwner });
+          }
 
           const expectedCreditTotal = calcRes.creditCalc ? calcCreditSummary(calcRes.creditCalc).effectiveValid : null;
           const creditTotalMismatch = Boolean(
@@ -3780,9 +4098,15 @@
             )
           );
           const savedMismatch =
-            canonicalizeIdSet(mergedSaved) !== canonicalizeIdSet(cloudSaved) ||
-            canonicalizeIdSet(mergedSaved) !== canonicalizeIdSet(data.courseData?.savedIds || []);
-          const helpfulMismatch = canonicalizeIdSet(mergedHelpful) !== canonicalizeIdSet(cloudHelpful);
+            canonicalizeIdSet(mergedFav.ids) !== canonicalizeIdSet(cloudSaved) ||
+            canonicalizeIdSet(mergedFav.ids) !== canonicalizeIdSet(data.courseData?.savedIds || []);
+          const helpfulMismatch = canonicalizeIdSet(mergedHelp.ids) !== canonicalizeIdSet(cloudHelpful);
+          const favTsMismatch =
+            canonicalizeTsMap(mergedFav.addedAt) !== canonicalizeTsMap(cloudFavAdded) ||
+            canonicalizeTsMap(mergedFav.removedAt) !== canonicalizeTsMap(cloudFavRemoved);
+          const helpTsMismatch =
+            canonicalizeTsMap(mergedHelp.addedAt) !== canonicalizeTsMap(cloudHelpAdded) ||
+            canonicalizeTsMap(mergedHelp.removedAt) !== canonicalizeTsMap(cloudHelpRemoved);
 
           const shouldPush = Boolean(
             pendingForUser ||
@@ -3790,6 +4114,8 @@
             creditTotalMismatch ||
             savedMismatch ||
             helpfulMismatch ||
+            favTsMismatch ||
+            helpTsMismatch ||
             fbState.hasPendingLocalChanges ||
             fbState.needsPullBeforePush
           );
@@ -3809,6 +4135,10 @@
       })().finally(() => {
         fbState.isSyncing = false;
         if (fbState.activeSyncPromise === p) fbState.activeSyncPromise = null;
+        if (fbState.queuedFollowupSync && !fbState.isSigningOut && fbState.user && !fbState.user.isAnonymous) {
+          fbState.queuedFollowupSync = false;
+          syncUserCloudData();
+        }
       });
       fbState.activeSyncPromise = p;
       return await p;
@@ -3820,6 +4150,7 @@
       const allowDuringSignOut = Boolean(opts.allowDuringSignOut);
       if (fbState.isSigningOut && !allowDuringSignOut) return false;
       if (fbState.isSyncing) {
+        if (!allowDuringSignOut) fbState.queuedFollowupSync = true;
         if (fbState.activeSyncPromise) {
           await fbState.activeSyncPromise.catch(() => {});
         }
@@ -3832,7 +4163,9 @@
         }
         return false;
       }
-      const skipPrePull = opts.forcePrePull ? false : !fbState.needsPullBeforePush;
+      // 存檔前一律先讀雲端再依時間戳合併（除非明確指定 skipPrePull: true）
+      const skipPrePull = Boolean(opts.skipPrePull);
+      fbState.queuedFollowupSync = false;
       fbState.isSyncing = true;
       const p = _doSyncPush({
         uid: fbState.user.uid,
@@ -3843,6 +4176,10 @@
       }).finally(() => {
         fbState.isSyncing = false;
         if (fbState.activeSyncPromise === p) fbState.activeSyncPromise = null;
+        if (fbState.queuedFollowupSync && !fbState.isSigningOut && fbState.user && !fbState.user.isAnonymous) {
+          fbState.queuedFollowupSync = false;
+          syncUserCloudData();
+        }
       });
       fbState.activeSyncPromise = p;
       return await p;
@@ -3872,7 +4209,7 @@
           fbState.hasPendingLocalChanges = true;
           return;
         }
-        await syncUserCloudData({ forcePrePull: fbState.needsPullBeforePush });
+        await syncUserCloudData();
       }, 600);
     }
 
@@ -5209,15 +5546,16 @@
     function toggleSave(itemId) {
       let delta = 0;
       if (state.savedIds.has(itemId)) {
-        state.savedIds.delete(itemId);
+        removeSavedId(itemId);
         delta = -1;
         showToast("已從收藏清單移除");
       } else {
-        state.savedIds.add(itemId);
+        addSavedId(itemId);
         delta = 1;
         const off = fbState.user && fbState.siteOff && fbState.siteOff.uid === fbState.user.uid && fbState.siteOff.why;
         showToast(off ? "已收藏在這台裝置（帳號停用中，不會同步）" : fbState.user ? "已加入收藏並同步至雲端" : "已加入本機收藏（登入可跨裝置同步）");
       }
+      fbState.savedEditSeq = (fbState.savedEditSeq || 0) + 1;
       if (fbState.user && !fbState.user.isAnonymous) {
         fbState.hasPendingLocalChanges = true;
         if (typeof navigator !== "undefined" && navigator.onLine === false) {
@@ -5672,6 +6010,7 @@
         fbState.calcLocalData = cleanData;
         fbState.calcLocalUpdatedAt = now;
         fbState.calcEditSeq = (fbState.calcEditSeq || 0) + 1;
+        fbState.pendingCalcDomSync = false;
         if (ownerForCalc) {
           fbState.hasPendingCalcChanges = true;
           fbState.hasPendingLocalChanges = true;
@@ -5810,7 +6149,18 @@
       setCalcPanelExpanded(panel ? panel.classList.contains("hidden") : true);
     });
     calcIds.forEach(id => {
-      document.getElementById(id).addEventListener("input", () => updateCreditCalc(true));
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", () => updateCreditCalc(true));
+      el.addEventListener("blur", () => {
+        setTimeout(() => {
+          if (!isEditingCalcInputs() && fbState.pendingCalcDomSync && !fbState.hasPendingCalcChanges) {
+            fbState.pendingCalcDomSync = false;
+            loadCalcInputs(fbState.calcLocalData);
+            updateCreditCalc(false);
+          }
+        }, 0);
+      });
     });
     document.getElementById("btnCalcReset").addEventListener("click", () => {
       calcIds.forEach(id => { document.getElementById(id).value = "0"; });
