@@ -2675,6 +2675,7 @@
       calcSyncTimer: null,
       calcLocalData: null,
       calcLocalUpdatedAt: 0,
+      calcEditSeq: 0,
       isSigningOut: false,
       isSyncing: false,
       activeSyncPromise: null,
@@ -3563,7 +3564,7 @@
           const calcRes = resolveCreditCalc(
             localBase.creditCalc,
             localBase.creditCalcUpdatedAt,
-            Boolean(localBase.calcPending || fbState.hasPendingCalcChanges || fbState.needsPullBeforePush),
+            Boolean(localBase.calcPending || fbState.hasPendingCalcChanges),
             cloudCalc,
             cloudCalcTs
           );
@@ -3580,9 +3581,12 @@
           return false;
         }
 
+        const preWriteCalcUpdatedAt = fbState.calcLocalUpdatedAt;
+        const preWriteCalcEditSeq = fbState.calcEditSeq;
         const calcRaw = sanitizeCreditCalc(fbState.calcLocalData);
         const hasCalc = hasCreditCalcData(calcRaw);
-        const calcTs = hasCalc ? (parseTimestampMs(fbState.calcLocalUpdatedAt) || Date.now()) : 0;
+        const shouldWriteCalc = Boolean(hasCalc && (fbState.hasPendingCalcChanges || opts.pushCalc));
+        const calcTs = shouldWriteCalc ? (parseTimestampMs(preWriteCalcUpdatedAt) || Date.now()) : 0;
         const savedSummary = resolveSavedCourseItems().slice(0, 30).map(x => ({
           id: x.id, title: x.title, sub: x.sub, kind: x.kind, url: x.url
         }));
@@ -3598,7 +3602,7 @@
           courseData: courseDataPayload,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
-        if (hasCalc) {
+        if (shouldWriteCalc) {
           const effectiveTotal = calcCreditSummary(calcRaw).effectiveValid;
           payload.creditCalc = calcRaw;
           courseDataPayload.creditTotal = effectiveTotal;
@@ -3607,15 +3611,23 @@
         await fbState.db.collection("users").doc(pushUid).set(payload, { merge: true });
         if (!allowDuringSignOut && (!fbState.user || fbState.user.uid !== pushUid)) return false;
 
+        const calcChangedDuringWrite =
+          fbState.calcLocalUpdatedAt !== preWriteCalcUpdatedAt ||
+          fbState.calcEditSeq !== preWriteCalcEditSeq;
         setOwnerUid(pushUid);
-        clearPendingForUid(pushUid);
-        if (hasCalc) {
-          fbState.calcLocalUpdatedAt = calcTs;
-          writeSavedCreditCalcMeta(calcTs, false, pushUid);
+        if (!calcChangedDuringWrite) {
+          clearPendingForUid(pushUid);
+          if (shouldWriteCalc) {
+            fbState.calcLocalUpdatedAt = calcTs;
+            writeSavedCreditCalcMeta(calcTs, false, pushUid);
+          }
+          fbState.hasPendingLocalChanges = false;
+          fbState.hasPendingCalcChanges = false;
+          fbState.needsPullBeforePush = false;
+        } else {
+          fbState.hasPendingLocalChanges = true;
+          fbState.hasPendingCalcChanges = true;
         }
-        fbState.hasPendingLocalChanges = false;
-        fbState.hasPendingCalcChanges = false;
-        fbState.needsPullBeforePush = false;
         fbState.lastSyncedAt = formatSyncTime();
         fbState.lastCloudPullAt = Date.now();
         fbState.lastCloudDoc = {
@@ -3623,12 +3635,12 @@
           displayName: payload.displayName,
           savedIds: payload.savedIds,
           helpfulIds: payload.helpfulIds,
-          ...(hasCalc ? { creditCalc: calcRaw } : {}),
+          ...(shouldWriteCalc ? { creditCalc: calcRaw } : {}),
           courseData: {
             ...(fbState.lastCloudDoc?.courseData || {}),
             savedIds: courseDataPayload.savedIds,
             savedItems: courseDataPayload.savedItems,
-            ...(hasCalc ? { creditTotal: courseDataPayload.creditTotal, creditCalcUpdatedAt: calcTs } : {})
+            ...(shouldWriteCalc ? { creditTotal: courseDataPayload.creditTotal, creditCalcUpdatedAt: calcTs } : {})
           }
         };
         if (showNotify) {
@@ -3725,7 +3737,7 @@
           const localHasUnsyncedCalc = Boolean(
             pendingForUser?.calcPending ||
             (savedCalcMeta.dirty && savedCalcMeta.uid === targetUid) ||
-            (isKnownSameOwner && (fbState.hasPendingCalcChanges || fbState.needsPullBeforePush))
+            (isKnownSameOwner && fbState.hasPendingCalcChanges)
           );
 
           const mergedSaved = [...new Set([...cloudSaved, ...localBase.savedIds])];
@@ -3783,7 +3795,7 @@
           );
 
           if (shouldPush) {
-            await _doSyncPush({ uid: targetUid, skipPrePull: true, showNotify: false });
+            await _doSyncPush({ uid: targetUid, skipPrePull: true, showNotify: false, pushCalc: creditTotalMismatch });
           } else {
             fbState.hasPendingLocalChanges = false;
             fbState.hasPendingCalcChanges = false;
@@ -3826,7 +3838,8 @@
         uid: fbState.user.uid,
         showNotify: Boolean(opts.showNotify),
         skipPrePull,
-        allowDuringSignOut
+        allowDuringSignOut,
+        pushCalc: Boolean(opts.pushCalc)
       }).finally(() => {
         fbState.isSyncing = false;
         if (fbState.activeSyncPromise === p) fbState.activeSyncPromise = null;
@@ -5658,6 +5671,7 @@
         const ownerForCalc = activeUid || getMemoryOwnerUid();
         fbState.calcLocalData = cleanData;
         fbState.calcLocalUpdatedAt = now;
+        fbState.calcEditSeq = (fbState.calcEditSeq || 0) + 1;
         if (ownerForCalc) {
           fbState.hasPendingCalcChanges = true;
           fbState.hasPendingLocalChanges = true;
