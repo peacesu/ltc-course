@@ -2238,22 +2238,70 @@
       videoSearch: "",
       videoSort: "views_desc",
       // 共用狀態
+      ownerUid: "",
       seniorMode: false,
       savedIds: new Set(),
       activeItemId: null
     };
 
+    const SAVED_STORAGE_KEY = "enjoy_ltc_saved_courses";
+    const OWNER_STORAGE_KEY = "enjoy_ltc_owner_uid_v1";
+    const PENDING_BY_UID_KEY = "enjoy_ltc_pending_by_uid_v1";
+
+    function loadOwnerUid() {
+      try {
+        return String(localStorage.getItem(OWNER_STORAGE_KEY) || "").trim();
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function getMemoryOwnerUid() {
+      return String(state.ownerUid || "").trim();
+    }
+
+    function getStorageOwnerUid() {
+      return loadOwnerUid();
+    }
+
+    function setOwnerUid(uid) {
+      const v = String(uid || "").trim();
+      state.ownerUid = v;
+      try {
+        if (v) localStorage.setItem(OWNER_STORAGE_KEY, v);
+        else localStorage.removeItem(OWNER_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    function canWriteSharedStorage() {
+      const storageOwner = getStorageOwnerUid();
+      const memOwner = getMemoryOwnerUid();
+      if (storageOwner && memOwner && storageOwner !== memOwner) {
+        return false;
+      }
+      return true;
+    }
+
+    state.ownerUid = loadOwnerUid();
+
     try {
-      const savedRaw = localStorage.getItem("enjoy_ltc_saved_courses");
+      const savedRaw = localStorage.getItem(SAVED_STORAGE_KEY);
       if (savedRaw) {
         JSON.parse(savedRaw).forEach(id => state.savedIds.add(id));
       }
     } catch (e) {}
 
-    function persistSaved() {
+    function persistSaved(skipStash) {
+      if (!canWriteSharedStorage()) {
+        if (!skipStash && getMemoryOwnerUid() && typeof stashPendingForUid === "function" && typeof getLocalCourseData === "function") {
+          stashPendingForUid(getMemoryOwnerUid(), getLocalCourseData());
+        }
+        return false;
+      }
       try {
-        localStorage.setItem("enjoy_ltc_saved_courses", JSON.stringify([...state.savedIds]));
+        localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify([...state.savedIds]));
       } catch (e) {}
+      return true;
     }
 
     let toastTimer = null;
@@ -2625,6 +2673,18 @@
       statsMap: {},
       reviewsCache: {},
       calcSyncTimer: null,
+      calcLocalData: null,
+      calcLocalUpdatedAt: 0,
+      isSigningOut: false,
+      isSyncing: false,
+      activeSyncPromise: null,
+      hasPendingLocalChanges: false,
+      hasPendingCalcChanges: false,
+      needsPullBeforePush: false,
+      lastAuthUid: "",
+      lastCloudPullAt: 0,
+      lastCloudDoc: null,
+      reviewRenderSeq: 0,
       lastSyncedAt: "",
       passportTab: "course",
       crossSiteCloud: { mapItems: [], newsItems: [] }
@@ -2645,6 +2705,17 @@
         if (ls && typeof ls === "object") fbState.statsMap = ls;
       } catch (e) {}
     })();
+
+    function persistHelpful(skipStash) {
+      if (!canWriteSharedStorage()) {
+        if (!skipStash && getMemoryOwnerUid() && typeof stashPendingForUid === "function" && typeof getLocalCourseData === "function") {
+          stashPendingForUid(getMemoryOwnerUid(), getLocalCourseData());
+        }
+        return false;
+      }
+      try { localStorage.setItem(HELPFUL_STORAGE_KEY, JSON.stringify([...fbState.helpfulIds])); } catch (e) {}
+      return true;
+    }
 
     function saveLocalStats() {
       try { localStorage.setItem(LOCAL_STATS_KEY, JSON.stringify(fbState.statsMap)); } catch (e) {}
@@ -2696,9 +2767,15 @@
         delta = 1;
         showToast("感謝回饋！已標記為實用");
       }
-      try { localStorage.setItem(HELPFUL_STORAGE_KEY, JSON.stringify([...fbState.helpfulIds])); } catch (e) {}
+      if (fbState.user && !fbState.user.isAnonymous) {
+        fbState.hasPendingLocalChanges = true;
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          fbState.needsPullBeforePush = true;
+        }
+      }
+      const wroteShared = persistHelpful();
       bumpItemStat(itemId, "helpfulCount", delta);
-      syncUserCloudData();
+      if (wroteShared) syncUserCloudData();
       renderAll();
       if (state.activeItemId === itemId) updateModalHelpfulBtn();
       if (fbState.activeVideoId === itemId) updateVideoModalEngagementBtns();
@@ -2833,17 +2910,40 @@
 
         fbState.auth.onAuthStateChanged(async (user) => {
           const formalUser = (user && !user.isAnonymous) ? user : null;
+          const prevUid = fbState.lastAuthUid || getMemoryOwnerUid() || "";
+          const nextUid = formalUser ? formalUser.uid : "";
+          const accountChanged = prevUid !== nextUid;
           fbState.user = formalUser;
+          fbState.lastAuthUid = nextUid;
+          if (accountChanged) {
+            fbState.siteOff = null;
+            if (typeof resetVideoReviewFormDraft === "function") resetVideoReviewFormDraft();
+          }
           if (!formalUser && LINE_LIFF_ID && IN_LINE_APP && !fbState.liffAutoTried) {
             fbState.liffAutoTried = true;
             initLiffOnce().then(L => { if (L.isInClient() || L.isLoggedIn()) return signInLineViaLiff().then(r => { if (r === true) showToast("已透過 LINE 登入，雲端同步已啟用"); }); }).catch(e => console.warn("LIFF auto sign-in:", e));
           }
+          if (!formalUser) {
+            if (!fbState.isSigningOut) {
+              handleAccountSignedOut(prevUid, { fromStorageEvent: false });
+            } else {
+              fbState.lastCloudDoc = null;
+            }
+          }
           updateAuthUI();
           if (formalUser) {
-            siteOffReason(true);
-            await loadUserCloudData(formalUser.uid);
+            if (accountChanged && fbState.activeVideoId && !document.getElementById("videoModal")?.classList.contains("hidden")) {
+              loadAndRenderVideoReviews(fbState.activeVideoId);
+            }
+            siteOffReason(true).then(() => {
+              if (fbState.user && fbState.user.uid === nextUid && fbState.activeVideoId && !document.getElementById("videoModal")?.classList.contains("hidden")) {
+                loadAndRenderVideoReviews(fbState.activeVideoId);
+              }
+            }).catch(() => {});
+            await loadUserCloudData(formalUser.uid, { fromLogin: accountChanged });
           }
-          if (fbState.activeVideoId && !document.getElementById("videoModal").classList.contains("hidden")) {
+          if (fbState.activeVideoId && !document.getElementById("videoModal")?.classList.contains("hidden")) {
+            updateVideoModalEngagementBtns();
             loadAndRenderVideoReviews(fbState.activeVideoId);
           }
         });
@@ -2948,10 +3048,9 @@
     }
 
     async function signOutGoogle() {
-      if (!fbState.enabled || !fbState.auth) return;
-      await fbState.auth.signOut();
-      closeAuthModal();
-      showToast("已登出銀家會員帳號");
+      try {
+        await safeSignOut();
+      } catch (e) {}
     }
 
     function formatSyncTime(d) {
@@ -2964,7 +3063,28 @@
     }
 
     const CALC_STORAGE_KEY = "enjoycare_credit_calc_v1";
+    const CALC_META_STORAGE_KEY = "enjoycare_credit_calc_meta_v1";
+    const TAB_REFRESH_COOLDOWN_MS = 30000;
     const calcIds = ["calcProf", "calcQel", "calcMand4", "calcOnline", "calcInd", "calcMulti"];
+
+    function parseTimestampMs(val) {
+      if (typeof val === "number") return Number.isFinite(val) && val > 0 ? val : 0;
+      if (val && typeof val === "object" && typeof val.toMillis === "function") {
+        try {
+          const ms = val.toMillis();
+          return Number.isFinite(ms) && ms > 0 ? ms : 0;
+        } catch (e) { return 0; }
+      }
+      if (typeof val !== "string") return 0;
+      const s = val.trim();
+      if (!s) return 0;
+      if (/^\d+$/.test(s)) {
+        const n = Number(s);
+        return Number.isFinite(n) && n > 0 ? n : 0;
+      }
+      const ms = Date.parse(s);
+      return Number.isFinite(ms) && ms > 0 ? ms : 0;
+    }
 
     function calcCreditSummary(raw) {
       const src = (raw && typeof raw === "object") ? raw : {};
@@ -3006,20 +3126,370 @@
       return calcIds.some(id => raw[id] !== undefined && raw[id] !== null && String(raw[id]).trim() !== "");
     }
 
+    function sanitizeCreditCalc(raw) {
+      if (!hasCreditCalcData(raw)) return null;
+      const out = {};
+      calcIds.forEach(id => {
+        const v = raw[id];
+        out[id] = (v !== undefined && v !== null) ? String(v) : "0";
+      });
+      return out;
+    }
+
     function readSavedCreditCalc() {
       try {
         const rawStr = localStorage.getItem(CALC_STORAGE_KEY);
         if (!rawStr) return null;
         const parsed = JSON.parse(rawStr);
-        return (parsed && typeof parsed === "object") ? parsed : null;
+        return hasCreditCalcData(parsed) ? sanitizeCreditCalc(parsed) : null;
       } catch (e) { return null; }
     }
 
+    function readSavedCreditCalcMeta() {
+      try {
+        const rawStr = localStorage.getItem(CALC_META_STORAGE_KEY);
+        if (!rawStr) return { updatedAt: 0, dirty: false, uid: "" };
+        const parsed = JSON.parse(rawStr);
+        return {
+          updatedAt: parseTimestampMs(parsed?.updatedAt),
+          dirty: Boolean(parsed?.dirty),
+          uid: String(parsed?.uid || "").trim()
+        };
+      } catch (e) { return { updatedAt: 0, dirty: false, uid: "" }; }
+    }
+
+    function writeSavedCreditCalcMeta(updatedAt, dirty, uid) {
+      try {
+        const ts = parseTimestampMs(updatedAt);
+        const owner = String(uid || "").trim();
+        if (!ts && !dirty) {
+          localStorage.removeItem(CALC_META_STORAGE_KEY);
+        } else {
+          localStorage.setItem(CALC_META_STORAGE_KEY, JSON.stringify({
+            updatedAt: ts,
+            dirty: Boolean(dirty),
+            uid: owner
+          }));
+        }
+      } catch (e) {}
+    }
+
+    (function initLocalCalcState() {
+      const savedCalc = readSavedCreditCalc();
+      const meta = readSavedCreditCalcMeta();
+      fbState.calcLocalData = savedCalc;
+      fbState.calcLocalUpdatedAt = savedCalc ? meta.updatedAt : 0;
+      if (savedCalc && meta.dirty && meta.uid && meta.uid === getMemoryOwnerUid()) {
+        fbState.hasPendingCalcChanges = true;
+        fbState.hasPendingLocalChanges = true;
+      }
+    })();
+
     function getSavedCreditTotal(raw) {
       try {
-        const c = (raw && typeof raw === "object") ? raw : readSavedCreditCalc();
-        return calcCreditSummary(c).effectiveValid;
+        const c = (raw !== undefined)
+          ? raw
+          : (fbState.calcLocalData !== null ? fbState.calcLocalData : readSavedCreditCalc());
+        return hasCreditCalcData(c) ? calcCreditSummary(c).effectiveValid : 0;
       } catch (e) { return 0; }
+    }
+
+    function canonicalizeIdSet(list) {
+      return JSON.stringify([...new Set(Array.from(list || []).filter(Boolean).map(String))].sort());
+    }
+
+    function canonicalizeCalcObj(raw) {
+      const clean = sanitizeCreditCalc(raw);
+      if (!clean) return "null";
+      const out = {};
+      calcIds.forEach(id => { out[id] = clean[id]; });
+      return JSON.stringify(out);
+    }
+
+    function readPendingByUidMap() {
+      try {
+        const raw = localStorage.getItem(PENDING_BY_UID_KEY);
+        const obj = raw ? JSON.parse(raw) : {};
+        return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function writePendingByUidMap(map) {
+      try {
+        const keys = Object.keys(map || {});
+        if (!keys.length) localStorage.removeItem(PENDING_BY_UID_KEY);
+        else localStorage.setItem(PENDING_BY_UID_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function hasMeaningfulCourseData(d) {
+      if (!d || typeof d !== "object") return false;
+      if (Array.isArray(d.savedIds) && d.savedIds.length > 0) return true;
+      if (Array.isArray(d.helpfulIds) && d.helpfulIds.length > 0) return true;
+      if (hasCreditCalcData(d.creditCalc)) return true;
+      return false;
+    }
+
+    function getLocalCourseData(opts = {}) {
+      const calcClean = sanitizeCreditCalc(fbState.calcLocalData);
+      return {
+        savedIds: [...state.savedIds],
+        helpfulIds: [...fbState.helpfulIds],
+        creditCalc: calcClean,
+        creditCalcUpdatedAt: calcClean ? parseTimestampMs(fbState.calcLocalUpdatedAt) : 0,
+        calcPending: Boolean(calcClean && (opts.calcPending !== undefined ? opts.calcPending : fbState.hasPendingCalcChanges))
+      };
+    }
+
+    function mergePendingCourseData(a, b) {
+      const x = a && typeof a === "object" ? a : {};
+      const y = b && typeof b === "object" ? b : {};
+      const savedIds = [...new Set([...(Array.isArray(y.savedIds) ? y.savedIds : []), ...(Array.isArray(x.savedIds) ? x.savedIds : [])])];
+      const helpfulIds = [...new Set([...(Array.isArray(y.helpfulIds) ? y.helpfulIds : []), ...(Array.isArray(x.helpfulIds) ? x.helpfulIds : [])])];
+      const xCalc = sanitizeCreditCalc(x.creditCalc);
+      const yCalc = sanitizeCreditCalc(y.creditCalc);
+      const xTs = parseTimestampMs(x.creditCalcUpdatedAt);
+      const yTs = parseTimestampMs(y.creditCalcUpdatedAt);
+      let creditCalc = null;
+      let creditCalcUpdatedAt = 0;
+      let calcPending = false;
+      if (xCalc && yCalc) {
+        if (xTs >= yTs) {
+          creditCalc = xCalc;
+          creditCalcUpdatedAt = xTs;
+          calcPending = Boolean(x.calcPending || y.calcPending);
+        } else {
+          creditCalc = yCalc;
+          creditCalcUpdatedAt = yTs;
+          calcPending = Boolean(x.calcPending || y.calcPending);
+        }
+      } else if (xCalc) {
+        creditCalc = xCalc;
+        creditCalcUpdatedAt = xTs;
+        calcPending = Boolean(x.calcPending);
+      } else if (yCalc) {
+        creditCalc = yCalc;
+        creditCalcUpdatedAt = yTs;
+        calcPending = Boolean(y.calcPending);
+      }
+      return { savedIds, helpfulIds, creditCalc, creditCalcUpdatedAt, calcPending };
+    }
+
+    function stashPendingForUid(uid, courseData) {
+      const id = String(uid || "").trim();
+      if (!id || !hasMeaningfulCourseData(courseData)) return;
+      const all = readPendingByUidMap();
+      const existing = all[id]?.courseData || null;
+      const merged = existing ? mergePendingCourseData(courseData, existing) : courseData;
+      all[id] = { courseData: merged, savedAt: Date.now() };
+      writePendingByUidMap(all);
+    }
+
+    function getPendingForUid(uid) {
+      const id = String(uid || "").trim();
+      if (!id) return null;
+      const all = readPendingByUidMap();
+      return all[id]?.courseData || null;
+    }
+
+    function clearPendingForUid(uid) {
+      const id = String(uid || "").trim();
+      if (!id) return;
+      const all = readPendingByUidMap();
+      if (Object.prototype.hasOwnProperty.call(all, id)) {
+        delete all[id];
+        writePendingByUidMap(all);
+      }
+    }
+
+    function hasOwnerMismatch(uid) {
+      const target = String(uid || "").trim();
+      if (!target) return false;
+      const memOwner = getMemoryOwnerUid();
+      const storageOwner = getStorageOwnerUid();
+      return Boolean((memOwner && memOwner !== target) || (storageOwner && storageOwner !== target));
+    }
+
+    function resetVideoReviewFormDraft() {
+      const picker = document.getElementById("reviewStarPicker");
+      if (picker) {
+        picker.dataset.rating = "0";
+        picker.querySelectorAll(".review-star-btn").forEach(b => {
+          b.classList.remove("text-amber-400");
+          b.classList.add("text-stone-300");
+          b.setAttribute("aria-checked", "false");
+        });
+      }
+      const word = document.getElementById("reviewStarWord");
+      if (word) {
+        word.textContent = "請點星星";
+        word.className = "whitespace-nowrap text-base font-bold text-stone-600";
+      }
+      const commentEl = document.getElementById("reviewCommentInput");
+      if (commentEl) commentEl.value = "";
+      document.querySelectorAll("#reviewTagPicker .review-tag-btn").forEach(btn => {
+        btn.className = "review-tag-btn px-3 py-2 rounded-full text-sm font-bold border transition bg-white text-stone-600 border-stone-300 hover:border-[#0E7490]";
+      });
+      const noticeEl = document.getElementById("reviewNotice");
+      if (noticeEl) {
+        noticeEl.textContent = "";
+        noticeEl.classList.add("hidden");
+      }
+    }
+
+    function refreshOpenModalsAfterUserChange() {
+      if (state.activeItemId && !document.getElementById("detailModal")?.classList.contains("hidden")) {
+        if (typeof updateModalBookmarkBtn === "function") updateModalBookmarkBtn();
+        if (typeof updateModalHelpfulBtn === "function") updateModalHelpfulBtn();
+      }
+      if (fbState.activeVideoId && !document.getElementById("videoModal")?.classList.contains("hidden")) {
+        if (typeof updateVideoModalEngagementBtns === "function") updateVideoModalEngagementBtns();
+        if (typeof loadAndRenderVideoReviews === "function") loadAndRenderVideoReviews(fbState.activeVideoId);
+      }
+      if (!document.getElementById("authModal")?.classList.contains("hidden")) {
+        if (typeof openAuthModal === "function") openAuthModal();
+      }
+    }
+
+    function clearInMemoryUserData() {
+      if (fbState.calcSyncTimer) {
+        clearTimeout(fbState.calcSyncTimer);
+        fbState.calcSyncTimer = null;
+      }
+      state.ownerUid = "";
+      state.savedIds = new Set();
+      fbState.helpfulIds = new Set();
+      fbState.calcLocalData = null;
+      fbState.calcLocalUpdatedAt = 0;
+      fbState.hasPendingCalcChanges = false;
+      fbState.crossSiteCloud = { mapItems: [], newsItems: [] };
+      fbState.lastSyncedAt = "";
+      fbState.siteOff = null;
+      resetVideoReviewFormDraft();
+      if (typeof loadCalcInputs === "function") loadCalcInputs(null);
+      if (typeof updateCreditCalc === "function") updateCreditCalc(false);
+      if (typeof renderAll === "function") renderAll();
+      refreshOpenModalsAfterUserChange();
+    }
+
+    function clearLocalUserData(expectedStorageOwner = "") {
+      if (fbState.calcSyncTimer) {
+        clearTimeout(fbState.calcSyncTimer);
+        fbState.calcSyncTimer = null;
+      }
+      state.ownerUid = "";
+      state.savedIds = new Set();
+      fbState.helpfulIds = new Set();
+      fbState.calcLocalData = null;
+      fbState.calcLocalUpdatedAt = 0;
+      fbState.hasPendingCalcChanges = false;
+      fbState.crossSiteCloud = { mapItems: [], newsItems: [] };
+      fbState.lastSyncedAt = "";
+      fbState.siteOff = null;
+      resetVideoReviewFormDraft();
+      const curStorageOwner = getStorageOwnerUid();
+      const expected = String(expectedStorageOwner || "").trim();
+      const shouldClearStorage = !expected || !curStorageOwner || curStorageOwner === expected;
+      if (shouldClearStorage) {
+        try {
+          localStorage.removeItem(SAVED_STORAGE_KEY);
+          localStorage.removeItem(HELPFUL_STORAGE_KEY);
+          localStorage.removeItem(CALC_STORAGE_KEY);
+          localStorage.removeItem(CALC_META_STORAGE_KEY);
+          localStorage.removeItem(OWNER_STORAGE_KEY);
+        } catch (e) {}
+      }
+      if (typeof loadCalcInputs === "function") loadCalcInputs(null);
+      if (typeof updateCreditCalc === "function") updateCreditCalc(false);
+      if (typeof renderAll === "function") renderAll();
+      refreshOpenModalsAfterUserChange();
+    }
+
+    function handleAccountSignedOut(prevUid, opts = {}) {
+      if (fbState.calcSyncTimer) {
+        clearTimeout(fbState.calcSyncTimer);
+        fbState.calcSyncTimer = null;
+      }
+      resetVideoReviewFormDraft();
+      const memOwner = getMemoryOwnerUid();
+      const storageOwner = getStorageOwnerUid();
+      const hadUnsynced = Boolean(fbState.hasPendingLocalChanges || fbState.hasPendingCalcChanges || fbState.needsPullBeforePush);
+      const ownerToClear = String(memOwner || (hadUnsynced ? prevUid : "") || "").trim();
+      const storageStillBelongsToOwner = Boolean(ownerToClear && storageOwner && storageOwner === ownerToClear);
+
+      // 若本分頁仍有未同步變更，或登入過期（localStorage 仍屬於該會員），
+      // 先把資料暫存並標明屬於該 uid，只允許同一人再登入時合併補存，絕不混入別人帳號。
+      if (ownerToClear && (hadUnsynced || (!opts.fromStorageEvent && storageStillBelongsToOwner))) {
+        const localSnapshot = getLocalCourseData({ calcPending: fbState.hasPendingCalcChanges });
+        stashPendingForUid(ownerToClear, localSnapshot);
+      }
+
+      fbState.hasPendingLocalChanges = false;
+      fbState.hasPendingCalcChanges = false;
+      fbState.needsPullBeforePush = false;
+      fbState.lastCloudDoc = null;
+      fbState.lastCloudPullAt = 0;
+      fbState.siteOff = null;
+
+      if (ownerToClear) {
+        if (storageStillBelongsToOwner) {
+          clearLocalUserData(ownerToClear);
+        } else {
+          clearInMemoryUserData();
+        }
+      }
+    }
+
+    function resolveCreditCalc(localCalc, localTs, localHasUnsyncedForSameUser, cloudCalc, cloudTs) {
+      const lClean = sanitizeCreditCalc(localCalc);
+      const cClean = sanitizeCreditCalc(cloudCalc);
+      const lMs = parseTimestampMs(localTs);
+      const cMs = parseTimestampMs(cloudTs);
+
+      if (!lClean && !cClean) {
+        return { creditCalc: null, creditCalcUpdatedAt: 0, shouldPushCalc: false };
+      }
+      if (!lClean && cClean) {
+        return { creditCalc: cClean, creditCalcUpdatedAt: cMs, shouldPushCalc: false };
+      }
+      if (lClean && !cClean) {
+        return { creditCalc: lClean, creditCalcUpdatedAt: lMs || Date.now(), shouldPushCalc: true };
+      }
+      // 兩邊都有積分：只有「已標明屬於同一人的未同步修改」才與雲端比時間（雲端無時間時用本機）；
+      // 訪客首次登入或本機無未同步修改（例如他裝置已更新後本機重整）維持以雲端為準。
+      if (localHasUnsyncedForSameUser) {
+        if (cMs === 0) {
+          return { creditCalc: lClean, creditCalcUpdatedAt: lMs || Date.now(), shouldPushCalc: true };
+        }
+        if (lMs > cMs) {
+          return { creditCalc: lClean, creditCalcUpdatedAt: lMs, shouldPushCalc: true };
+        }
+        return { creditCalc: cClean, creditCalcUpdatedAt: cMs, shouldPushCalc: false };
+      }
+      return { creditCalc: cClean, creditCalcUpdatedAt: cMs, shouldPushCalc: false };
+    }
+
+    function applyResolvedCalcLocal(creditCalc, updatedAt, dirty, uid) {
+      const clean = sanitizeCreditCalc(creditCalc);
+      const ts = clean ? parseTimestampMs(updatedAt) : 0;
+      fbState.calcLocalData = clean;
+      fbState.calcLocalUpdatedAt = ts;
+      fbState.hasPendingCalcChanges = Boolean(clean && dirty);
+      if (canWriteSharedStorage()) {
+        try {
+          if (clean) {
+            localStorage.setItem(CALC_STORAGE_KEY, JSON.stringify(clean));
+            writeSavedCreditCalcMeta(ts, Boolean(dirty), uid);
+          } else {
+            localStorage.removeItem(CALC_STORAGE_KEY);
+            localStorage.removeItem(CALC_META_STORAGE_KEY);
+          }
+        } catch (e) {}
+      }
+      if (typeof loadCalcInputs === "function") loadCalcInputs(clean);
+      if (typeof updateCreditCalc === "function") updateCreditCalc(false);
     }
 
     function resolveSavedCourseItems() {
@@ -3054,46 +3524,65 @@
       }).filter(Boolean);
     }
 
-    async function loadUserCloudData(uid) {
-      if (!fbState.enabled || !fbState.db || !uid) return;
+    async function _doSyncPush(opts = {}) {
+      if (!fbState.enabled || !fbState.db || !fbState.user || fbState.user.isAnonymous) return false;
+      const allowDuringSignOut = Boolean(opts.allowDuringSignOut);
+      if (fbState.isSigningOut && !allowDuringSignOut) return false;
+      const pushUid = String(opts.uid || fbState.user.uid || "").trim();
+      if (!pushUid || fbState.user.uid !== pushUid) return false;
+      if (hasOwnerMismatch(pushUid)) {
+        console.warn("[EnjoyCourseAuth] owner mismatch during push; aborting push");
+        return false;
+      }
+      const showNotify = Boolean(opts.showNotify);
+      const skipPrePull = Boolean(opts.skipPrePull);
       try {
-        const doc = await fbState.db.collection("users").doc(uid).get();
-        if (doc.exists) {
-          const data = doc.data() || {};
-          const savedFromCourse = Array.isArray(data.savedIds) ? data.savedIds : (Array.isArray(data.courseData?.savedIds) ? data.courseData.savedIds : []);
-          if (savedFromCourse.length) {
-            savedFromCourse.forEach(id => state.savedIds.add(id));
-            persistSaved();
-          }
-          if (Array.isArray(data.helpfulIds)) {
-            data.helpfulIds.forEach(id => fbState.helpfulIds.add(id));
-            try { localStorage.setItem(HELPFUL_STORAGE_KEY, JSON.stringify([...fbState.helpfulIds])); } catch (e) {}
-          }
-          if (hasCreditCalcData(data.creditCalc)) {
-            try { localStorage.setItem(CALC_STORAGE_KEY, JSON.stringify(data.creditCalc)); } catch (e) {}
-            if (typeof loadCalcInputs === "function") loadCalcInputs();
-            if (typeof updateCreditCalc === "function") updateCreditCalc(false);
-          }
-          // 讀取跨站收藏（長照地圖 mapData 與長照日報 newsData）
-          const mapRaw = data.mapData?.savedItems || data.mapData?.favorites || data.mapData?.savedIds || data.mapFavorites || [];
-          const newsRaw = data.newsData?.savedItems || data.newsData?.bookmarks || data.newsData?.savedIds || data.newsBookmarks || [];
-          fbState.crossSiteCloud = {
-            mapItems: normalizeCrossSiteList(mapRaw),
-            newsItems: normalizeCrossSiteList(newsRaw)
-          };
-          fbState.lastSyncedAt = formatSyncTime();
-          renderAll();
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          throw new Error("OFFLINE");
         }
-        // 回寫合併後的本機資料至雲端（未曾使用試算器時，syncUserCloudData 不寫入 creditCalc 與 creditTotal）
-        await syncUserCloudData();
-      } catch (e) {}
-    }
+        if (!skipPrePull) {
+          const snap = await fbState.db.collection("users").doc(pushUid).get();
+          if ((fbState.isSigningOut && !allowDuringSignOut) || !fbState.user || fbState.user.uid !== pushUid || hasOwnerMismatch(pushUid)) {
+            console.warn("[EnjoyCourseAuth] auth/owner changed during pre-pull; aborting push");
+            return false;
+          }
+          const cloudData = snap.exists ? (snap.data() || {}) : {};
+          fbState.lastCloudDoc = cloudData;
+          fbState.lastCloudPullAt = Date.now();
+          const cloudSaved = Array.isArray(cloudData.savedIds) ? cloudData.savedIds : (Array.isArray(cloudData.courseData?.savedIds) ? cloudData.courseData.savedIds : []);
+          const cloudHelpful = Array.isArray(cloudData.helpfulIds) ? cloudData.helpfulIds : [];
+          const cloudCalc = hasCreditCalcData(cloudData.creditCalc) ? sanitizeCreditCalc(cloudData.creditCalc) : null;
+          const cloudCalcTs = parseTimestampMs(cloudData.courseData?.creditCalcUpdatedAt ?? cloudData.creditCalcUpdatedAt);
 
-    async function syncUserCloudData(showNotify) {
-      if (!fbState.enabled || !fbState.db || !fbState.user) return;
-      try {
-        const calcRaw = readSavedCreditCalc();
+          const pendingForUser = getPendingForUid(pushUid);
+          let localBase = getLocalCourseData({ calcPending: fbState.hasPendingCalcChanges });
+          if (pendingForUser) localBase = mergePendingCourseData(localBase, pendingForUser);
+
+          const mergedSaved = [...new Set([...cloudSaved, ...localBase.savedIds])];
+          const mergedHelpful = [...new Set([...cloudHelpful, ...localBase.helpfulIds])];
+          const calcRes = resolveCreditCalc(
+            localBase.creditCalc,
+            localBase.creditCalcUpdatedAt,
+            Boolean(localBase.calcPending || fbState.hasPendingCalcChanges || fbState.needsPullBeforePush),
+            cloudCalc,
+            cloudCalcTs
+          );
+
+          state.savedIds = new Set(mergedSaved);
+          persistSaved(true);
+          fbState.helpfulIds = new Set(mergedHelpful);
+          persistHelpful(true);
+          applyResolvedCalcLocal(calcRes.creditCalc, calcRes.creditCalcUpdatedAt, Boolean(calcRes.shouldPushCalc), pushUid);
+        }
+
+        if ((fbState.isSigningOut && !allowDuringSignOut) || !fbState.user || fbState.user.uid !== pushUid || hasOwnerMismatch(pushUid)) {
+          console.warn("[EnjoyCourseAuth] auth/owner changed before set; aborting push");
+          return false;
+        }
+
+        const calcRaw = sanitizeCreditCalc(fbState.calcLocalData);
         const hasCalc = hasCreditCalcData(calcRaw);
+        const calcTs = hasCalc ? (parseTimestampMs(fbState.calcLocalUpdatedAt) || Date.now()) : 0;
         const savedSummary = resolveSavedCourseItems().slice(0, 30).map(x => ({
           id: x.id, title: x.title, sub: x.sub, kind: x.kind, url: x.url
         }));
@@ -3110,37 +3599,338 @@
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
         if (hasCalc) {
+          const effectiveTotal = calcCreditSummary(calcRaw).effectiveValid;
           payload.creditCalc = calcRaw;
-          courseDataPayload.creditTotal = calcCreditSummary(calcRaw).effectiveValid;
+          courseDataPayload.creditTotal = effectiveTotal;
+          courseDataPayload.creditCalcUpdatedAt = calcTs;
         }
-        await fbState.db.collection("users").doc(fbState.user.uid).set(payload, { merge: true });
+        await fbState.db.collection("users").doc(pushUid).set(payload, { merge: true });
+        if (!allowDuringSignOut && (!fbState.user || fbState.user.uid !== pushUid)) return false;
+
+        setOwnerUid(pushUid);
+        clearPendingForUid(pushUid);
+        if (hasCalc) {
+          fbState.calcLocalUpdatedAt = calcTs;
+          writeSavedCreditCalcMeta(calcTs, false, pushUid);
+        }
+        fbState.hasPendingLocalChanges = false;
+        fbState.hasPendingCalcChanges = false;
+        fbState.needsPullBeforePush = false;
         fbState.lastSyncedAt = formatSyncTime();
+        fbState.lastCloudPullAt = Date.now();
+        fbState.lastCloudDoc = {
+          ...(fbState.lastCloudDoc || {}),
+          displayName: payload.displayName,
+          savedIds: payload.savedIds,
+          helpfulIds: payload.helpfulIds,
+          ...(hasCalc ? { creditCalc: calcRaw } : {}),
+          courseData: {
+            ...(fbState.lastCloudDoc?.courseData || {}),
+            savedIds: courseDataPayload.savedIds,
+            savedItems: courseDataPayload.savedItems,
+            ...(hasCalc ? { creditTotal: courseDataPayload.creditTotal, creditCalcUpdatedAt: calcTs } : {})
+          }
+        };
         if (showNotify) {
           showToast("雲端資料已同步完成");
           if (!document.getElementById("authModal")?.classList.contains("hidden")) {
             openAuthModal();
           }
         }
+        return true;
       } catch (e) {
+        fbState.needsPullBeforePush = true;
+        fbState.hasPendingLocalChanges = true;
         if (showNotify) showToast(e && e.code === "permission-denied" && await siteOffReason(true) ? "帳號停用中，資料不會同步" : "同步未完成，請稍後再試", true);
+        return false;
       }
     }
 
-    function scheduleCloudCalcSync(data) {
-      if (!fbState.enabled || !fbState.db || !fbState.user) return;
+    async function loadUserCloudData(uid, opts = {}) {
+      if (!fbState.enabled || !fbState.db || !uid) return false;
+      if (fbState.isSyncing) {
+        if (opts.fromVisibility) return false;
+        if (fbState.activeSyncPromise) {
+          await fbState.activeSyncPromise.catch(() => {});
+        }
+      }
+      if (!fbState.user || fbState.user.isAnonymous || fbState.user.uid !== uid || fbState.isSigningOut) return false;
+      fbState.isSyncing = true;
+      const p = (async () => {
+        try {
+          const targetUid = String(uid).trim();
+          const memOwner = getMemoryOwnerUid();
+          const storageOwner = getStorageOwnerUid();
+          const isDifferentMemOwner = Boolean(memOwner && memOwner !== targetUid);
+          const isDifferentStorageOwner = Boolean(storageOwner && storageOwner !== targetUid);
+          const isDifferentOwner = isDifferentMemOwner || isDifferentStorageOwner;
+
+          if (isDifferentOwner) {
+            if (fbState.calcSyncTimer) {
+              clearTimeout(fbState.calcSyncTimer);
+              fbState.calcSyncTimer = null;
+            }
+            if (isDifferentMemOwner && (fbState.hasPendingLocalChanges || fbState.hasPendingCalcChanges || fbState.needsPullBeforePush)) {
+              stashPendingForUid(memOwner, getLocalCourseData({ calcPending: fbState.hasPendingCalcChanges }));
+            }
+            fbState.hasPendingLocalChanges = false;
+            fbState.hasPendingCalcChanges = false;
+            fbState.needsPullBeforePush = false;
+            if (isDifferentStorageOwner) {
+              clearLocalUserData(storageOwner);
+            } else {
+              clearInMemoryUserData();
+            }
+            setOwnerUid(targetUid);
+          }
+
+          const docSnap = await fbState.db.collection("users").doc(targetUid).get();
+          // 非同步讀取期間若已登出或換了帳號，立即中止，不可寫入或套用
+          if (!fbState.user || fbState.user.isAnonymous || fbState.user.uid !== targetUid || fbState.isSigningOut) {
+            return false;
+          }
+
+          const data = docSnap.exists ? (docSnap.data() || {}) : {};
+          fbState.lastCloudDoc = data;
+          fbState.lastCloudPullAt = Date.now();
+
+          const cloudSaved = Array.isArray(data.savedIds)
+            ? data.savedIds.filter(Boolean)
+            : (Array.isArray(data.courseData?.savedIds) ? data.courseData.savedIds.filter(Boolean) : []);
+          const cloudHelpful = Array.isArray(data.helpfulIds) ? data.helpfulIds.filter(Boolean) : [];
+          const cloudCalc = hasCreditCalcData(data.creditCalc) ? sanitizeCreditCalc(data.creditCalc) : null;
+          const cloudCalcTs = parseTimestampMs(data.courseData?.creditCalcUpdatedAt ?? data.creditCalcUpdatedAt);
+          const cloudCreditTotal = data.courseData?.creditTotal;
+
+          const pendingForUser = getPendingForUid(targetUid);
+          const savedCalcMeta = readSavedCreditCalcMeta();
+
+          let localBase;
+          if (isDifferentOwner) {
+            localBase = pendingForUser
+              ? mergePendingCourseData(pendingForUser, {})
+              : { savedIds: [], helpfulIds: [], creditCalc: null, creditCalcUpdatedAt: 0, calcPending: false };
+          } else {
+            localBase = getLocalCourseData({ calcPending: fbState.hasPendingCalcChanges });
+            if (pendingForUser) {
+              localBase = mergePendingCourseData(localBase, pendingForUser);
+            }
+          }
+
+          const isKnownSameOwner = Boolean(
+            (!isDifferentOwner && (memOwner === targetUid || storageOwner === targetUid)) ||
+            pendingForUser ||
+            (savedCalcMeta.dirty && savedCalcMeta.uid === targetUid)
+          );
+          const localHasUnsyncedCalc = Boolean(
+            pendingForUser?.calcPending ||
+            (savedCalcMeta.dirty && savedCalcMeta.uid === targetUid) ||
+            (isKnownSameOwner && (fbState.hasPendingCalcChanges || fbState.needsPullBeforePush))
+          );
+
+          const mergedSaved = [...new Set([...cloudSaved, ...localBase.savedIds])];
+          const mergedHelpful = [...new Set([...cloudHelpful, ...localBase.helpfulIds])];
+          const calcRes = resolveCreditCalc(
+            localBase.creditCalc,
+            localBase.creditCalcUpdatedAt,
+            localHasUnsyncedCalc,
+            cloudCalc,
+            cloudCalcTs
+          );
+
+          if (!fbState.user || fbState.user.uid !== targetUid || fbState.isSigningOut) return false;
+
+          setOwnerUid(targetUid);
+          state.savedIds = new Set(mergedSaved);
+          persistSaved(true);
+          fbState.helpfulIds = new Set(mergedHelpful);
+          persistHelpful(true);
+          applyResolvedCalcLocal(calcRes.creditCalc, calcRes.creditCalcUpdatedAt, Boolean(calcRes.shouldPushCalc), targetUid);
+
+          // 讀取跨站收藏（長照地圖 mapData 與長照日報 newsData）
+          const mapRaw = data.mapData?.savedItems || data.mapData?.favorites || data.mapData?.savedIds || data.mapFavorites || [];
+          const newsRaw = data.newsData?.savedItems || data.newsData?.bookmarks || data.newsData?.savedIds || data.newsBookmarks || [];
+          fbState.crossSiteCloud = {
+            mapItems: normalizeCrossSiteList(mapRaw),
+            newsItems: normalizeCrossSiteList(newsRaw)
+          };
+          fbState.lastSyncedAt = formatSyncTime();
+          renderAll();
+          updateAuthUI();
+          refreshOpenModalsAfterUserChange();
+
+          const expectedCreditTotal = calcRes.creditCalc ? calcCreditSummary(calcRes.creditCalc).effectiveValid : null;
+          const creditTotalMismatch = Boolean(
+            calcRes.creditCalc && (
+              typeof cloudCreditTotal !== "number" ||
+              cloudCreditTotal !== expectedCreditTotal ||
+              canonicalizeCalcObj(calcRes.creditCalc) !== canonicalizeCalcObj(cloudCalc)
+            )
+          );
+          const savedMismatch =
+            canonicalizeIdSet(mergedSaved) !== canonicalizeIdSet(cloudSaved) ||
+            canonicalizeIdSet(mergedSaved) !== canonicalizeIdSet(data.courseData?.savedIds || []);
+          const helpfulMismatch = canonicalizeIdSet(mergedHelpful) !== canonicalizeIdSet(cloudHelpful);
+
+          const shouldPush = Boolean(
+            pendingForUser ||
+            calcRes.shouldPushCalc ||
+            creditTotalMismatch ||
+            savedMismatch ||
+            helpfulMismatch ||
+            fbState.hasPendingLocalChanges ||
+            fbState.needsPullBeforePush
+          );
+
+          if (shouldPush) {
+            await _doSyncPush({ uid: targetUid, skipPrePull: true, showNotify: false });
+          } else {
+            fbState.hasPendingLocalChanges = false;
+            fbState.hasPendingCalcChanges = false;
+            fbState.needsPullBeforePush = false;
+          }
+          return true;
+        } catch (e) {
+          fbState.needsPullBeforePush = true;
+          return false;
+        }
+      })().finally(() => {
+        fbState.isSyncing = false;
+        if (fbState.activeSyncPromise === p) fbState.activeSyncPromise = null;
+      });
+      fbState.activeSyncPromise = p;
+      return await p;
+    }
+
+    async function syncUserCloudData(arg) {
+      const opts = (arg && typeof arg === "object") ? arg : { showNotify: Boolean(arg) };
+      if (!fbState.enabled || !fbState.db || !fbState.user || fbState.user.isAnonymous) return false;
+      const allowDuringSignOut = Boolean(opts.allowDuringSignOut);
+      if (fbState.isSigningOut && !allowDuringSignOut) return false;
+      if (fbState.isSyncing) {
+        if (fbState.activeSyncPromise) {
+          await fbState.activeSyncPromise.catch(() => {});
+        }
+        if (fbState.isSyncing) return false;
+      }
+      if (!fbState.user || fbState.user.isAnonymous) return false;
+      if (hasOwnerMismatch(fbState.user.uid)) {
+        if (!allowDuringSignOut) {
+          await loadUserCloudData(fbState.user.uid);
+        }
+        return false;
+      }
+      const skipPrePull = opts.forcePrePull ? false : !fbState.needsPullBeforePush;
+      fbState.isSyncing = true;
+      const p = _doSyncPush({
+        uid: fbState.user.uid,
+        showNotify: Boolean(opts.showNotify),
+        skipPrePull,
+        allowDuringSignOut
+      }).finally(() => {
+        fbState.isSyncing = false;
+        if (fbState.activeSyncPromise === p) fbState.activeSyncPromise = null;
+      });
+      fbState.activeSyncPromise = p;
+      return await p;
+    }
+
+    function scheduleCloudCalcSync(data, updatedAtMs) {
+      if (!fbState.enabled || !fbState.db || !fbState.user || fbState.user.isAnonymous || fbState.isSigningOut) return;
+      const targetUid = fbState.user.uid;
+      if (hasOwnerMismatch(targetUid)) return;
+      const cleanData = sanitizeCreditCalc(data);
+      if (!cleanData) return;
+      const ts = parseTimestampMs(updatedAtMs) || Date.now();
+      fbState.hasPendingCalcChanges = true;
+      fbState.hasPendingLocalChanges = true;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        fbState.needsPullBeforePush = true;
+      }
       if (fbState.calcSyncTimer) clearTimeout(fbState.calcSyncTimer);
-      const creditTotal = calcCreditSummary(data).effectiveValid;
-      fbState.calcSyncTimer = setTimeout(() => {
-        fbState.db.collection("users").doc(fbState.user.uid).set({
-          creditCalc: data,
-          courseData: {
-            creditTotal,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          },
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true }).catch(() => {});
+      fbState.calcSyncTimer = setTimeout(async () => {
+        fbState.calcSyncTimer = null;
+        if (fbState.isSigningOut || !fbState.user || fbState.user.isAnonymous || fbState.user.uid !== targetUid || hasOwnerMismatch(targetUid)) {
+          return;
+        }
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          fbState.needsPullBeforePush = true;
+          fbState.hasPendingCalcChanges = true;
+          fbState.hasPendingLocalChanges = true;
+          return;
+        }
+        await syncUserCloudData({ forcePrePull: fbState.needsPullBeforePush });
       }, 600);
     }
+
+    async function safeSignOut() {
+      if (!fbState.enabled || !fbState.auth || fbState.isSigningOut) return false;
+      fbState.isSigningOut = true;
+      try {
+        if (fbState.calcSyncTimer) {
+          clearTimeout(fbState.calcSyncTimer);
+          fbState.calcSyncTimer = null;
+        }
+        if (fbState.activeSyncPromise) {
+          await fbState.activeSyncPromise.catch(() => {});
+        }
+        const signingOutUid = (fbState.user && !fbState.user.isAnonymous) ? fbState.user.uid : "";
+        if (signingOutUid && fbState.db) {
+          const saved = await syncUserCloudData({ forcePrePull: true, allowDuringSignOut: true });
+          if (!saved) {
+            showToast("雲端存檔失敗，為避免遺失最新紀錄，已暫停登出並保留本機資料，請確認網路後再試", true);
+            throw new Error("CLOUD_SAVE_FAILED_BEFORE_SIGNOUT");
+          }
+        }
+        // 雲端已確認存檔成功，先清掉本機主人標記與會員資料，讓其他分頁即時收到 storage 通知
+        if (signingOutUid) clearPendingForUid(signingOutUid);
+        clearLocalUserData(signingOutUid);
+        await fbState.auth.signOut();
+        fbState.user = null;
+        fbState.lastAuthUid = "";
+        fbState.lastCloudDoc = null;
+        fbState.lastCloudPullAt = 0;
+        fbState.hasPendingLocalChanges = false;
+        fbState.hasPendingCalcChanges = false;
+        fbState.needsPullBeforePush = false;
+        fbState.siteOff = null;
+        closeAuthModal();
+        updateAuthUI();
+        renderAll();
+        refreshOpenModalsAfterUserChange();
+        showToast("已同步並安全登出，已清除本機紀錄（下次登入會自動還原）");
+        return true;
+      } finally {
+        fbState.isSigningOut = false;
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && fbState.enabled && fbState.db && fbState.user && !fbState.user.isAnonymous) {
+        if (fbState.isSyncing || fbState.isSigningOut) return;
+        if (Date.now() - fbState.lastCloudPullAt < TAB_REFRESH_COOLDOWN_MS) return;
+        loadUserCloudData(fbState.user.uid, { fromVisibility: true });
+      }
+    });
+
+    window.addEventListener("storage", e => {
+      if (e.key !== OWNER_STORAGE_KEY && e.key !== null) return;
+      const memOwner = getMemoryOwnerUid();
+      const newOwner = String(e.newValue || "").trim();
+      if (memOwner && newOwner !== memOwner) {
+        handleAccountSignedOut(memOwner, { fromStorageEvent: true });
+      }
+    });
+
+    window.addEventListener("offline", () => {
+      fbState.needsPullBeforePush = true;
+    });
+
+    window.addEventListener("online", () => {
+      if (fbState.user && !fbState.user.isAnonymous && (fbState.needsPullBeforePush || fbState.hasPendingLocalChanges || fbState.hasPendingCalcChanges)) {
+        loadUserCloudData(fbState.user.uid);
+      }
+    });
 
     function updateAuthUI() {
       const btn = document.getElementById("btnAuthAction");
@@ -3323,6 +4113,7 @@
         `;
         setTimeout(() => {
           document.getElementById("btnManualCloudSync")?.addEventListener("click", async () => {
+            if (!fbState.user || fbState.user.isAnonymous) return;
             await loadUserCloudData(fbState.user.uid);
             await syncUserCloudData(true);
           });
@@ -3428,6 +4219,8 @@
     async function loadAndRenderVideoReviews(vidId, notice) {
       const box = document.getElementById("videoReviewSection");
       if (!box) return;
+      const renderSeq = ++fbState.reviewRenderSeq;
+      const expectedUid = (fbState.user && !fbState.user.isAnonymous) ? fbState.user.uid : "";
       const offWhy = await siteOffReason();
       let reviews = fbState.reviewsCache[vidId] || [];
 
@@ -3438,6 +4231,11 @@
           reviews = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
           fbState.reviewsCache[vidId] = reviews;
         } catch (e) {}
+      }
+
+      const currentUid = (fbState.user && !fbState.user.isAnonymous) ? fbState.user.uid : "";
+      if (renderSeq !== fbState.reviewRenderSeq || fbState.activeVideoId !== vidId || currentUid !== expectedUid) {
+        return;
       }
 
       const st = getItemStat(vidId);
@@ -3559,9 +4357,16 @@
 
       const form = document.getElementById("videoReviewForm");
       if (form) {
+        form.dataset.formUid = expectedUid;
         form.addEventListener("submit", async (e) => {
           e.preventDefault();
-          if (!fbState.enabled || !fbState.db || !fbState.user) return;
+          if (!fbState.enabled || !fbState.db || !fbState.user || fbState.isSigningOut) return;
+          if (!expectedUid || fbState.user.uid !== expectedUid || hasOwnerMismatch(expectedUid)) {
+            resetVideoReviewFormDraft();
+            showToast("登入帳號已變更，請重新確認後再評價", true);
+            await loadAndRenderVideoReviews(vidId);
+            return;
+          }
           const picked = Number(picker?.dataset.rating) || 0;
           if (picked < 1 || picked > 5) {
             const box = document.getElementById("reviewStarBox"), w = document.getElementById("reviewStarWord");
@@ -4400,9 +5205,15 @@
         const off = fbState.user && fbState.siteOff && fbState.siteOff.uid === fbState.user.uid && fbState.siteOff.why;
         showToast(off ? "已收藏在這台裝置（帳號停用中，不會同步）" : fbState.user ? "已加入收藏並同步至雲端" : "已加入本機收藏（登入可跨裝置同步）");
       }
-      persistSaved();
+      if (fbState.user && !fbState.user.isAnonymous) {
+        fbState.hasPendingLocalChanges = true;
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          fbState.needsPullBeforePush = true;
+        }
+      }
+      const wroteShared = persistSaved();
       bumpItemStat(itemId, "bookmarkCount", delta);
-      syncUserCloudData();
+      if (wroteShared) syncUserCloudData();
       renderAll();
       if (state.activeItemId === itemId) updateModalBookmarkBtn();
       if (fbState.activeVideoId === itemId) updateVideoModalEngagementBtns();
@@ -4817,13 +5628,18 @@
     }
 
     // ==================== 120 點換證缺口試算器邏輯 ====================
-    function loadCalcInputs() {
+    function loadCalcInputs(rawOverride) {
       try {
-        const saved = readSavedCreditCalc() || {};
+        const saved = (rawOverride !== undefined)
+          ? (rawOverride && typeof rawOverride === "object" ? rawOverride : {})
+          : (fbState.calcLocalData && typeof fbState.calcLocalData === "object"
+              ? fbState.calcLocalData
+              : (readSavedCreditCalc() || {}));
         calcIds.forEach(id => {
-          if (saved[id] !== undefined && document.getElementById(id)) {
-            document.getElementById(id).value = saved[id];
-          }
+          const el = document.getElementById(id);
+          if (!el) return;
+          const v = saved[id];
+          el.value = (v !== undefined && v !== null && String(v).trim() !== "") ? String(v) : "0";
         });
       } catch (e) {}
     }
@@ -4835,8 +5651,26 @@
           const el = document.getElementById(id);
           if (el) data[id] = el.value;
         });
-        localStorage.setItem(CALC_STORAGE_KEY, JSON.stringify(data));
-        scheduleCloudCalcSync(data);
+        const cleanData = sanitizeCreditCalc(data);
+        if (!cleanData) return;
+        const now = Date.now();
+        const activeUid = (fbState.user && !fbState.user.isAnonymous) ? fbState.user.uid : "";
+        const ownerForCalc = activeUid || getMemoryOwnerUid();
+        fbState.calcLocalData = cleanData;
+        fbState.calcLocalUpdatedAt = now;
+        if (ownerForCalc) {
+          fbState.hasPendingCalcChanges = true;
+          fbState.hasPendingLocalChanges = true;
+        }
+        if (!canWriteSharedStorage()) {
+          if (getMemoryOwnerUid()) {
+            stashPendingForUid(getMemoryOwnerUid(), getLocalCourseData({ calcPending: true }));
+          }
+          return;
+        }
+        localStorage.setItem(CALC_STORAGE_KEY, JSON.stringify(cleanData));
+        writeSavedCreditCalcMeta(now, Boolean(ownerForCalc), ownerForCalc);
+        scheduleCloudCalcSync(cleanData, now);
       } catch (e) {}
     }
 
@@ -5561,7 +6395,7 @@
       user: () => (fbState.user && !fbState.user.isAnonymous) ? fbState.user : null,
       get: async p => { const s = await fbState.db.doc(p).get(); return s.exists ? s.data() : null; },
       set: (p, d) => fbState.db.doc(p).set(d, { merge: true }),
-      signOut: () => fbState.auth.signOut(),
+      signOut: () => safeSignOut(),
       fallback: () => openAuthModal(),
       isBig: () => !!state.seniorMode,
       setBig: on => { if (!!state.seniorMode !== on) document.getElementById("btnSeniorMode")?.click(); }
